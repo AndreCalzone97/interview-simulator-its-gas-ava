@@ -19,6 +19,7 @@ La harness gestisce il flusso del colloquio tra il simulatore Unreal Engine e il
 - **Strumenti AI di lavoro:** scelti dai membri a propria discrezione. Il modello o servizio AI integrato nel simulatore e le relative API restano da definire.
 - **Ruoli:** Andrea coordina il team GenAI; Luca e Alessandro sono coder. Le assegnazioni operative sono su Jira; le attività previste per Luca risultano ancora non assegnate in attesa del suo accesso.
 - **Colloquio e feedback:** il team GAS concorda nel complesso con il backlog; i dettagli sono ancora da verificare.
-- **Integrazione:** Andrea chiederà ad AVA come l'AI comunicherà con l'avatar. Formato dei dati e responsabilità tecniche sono da concordare.
+- **Prototipo AVA:** è prevista una baseline low poly; AVA realizzerà stanza, personaggio e animazioni. Per ora il team si è confrontato sulle attività, senza realizzare un prototipo.
+- **Integrazione:** AVA sta valutando come collegare reazioni e animazioni al feedback; modalità di comunicazione e formato dati con l'AI sono da concordare. Il team GenAI definisce le esigenze della parte AI.
 
 Non inserire chiavi API o dati personali reali nel repository.
