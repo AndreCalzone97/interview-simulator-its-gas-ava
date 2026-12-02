@@ -1,0 +1,19 @@
+# Interview Simulator — istruzioni per Claude Code
+
+Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA, Unity) conduce il colloquio; il team GenAI costruisce la "harness" che guida il modello AI, valuta le risposte e produce il report. Commessa: Piazza del Lavoro. Fine lavori: martedì 8 dicembre 2026. Demo con il cliente: martedì 15 dicembre 2026.
+
+## Come comunicare (vale sempre)
+- Italiano, **linguaggio semplice** (skill `plain`) e **breve** (skill `ponytail`): prima cosa è stato fatto e perché, poi i dettagli. Niente gergo non necessario; se serve un termine tecnico, spiegalo in poche parole.
+- Tono da collega, non da insegnante. Non dare per certo ciò che non hai verificato.
+- **Ogni file citato**: nome, cartella, branch, a cosa serve in una frase. Per i file importanti mandalo anche come scheda (SendUserFile) e di' come scaricarlo.
+- Per ogni passaggio di lavoro: cosa ho fatto → a cosa serve → cosa resta.
+- Domande a scelta multipla quando c'è da decidere; domande aperte solo se richieste.
+
+## Dashboard del Ruolo C
+"Dashboard", "pipeline" o "come siamo messi" = aggiorna e mostra la dashboard del Ruolo C (artifact "Pipeline Ruolo C") e `TASKS.md`.
+
+## Regole di lavoro
+- Mai commit su `main`; un branch per lavoro, PR revisionate dal team.
+- Chiavi API solo in variabili d'ambiente o secret store, mai nel repo. Modello principale: Gemini (`GEMINI_API_KEY`); Claude opzionale.
+- Prima di dire "fatto": test eseguiti e risultato mostrato.
+- Regole della valutazione: skill `valutazione-colloquio`. Documentazione: skill `readme-interview-simulator`.

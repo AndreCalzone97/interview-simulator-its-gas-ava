@@ -6,6 +6,7 @@ Cartella caricata automaticamente da Claude Code per chi clona il repo. Sono ist
 |---|---|---|---|
 | `skills/valutazione-colloquio/` | skill | team (Ruolo C) | regole fisse di griglia, voto, report e audit |
 | `skills/readme-interview-simulator/` | skill | team (Ruolo C) | struttura e tono della documentazione |
+| `skills/plain/` | skill | [shihyuho/skills](https://www.skills.sh/shihyuho/skills/plain), MIT | riscrive i testi in linguaggio semplice (`/plain`) |
 | `skills/impeccable/` | skill | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) @ `e07e9f2`, Apache-2.0 (vedi `LICENSE`) | design e revisione UI (`/impeccable audit`, `critique`, `polish`, `onboard`) |
 | `agents/revisore-valutazione.md` | subagente | team (Ruolo C) | verifica regole ed esegue `dotnet test` dopo modifiche alla valutazione |
 | `agents/revisore-ux.md` | subagente | team (Ruolo C) | revisione UX/UI di onboarding e report |
