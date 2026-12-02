@@ -65,6 +65,32 @@ public class CalcolatoreVotoTests
     }
 
     [Fact]
+    public void MediaDiciassetteSesti_SetteQuasiPronto()
+    {
+        // 3,3,3,3,3,2 -> media 17/6 -> 6.5 -> 7
+        var esito = CalcolatoreVoto.Calcola(new[] { Turno("t1", 3, 3), Turno("t2", 3, 3), Turno("t3", 3, 2) }, Rubrica);
+        Assert.Equal(7, esito.Voto);
+        Assert.Equal("quasi pronto", esito.Livello);
+    }
+
+    [Fact]
+    public void MediaUndiciSesti_Quattro()
+    {
+        // 2,2,2,2,2,1 -> media 11/6 -> 3.5 -> 4
+        var esito = CalcolatoreVoto.Calcola(new[] { Turno("t1", 2, 2), Turno("t2", 2, 2), Turno("t3", 2, 1) }, Rubrica);
+        Assert.Equal(4, esito.Voto);
+        Assert.Equal("da preparare", esito.Livello);
+    }
+
+    [Fact]
+    public void MediaTreVirgolaTrentatre_OttoDalPiano()
+    {
+        // 3,4 ripetuto con un 3 in più: 3,3,4,3,3,4 -> 20/6 = 3.333 -> 8.0 -> 8
+        var esito = CalcolatoreVoto.Calcola(new[] { Turno("t1", 3, 4), Turno("t2", 3, 3), Turno("t3", 4, 3) }, Rubrica);
+        Assert.Equal(8, esito.Voto);
+    }
+
+    [Fact]
     public void DueTurni_NienteVotoReportParziale()
     {
         var esito = CalcolatoreVoto.Calcola(new[] { Turno("t1", 4, 4), Turno("t2", 4, 4) }, Rubrica);

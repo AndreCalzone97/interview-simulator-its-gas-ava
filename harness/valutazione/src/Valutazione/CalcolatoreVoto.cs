@@ -32,7 +32,10 @@ namespace InterviewSimulator.Valutazione
             var tutti = turniValidi.SelectMany(p => p).ToList();
             var sommaPesi = tutti.Sum(p => pesi[p.Criterio]);
             var media = tutti.Sum(p => p.Punteggio!.Value * pesi[p.Criterio]) / sommaPesi;
-            var voto = (int)Math.Round(1m + (media - 1m) * 3m, MidpointRounding.AwayFromZero);
+            // La divisione decimale tronca le frazioni periodiche (es. 17/6): arrotondo prima a 10 decimali,
+            // così i casi a metà (6,4999999...) tornano 6,5 e salgono a 7.
+            var grezzo = Math.Round(1m + (media - 1m) * 3m, 10);
+            var voto = (int)Math.Round(grezzo, MidpointRounding.AwayFromZero);
 
             esito.Media = (double)Math.Round(media, 4);
             esito.Voto = voto;

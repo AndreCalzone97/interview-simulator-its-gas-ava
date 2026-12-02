@@ -13,11 +13,36 @@ public class VerificaEvidenzeTests
         Assert.True(VerificaEvidenze.PresenteIn("l’ho fatto da solo", "Sì, l'ho fatto da solo in due settimane."));
 
     [Theory]
-    [InlineData("“ciao”")]
-    [InlineData("«ciao»")]
-    [InlineData("\"ciao\"")]
+    [InlineData("detto “ciao” al cliente")]
+    [InlineData("detto «ciao» al cliente")]
+    [InlineData("detto \"ciao\" al cliente")]
+    [InlineData("detto ‹ciao› al cliente")]
     public void VirgoletteDiverse_Equivalenti(string evidenza) =>
         Assert.True(VerificaEvidenze.PresenteIn(evidenza, "Ho detto \"ciao\" al cliente."));
+
+    [Fact]
+    public void PezzoDiParola_NonPresente() =>
+        Assert.False(VerificaEvidenze.PresenteIn("con il team", "Lavoro con il teammate migliore."));
+
+    [Fact]
+    public void ParolaSingolaCorta_NonBasta() =>
+        Assert.False(VerificaEvidenze.PresenteIn("ora", "Ho lavorato da solo, ora lavoro in gruppo."));
+
+    [Fact]
+    public void ParolaSingolaLunga_Basta() =>
+        Assert.True(VerificaEvidenze.PresenteIn("Kubernetes", "Ho usato Kubernetes al corso."));
+
+    [Fact]
+    public void AccentoScrittoInDueModi_Presente() =>
+        Assert.True(VerificaEvidenze.PresenteIn("perche\u0301 mi piace", "L'ho scelto perch\u00e9 mi piace."));
+
+    [Fact]
+    public void ApostrofoModificatore_Presente() =>
+        Assert.True(VerificaEvidenze.PresenteIn("lʼho fatto da solo", "Sì, l'ho fatto da solo."));
+
+    [Fact]
+    public void PuntiniDiSospensione_Equivalenti() =>
+        Assert.True(VerificaEvidenze.PresenteIn("allora… ho provato", "Allora... ho provato di nuovo."));
 
     [Fact]
     public void PunteggiaturaAiBordi_Ignorata() =>
@@ -31,6 +56,7 @@ public class VerificaEvidenzeTests
     [InlineData("")]
     [InlineData("  ")]
     [InlineData("ok")]
+    [InlineData("ora")]
     public void EvidenzaVuotaOTroppoCorta_NonPresente(string evidenza) =>
         Assert.False(VerificaEvidenze.PresenteIn(evidenza, "ok, ho capito la domanda"));
 
