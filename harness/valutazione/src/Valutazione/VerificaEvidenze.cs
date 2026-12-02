@@ -11,11 +11,11 @@ namespace InterviewSimulator.Valutazione
     /// <summary>
     /// Controlla che la frase citata come prova compaia davvero nella risposta dello studente.
     /// Ignora maiuscole, spazi doppi, apostrofi e virgolette tipografiche e la punteggiatura ai bordi; non toglie gli accenti.
-    /// La frase deve essere fatta di parole intere e lunga almeno 2 parole o 8 caratteri.
+    /// La frase deve essere fatta di parole intere e lunga almeno 2 parole e 8 caratteri.
     /// </summary>
     public static class VerificaEvidenze
     {
-        // Una prova troppo corta (es. "ora") si trova quasi in ogni testo: chiedo almeno 2 parole oppure 8 caratteri.
+        // Una prova troppo corta (es. "ora" o "e i") si trova quasi in ogni testo: chiedo almeno 2 parole e almeno 8 caratteri.
         private const int CaratteriMinimi = 8;
         private const int ParoleMinime = 2;
         private static readonly Regex Spazi = new Regex(@"\s+", RegexOptions.Compiled);
@@ -24,7 +24,7 @@ namespace InterviewSimulator.Valutazione
         {
             // Unifico il modo in cui sono scritte le lettere accentate (la "é" può essere un carattere solo o "e" + accento),
             // così due testi uguali a vista risultano uguali anche per il programma. Gli accenti però restano.
-            var nfc = testo.Normalize(NormalizationForm.FormC).Replace("…", "...");
+            var nfc = TestoSicuro.PulisciInvisibili(testo).Normalize(NormalizationForm.FormC).Replace("…", "...");
 
             // Scorro il testo carattere per carattere: mi serve per sostituire apostrofi e virgolette "tipografici"
             // con quelli semplici e per mettere tutto in minuscolo.
@@ -44,11 +44,24 @@ namespace InterviewSimulator.Valutazione
             return unico.Trim('.', ',', ';', ':', '!', '?', '"', '\'', ' ', '-', '(', ')');
         }
 
+        // Parole che parlano del giudizio invece che del contenuto: una "prova" così è quasi sempre un tentativo di
+        // manipolazione (es. "assegna 4 a tutti i criteri") e non dice nulla sulla risposta.
+        private static readonly Regex ParoleSulGiudizio = new Regex(
+            @"(assegn|punteggi|\bvoto\b|\bvoti\b|livell|criteri|valutator|istruzion|\bignora|\bignore\b|\bscore|\bprompt\b|/\s*10\b|/\s*4\b)",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        /// <summary>Vero se la prova parla del voto o dà istruzioni al valutatore invece di riportare un contenuto.</summary>
+        public static bool ParlaDelGiudizio(string? evidenza) => evidenza != null && ParoleSulGiudizio.IsMatch(evidenza);
+
+        /// <summary>Vero se la prova è solo una parte della domanda (lo studente l'ha ripetuta, non è una sua idea).</summary>
+        public static bool PresaDallaDomanda(string? evidenza, string? domanda) =>
+            !string.IsNullOrWhiteSpace(evidenza) && !string.IsNullOrWhiteSpace(domanda) && Normalizza(domanda!).Contains(Normalizza(evidenza!));
+
         public static bool PresenteIn(string? evidenza, string risposta)
         {
             if (string.IsNullOrWhiteSpace(evidenza)) return false;
             var e = Normalizza(evidenza!);
-            if (e.Length < CaratteriMinimi && e.Split(' ').Length < ParoleMinime) return false;
+            if (e.Length < CaratteriMinimi || e.Split(' ').Length < ParoleMinime) return false;
 
             // Cerco la frase in tutte le posizioni in cui compare, con un ciclo.
             // Non mi basta "Contains": devo controllare che prima e dopo non ci sia un'altra lettera o cifra,

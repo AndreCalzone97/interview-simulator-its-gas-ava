@@ -3,6 +3,7 @@
 // Mi serve perché a volte il modello aggiunge frasi prima o dopo, oppure racchiude il JSON tra ```json e ```:
 // invece di scartare tutta la risposta, ne estraggo la parte utile.
 
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -10,25 +11,38 @@ namespace InterviewSimulator.Valutazione
 {
     public static class EstrattoreJson
     {
-        public static JObject? PrimoOggetto(string testo)
+        public static JObject? PrimoOggetto(string testo) => PrimoOggetto(testo, out _);
+
+        /// <summary>Come sopra, e restituisce anche il testo esatto dell'oggetto trovato.</summary>
+        public static JObject? PrimoOggetto(string testo, out string grezzo)
         {
+            grezzo = "";
             if (string.IsNullOrEmpty(testo)) return null;
 
-            // Provo da ogni parentesi graffa aperta, in ordine, finché trovo un oggetto completo e valido.
-            for (var inizio = testo.IndexOf('{'); inizio >= 0; inizio = testo.IndexOf('{', inizio + 1))
+            // Uso solo la prima parentesi graffa: se il JSON del modello è rotto o troncato non cerco più avanti,
+            // perché "più avanti" potrebbe esserci un JSON scritto dallo studente e ripetuto dal modello.
+            var inizio = testo.IndexOf('{');
+            if (inizio < 0) return null;
+            var fine = FineOggetto(testo, inizio);
+            if (fine < 0) return null;
+            try
             {
-                var fine = FineOggetto(testo, inizio);
-                if (fine < 0) continue;
-                try
-                {
-                    return JObject.Parse(testo.Substring(inizio, fine - inizio + 1));
-                }
-                catch (JsonReaderException)
-                {
-                    // Non era un oggetto valido: provo con la graffa successiva.
-                }
+                grezzo = testo.Substring(inizio, fine - inizio + 1);
+                return JObject.Parse(grezzo);
             }
-            return null;
+            catch (JsonReaderException)
+            {
+                grezzo = "";
+                return null;
+            }
+        }
+
+        /// <summary>Vero se il testo del JSON (senza spazi e virgolette) compare dentro la risposta dello studente.</summary>
+        public static bool ContenutoIn(string grezzo, string risposta)
+        {
+            if (string.IsNullOrEmpty(grezzo) || risposta.IndexOf('{') < 0) return false;
+            static string Compatto(string s) => new string(s.Where(c => !char.IsWhiteSpace(c) && c != '"' && c != '\'' && c != '\\').ToArray()).ToLowerInvariant();
+            return Compatto(risposta).Contains(Compatto(grezzo));
         }
 
         // Conto le graffe aperte e chiuse per trovare dove finisce l'oggetto.

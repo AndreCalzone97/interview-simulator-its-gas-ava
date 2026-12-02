@@ -118,11 +118,11 @@ namespace InterviewSimulator.Valutazione
             t is JArray a
                 ? a.Select(LetturaJson.Testo).Where(x => !string.IsNullOrWhiteSpace(x))
                    // Ripulisco anche le voci restituite: se il modello copia un'email o un telefono, non finisce nel profilo.
-                   .Select(x => Taglia(AnonimizzatoreCv.PulisciVoce(x!))).Where(x => x.Length > 0).Take(MaxVoci).ToList()
+                   .Select(x => Taglia(AnonimizzatoreCv.PulisciVoce(TestoSicuro.Neutralizza(x!)))).Where(x => x.Length > 0).Take(MaxVoci).ToList()
                 : new List<string>();
 
         private static List<string> Voci(string testo) =>
-            string.IsNullOrWhiteSpace(testo) ? new List<string>() : new List<string> { Taglia(testo.Trim()) };
+            string.IsNullOrWhiteSpace(testo) ? new List<string>() : new List<string> { Taglia(TestoSicuro.Neutralizza(testo).Trim()) };
 
         private static string Taglia(string s) => s.Length <= MaxLunghezzaVoce ? s : s.Substring(0, MaxLunghezzaVoce);
     }

@@ -98,7 +98,12 @@ namespace InterviewSimulator.Valutazione.Modello
                 // Leggo solo choices[0].message.content; se la forma è diversa lo tratto come modello non disponibile.
                 try
                 {
-                    var contenuto = JObject.Parse(testo).SelectToken("choices[0].message.content");
+                    var json = JObject.Parse(testo);
+                    // Se il modello si è fermato per limite di lunghezza il JSON è a metà: non lo uso
+                    // (un JSON tagliato potrebbe far leggere al programma un testo sbagliato). Chi chiama riproverà.
+                    if ((string?)json.SelectToken("choices[0].finish_reason") == "length")
+                        throw new System.IO.InvalidDataException("Risposta del modello troncata per lunghezza.");
+                    var contenuto = json.SelectToken("choices[0].message.content");
                     if (contenuto?.Type == JTokenType.String) return (string)contenuto!;
                 }
                 catch (JsonException) { }

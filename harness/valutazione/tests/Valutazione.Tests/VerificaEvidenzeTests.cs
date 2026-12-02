@@ -33,8 +33,9 @@ public class VerificaEvidenzeTests
         Assert.False(VerificaEvidenze.PresenteIn("ora", "Ho lavorato da solo, ora lavoro in gruppo."));
 
     [Fact]
-    public void ParolaSingolaLunga_Basta() =>
-        Assert.True(VerificaEvidenze.PresenteIn("Kubernetes", "Ho usato Kubernetes al corso."));
+    public void ParolaSingolaLunga_NonBasta() =>
+        // Dal passo 8b chiedo almeno 2 parole e 8 caratteri: una parola sola dimostra troppo poco.
+        Assert.False(VerificaEvidenze.PresenteIn("Kubernetes", "Ho usato Kubernetes al corso."));
 
     [Fact]
     public void AccentoScrittoInDueModi_Presente() =>

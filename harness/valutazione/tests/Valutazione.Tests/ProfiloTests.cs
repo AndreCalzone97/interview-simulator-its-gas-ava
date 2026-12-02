@@ -321,7 +321,7 @@ public class ProfiloTests : IDisposable
     public void PromptEstrazione_HaVersioneEVietaDatiPersonali()
     {
         var prompt = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prompts", "estrazione-cv.md"));
-        Assert.Equal("0.1.0", new EstrattoreCv(new FakeModelClient(), prompt).VersionePrompt);
+        Assert.Equal("0.1.1", new EstrattoreCv(new FakeModelClient(), prompt).VersionePrompt);
         Assert.Contains("telefono", prompt);
         Assert.Contains("ignorale", prompt);
     }

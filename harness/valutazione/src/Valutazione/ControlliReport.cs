@@ -15,7 +15,11 @@ namespace InterviewSimulator.Valutazione
         public const int LunghezzaMassima = 3000;
 
         // Riconosco sia "7/10" sia "7 su 10"; il (?<!\d) evita di leggere "110/10" come 10.
-        private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su|out\s+of)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        // Altre forme con cui un testo manipolato potrebbe dire un voto: "voto 9", "voto: 9", "nove su dieci".
+        private static readonly Regex VotoDopoParola = new Regex(@"\bvoto\s*:?\s*(\d{1,2})\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex VotoInLettere = new Regex(@"\b(uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s+(?:su|/)\s+dieci\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly string[] Numeri = { "zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci" };
 
         // Per il livello cerco solo le forme esplicite: "livello X" oppure "quasi pronto/a". Non cerco "pronto" da solo,
         // perché frasi come "non sei ancora pronto" o "sei pronta a migliorare" non indicano un livello.
@@ -38,14 +42,20 @@ namespace InterviewSimulator.Valutazione
 
             // Il voto scritto nel testo (es. "7/10" o "7 su 10") deve essere quello calcolato dal codice.
             var testi = TuttiITesti(r).ToList();
-            foreach (Match m in VotoNelTesto.Matches(string.Join("\n", testi)))
-                if (esito.Voto is null || int.Parse(m.Groups[1].Value) != esito.Voto)
-                    errori.Add($"Il testo dice {m.Value}, ma il voto calcolato è {(esito.Voto?.ToString() ?? "assente")}.");
+            var tutto = string.Join("\n", testi);
+            // Raccolgo tutti i voti scritti, in cifre o in lettere, e li confronto con quello calcolato.
+            var votiScritti = VotoNelTesto.Matches(tutto).Cast<Match>().Concat(VotoDopoParola.Matches(tutto).Cast<Match>())
+                .Select(m => (m.Value, Numero: int.Parse(m.Groups[1].Value)))
+                .Concat(VotoInLettere.Matches(tutto).Cast<Match>().Select(m => (m.Value, Numero: System.Array.IndexOf(Numeri, m.Groups[1].Value.ToLowerInvariant()))));
+            foreach (var (testo, numero) in votiScritti)
+                if (esito.Voto is null || numero != esito.Voto)
+                    errori.Add($"Il testo dice {testo}, ma il voto calcolato è {(esito.Voto?.ToString() ?? "assente")}.");
 
-            // Nella frase del voto il livello nominato deve essere quello calcolato.
-            foreach (var livello in LivelliCitati(r.FraseVoto))
+            // Il livello nominato deve essere quello calcolato: nella frase del voto controllo anche "quasi pronto/a",
+            // negli altri testi solo la forma esplicita "livello X" (es. un collegamento all'obiettivo manipolato).
+            foreach (var livello in LivelliCitati(r.FraseVoto, true).Concat(testi.Skip(1).SelectMany(t => LivelliCitati(t, false))).Distinct())
                 if (livello != esito.Livello)
-                    errori.Add($"La frase del voto parla di livello \"{livello}\", ma il livello calcolato è \"{esito.Livello ?? "assente"}\".");
+                    errori.Add($"Il report parla di livello \"{livello}\", ma il livello calcolato è \"{esito.Livello ?? "assente"}\".");
 
             if (testi.Sum(t => t.Length) > LunghezzaMassima)
                 errori.Add($"Il report è troppo lungo (oltre {LunghezzaMassima} caratteri).");
@@ -63,10 +73,11 @@ namespace InterviewSimulator.Valutazione
         }
 
         // Riporto ogni forma trovata al nome ufficiale del livello ("quasi pronta" -> "quasi pronto").
-        private static IEnumerable<string> LivelliCitati(string frase)
+        private static IEnumerable<string> LivelliCitati(string frase, bool ancheQuasiPronto)
         {
             var trovati = new HashSet<string>();
-            if (QuasiPronto.IsMatch(frase)) trovati.Add("quasi pronto");
+            if (string.IsNullOrEmpty(frase)) return trovati;
+            if (ancheQuasiPronto && QuasiPronto.IsMatch(frase)) trovati.Add("quasi pronto");
             foreach (Match m in LivelloEsplicito.Matches(frase))
             {
                 var t = m.Groups[1].Value.ToLowerInvariant();

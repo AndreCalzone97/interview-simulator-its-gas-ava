@@ -85,7 +85,8 @@ namespace InterviewSimulator.Valutazione
             var sb = new StringBuilder();
             sb.AppendLine($"Corso: {profilo.CorsoId}. Forma grammaticale da usare: {profilo.Forma}. Paure indicate: {string.Join(", ", profilo.Paure)}. Obiettivo: {profilo.Obiettivo}.");
             if (!string.IsNullOrWhiteSpace(profilo.PauraLibera) || !string.IsNullOrWhiteSpace(profilo.ObiettivoLibero))
-                sb.AppendLine(TestoSicuro.Racchiudi("testo_studente", $"Paura: {profilo.PauraLibera}\nObiettivo: {profilo.ObiettivoLibero}"));
+                sb.AppendLine(TestoSicuro.Racchiudi("testo_studente",
+                    $"Paura: {Accorcia(profilo.PauraLibera ?? "", ValidatoreProfilo.MaxTestoLibero)}\nObiettivo: {Accorcia(profilo.ObiettivoLibero ?? "", ValidatoreProfilo.MaxTestoLibero)}"));
             sb.AppendLine(esito.Voto is int v
                 ? $"Voto calcolato: {v}/10, livello: {esito.Livello}. Usa esattamente questi valori."
                 : $"Report parziale: solo {esito.RisposteValutate} risposte valutate, nessun voto. Bastano 1 punto di forza e 1 passo per migliorare.");
@@ -100,8 +101,11 @@ namespace InterviewSimulator.Valutazione
                     sb.AppendLine($"Non valutata: {val?.Motivo ?? "nessuna valutazione"}");
                     continue;
                 }
-                foreach (var p in val.Punteggi.Where(p => p.Punteggio is int))
-                    sb.AppendLine($"- {nomi.GetValueOrDefault(p.Criterio, p.Criterio)}: {p.Punteggio}/4. Prova: \"{p.Evidenza}\". {p.Motivazione}");
+                // Anche prove e motivazioni vanno nel recinto: la prova è una frase dello studente e la motivazione
+                // potrebbe ripeterla, quindi da qui potrebbe arrivare un'istruzione "di seconda mano".
+                var righe = val.Punteggi.Where(p => p.Punteggio is int)
+                    .Select(p => $"- {nomi.GetValueOrDefault(p.Criterio, p.Criterio)}: {p.Punteggio}/4. Prova: {p.Evidenza}. {p.Motivazione}");
+                sb.AppendLine(TestoSicuro.Racchiudi("valutazione_turno", string.Join("\n", righe)));
             }
             return sb.ToString();
         }

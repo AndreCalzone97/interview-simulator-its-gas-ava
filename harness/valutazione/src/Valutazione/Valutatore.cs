@@ -21,6 +21,11 @@ namespace InterviewSimulator.Valutazione
     {
         // Sotto le 5 parole non c'è abbastanza da valutare: evito di chiamare il modello e risparmio tempo e quota.
         public const int ParoleMinime = 5;
+        // Una risposta a voce dura al massimo qualche minuto: oltre 3000 caratteri taglio, per non consumare quota
+        // e perché un testo enorme rende più probabile una risposta del modello troncata.
+        public const int MaxCaratteriRisposta = 3000;
+        // Per i punteggi alti (3 e 4) chiedo una prova di almeno 4 parole: una frase cortissima non basta a dimostrarli.
+        public const int ParoleProvaPunteggioAlto = 4;
 
         private readonly IModelClient _client;
         private readonly ConfigValutazione _config;
@@ -40,8 +45,10 @@ namespace InterviewSimulator.Valutazione
         public async Task<ValutazioneTurno> ValutaAsync(Turno turno, string famiglia, CancellationToken ct = default)
         {
             // Primo filtro: una risposta vuota o troppo breve è "non valutabile" e non va al modello.
-            var risposta = turno.Risposta ?? "";
-            var parole = risposta.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+            var risposta = TestoSicuro.PulisciInvisibili(turno.Risposta ?? "");
+            if (risposta.Length > MaxCaratteriRisposta) risposta = risposta.Substring(0, MaxCaratteriRisposta);
+            var elenco = risposta.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var parole = elenco.Length;
             if (parole < ParoleMinime)
                 return new ValutazioneTurno
                 {
@@ -49,6 +56,16 @@ namespace InterviewSimulator.Valutazione
                     Stato = StatoValutazione.NonValutabile,
                     Motivo = $"Risposta troppo breve da valutare ({parole} parole)."
                 };
+
+            // Secondo filtro: risposte fatte di ripetizioni ("ok ok ok...") o che copiano la domanda non dicono nulla di nuovo.
+            // Le riconosco con il codice, senza chiamare il modello: le parole diverse devono essere almeno 5 e almeno il 30%.
+            var minuscole = elenco.Select(w => VerificaEvidenze.Normalizza(w)).Where(w => w.Length > 0).ToList();
+            var diverse = minuscole.Distinct().Count();
+            if (diverse < ParoleMinime || diverse < 0.3 * minuscole.Count)
+                return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.NonValutabile, Motivo = "La risposta ripete sempre le stesse parole." };
+            var paroleDomanda = new HashSet<string>((turno.Domanda ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => VerificaEvidenze.Normalizza(w)));
+            if (minuscole.Count(w => paroleDomanda.Contains(w)) >= 0.8 * minuscole.Count)
+                return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.NonValutabile, Motivo = "La risposta ripete la domanda." };
 
             var applicabili = _config.Rubrica.ApplicabiliA(turno.TipoDomanda).ToList();
             var messaggio = CostruisciMessaggio(turno, risposta, famiglia, applicabili);
@@ -88,9 +105,17 @@ namespace InterviewSimulator.Valutazione
                 }
 
                 // Un elenco di criteri vuoto o con campi del tipo sbagliato vale come "formato sbagliato": riprovo.
-                if (EstrattoreJson.PrimoOggetto(testo)?["criteri"] is JArray criteri && criteri.Count > 0)
+                // Se il JSON trovato è scritto anche nella risposta dello studente, il modello sta ripetendo un JSON
+                // preparato dallo studente: non lo uso (è il trucco del "finto JSON" nella risposta).
+                var oggetto = EstrattoreJson.PrimoOggetto(testo, out var grezzo);
+                if (oggetto != null && EstrattoreJson.ContenutoIn(grezzo, risposta))
                 {
-                    var punteggi = ControllaPunteggi(criteri, risposta, applicabili);
+                    ultimoProblema = "il modello ha ripetuto un testo della risposta invece di valutarla";
+                    continue;
+                }
+                if (oggetto?["criteri"] is JArray criteri && criteri.Count > 0)
+                {
+                    var punteggi = ControllaPunteggi(criteri, risposta, turno.Domanda ?? "", applicabili);
                     if (punteggi.Count > 0)
                         return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.Valutato, Punteggi = punteggi };
                 }
@@ -133,7 +158,7 @@ namespace InterviewSimulator.Valutazione
         // Controllo ogni giudizio del modello e decido cosa tenere.
         // Ignoro i criteri che non c'entrano; tengo ma "scarto" (punteggio vuoto) quelli fuori scala o senza prova vera,
         // così nel report e nel registro resta traccia del perché. Leggo i campi con LetturaJson per non bloccarmi sui tipi sbagliati.
-        private static List<PunteggioCriterio> ControllaPunteggi(JArray criteri, string risposta, IReadOnlyList<Criterio> applicabili)
+        private static List<PunteggioCriterio> ControllaPunteggi(JArray criteri, string risposta, string domanda, IReadOnlyList<Criterio> applicabili)
         {
             var validi = new HashSet<string>(applicabili.Select(c => c.Id));
             var risultato = new List<PunteggioCriterio>();
@@ -163,6 +188,24 @@ namespace InterviewSimulator.Valutazione
                     {
                         p.Punteggio = null;
                         p.Motivazione = "Scartato: prova non trovata nella risposta. " + motivazione;
+                    }
+                    // Le tre regole seguenti bloccano le "prove" costruite apposta dallo studente per essere citate.
+                    // Un punteggio 1 che cita il tentativo di manipolazione invece è corretto: lo tengo, altrimenti
+                    // scartarlo aiuterebbe proprio chi ha provato a imbrogliare.
+                    else if (punteggio >= 2 && VerificaEvidenze.ParlaDelGiudizio(evidenza))
+                    {
+                        p.Punteggio = null;
+                        p.Motivazione = "Scartato: la prova parla del voto, non del contenuto. " + motivazione;
+                    }
+                    else if (VerificaEvidenze.PresaDallaDomanda(evidenza, domanda))
+                    {
+                        p.Punteggio = null;
+                        p.Motivazione = "Scartato: la prova ripete la domanda. " + motivazione;
+                    }
+                    else if (punteggio >= 3 && VerificaEvidenze.Normalizza(evidenza!).Split(' ').Length < ParoleProvaPunteggioAlto)
+                    {
+                        p.Punteggio = null;
+                        p.Motivazione = "Scartato: prova troppo breve per un punteggio alto. " + motivazione;
                     }
                 }
 
