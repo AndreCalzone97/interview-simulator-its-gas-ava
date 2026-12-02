@@ -1,0 +1,30 @@
+{
+  "id": "forte-2-motivazione",
+  "descrizione": "Motivazione chiara, collegata a esperienze reali",
+  "famiglia": "dati_ai",
+  "turno": {
+    "id": "t2",
+    "fase": "domande",
+    "tipo_domanda": "motivazionale",
+    "domanda": "Perché hai scelto questo percorso?",
+    "risposta": "Ho scelto Data Analyst perché al lavoro in negozio guardavo i dati delle vendite e mi chiedevo perché certi giorni andassero meglio. Nel corso ho fatto una dashboard e ho capito che mi piace trovare risposte nei numeri. Da voi vorrei lavorare sui dati dei clienti e imparare da chi lo fa da anni."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 3, \"evidenza\": \"Nel corso ho fatto una dashboard\", \"motivazione\": \"Ordine logico: origine, esperienza, obiettivo.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 4, \"evidenza\": \"Ho scelto Data Analyst perché\", \"motivazione\": \"Risponde direttamente al perché.\"}, {\"criterio\": \"motivazione_interesse\", \"punteggio\": 4, \"evidenza\": \"mi piace trovare risposte nei numeri\", \"motivazione\": \"Motivazione legata a esperienze concrete.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        3,
+        4
+      ],
+      "pertinenza": [
+        3,
+        4
+      ],
+      "motivazione_interesse": [
+        3,
+        4
+      ]
+    }
+  }
+}

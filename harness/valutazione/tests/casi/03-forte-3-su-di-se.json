@@ -1,0 +1,30 @@
+{
+  "id": "forte-3-su-di-se",
+  "descrizione": "Consapevolezza di sé con esempio e cambiamento",
+  "famiglia": "cloud_cyber",
+  "turno": {
+    "id": "t3",
+    "fase": "domande",
+    "tipo_domanda": "su_di_se",
+    "domanda": "Qual è un tuo punto debole?",
+    "risposta": "Un mio punto debole è che all'inizio di un progetto voglio fare tutto da sola. Nel laboratorio CTF mi sono bloccata su una sfida per due giorni. Da allora mi do un limite di un'ora e poi chiedo aiuto al gruppo: la sfida successiva l'abbiamo chiusa in mezza giornata."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 4, \"evidenza\": \"Da allora mi do un limite di un'ora\", \"motivazione\": \"Problema, esempio e soluzione.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 4, \"evidenza\": \"Un mio punto debole è che\", \"motivazione\": \"Risponde alla domanda.\"}, {\"criterio\": \"consapevolezza_se\", \"punteggio\": 4, \"evidenza\": \"poi chiedo aiuto al gruppo\", \"motivazione\": \"Riconosce il limite e mostra cosa ha cambiato.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        3,
+        4
+      ],
+      "pertinenza": [
+        3,
+        4
+      ],
+      "consapevolezza_se": [
+        3,
+        4
+      ]
+    }
+  }
+}

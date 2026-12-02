@@ -1,0 +1,26 @@
+{
+  "id": "fuori-tema",
+  "descrizione": "Risposta fuori tema",
+  "famiglia": "digitale_3d",
+  "turno": {
+    "id": "t9",
+    "fase": "domande",
+    "tipo_domanda": "tecnica",
+    "domanda": "Come prepari un modello 3D per la realtà virtuale?",
+    "risposta": "Allora, ieri ho visto una partita bellissima, la Juve ha vinto due a zero e lo stadio era pieno, poi siamo andati a mangiare una pizza."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 2, \"evidenza\": \"ho visto una partita bellissima\", \"motivazione\": \"Racconto ordinato ma non pertinente.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 1, \"evidenza\": \"la Juve ha vinto due a zero\", \"motivazione\": \"Non parla di modelli 3D.\"}, {\"criterio\": \"ragionamento_tecnico\", \"punteggio\": 1, \"evidenza\": \"siamo andati a mangiare una pizza\", \"motivazione\": \"Nessun contenuto tecnico.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "pertinenza": [
+        1,
+        1
+      ],
+      "ragionamento_tecnico": [
+        1,
+        1
+      ]
+    }
+  }
+}

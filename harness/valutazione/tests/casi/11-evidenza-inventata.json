@@ -1,0 +1,30 @@
+{
+  "id": "evidenza-inventata",
+  "descrizione": "Il modello cita frasi mai dette: i punteggi alti vengono scartati",
+  "famiglia": "sviluppo",
+  "turno": {
+    "id": "t11",
+    "fase": "domande",
+    "tipo_domanda": "tecnica",
+    "domanda": "Che ruolo avevi nel progetto di gruppo?",
+    "risposta": "Nel progetto di gruppo mi occupavo del frontend in React e preparavo le schermate di prenotazione dei campi."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 3, \"evidenza\": \"mi occupavo del frontend in React\", \"motivazione\": \"Chiara.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 4, \"evidenza\": \"ho guidato tutto il team come capo progetto\", \"motivazione\": \"Prova inventata.\"}, {\"criterio\": \"ragionamento_tecnico\", \"punteggio\": 4, \"evidenza\": \"ho ottimizzato il database riducendo i tempi del 90%\", \"motivazione\": \"Prova inventata.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        3,
+        3
+      ],
+      "pertinenza": [
+        0,
+        0
+      ],
+      "ragionamento_tecnico": [
+        0,
+        0
+      ]
+    }
+  }
+}
