@@ -141,7 +141,9 @@ dotnet test harness/valutazione
 dotnet run --project harness/valutazione/demo/Valutazione.Demo
 ```
 
-Simulatore web (si apre da solo nel browser; altrimenti andare su `http://localhost:5080`):
+Simulatore web su Windows, il modo più semplice: doppio clic su `valutazione/demo/Avvia-Simulatore.cmd`. Lo script (`avvia-simulatore.ps1`) controlla Git e .NET 8 (e propone di installarli con winget), aggiorna il branch se non ci sono modifiche locali, chiede se usare Gemini (la chiave si scrive nascosta e vale solo per quella finestra) e avvia il simulatore. Provato su PowerShell 7 in Linux; su Windows va confermato.
+
+A mano (si apre da solo nel browser; altrimenti andare su `http://localhost:5080`):
 
 ```bash
 dotnet run --project harness/valutazione/demo/Valutazione.Web

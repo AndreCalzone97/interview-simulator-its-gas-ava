@@ -76,7 +76,7 @@ dotnet run --project harness/valutazione/demo/Valutazione.Demo
 
 La seconda riga simula un colloquio di esempio e salva il riepilogo nella cartella `out/`.
 
-Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato:
+Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato, su Windows basta un doppio clic su `harness/valutazione/demo/Avvia-Simulatore.cmd`. In alternativa:
 
 ```bash
 dotnet run --project harness/valutazione/demo/Valutazione.Web
