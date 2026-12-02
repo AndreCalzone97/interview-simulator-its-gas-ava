@@ -61,7 +61,7 @@ namespace InterviewSimulator.Valutazione
                     VersionePrompt = _valutatore.VersionePrompt,
                     Modello = v.Stato == StatoValutazione.NonValutabile ? "nessuno" : _client.NomeModello,
                     Stato = v.Stato.ToString(),
-                    Punteggi = v.Punteggi,
+                    Punteggi = PerRegistro(v.Punteggi, profilo),
                     EsitoControlli = EsitoControlli(v)
                 });
             }
@@ -83,6 +83,24 @@ namespace InterviewSimulator.Valutazione
             });
             return risultato;
         }
+
+        // Le prove sono frasi copiate dalla risposta: possono contenere il nome o un contatto ("mi chiamo Luca, scrivetemi a...").
+        // Nel registro tengo le prove, che servono a controllare il voto, ma tolgo email, telefoni, link e il nome dello studente.
+        private static List<PunteggioCriterio> PerRegistro(IEnumerable<PunteggioCriterio> punteggi, Profilo profilo) =>
+            punteggi.Select(p => new PunteggioCriterio
+            {
+                Criterio = p.Criterio,
+                Punteggio = p.Punteggio,
+                NonValutabile = p.NonValutabile,
+                Evidenza = p.Evidenza is null ? null : SenzaNome(AnonimizzatoreCv.PulisciVoce(p.Evidenza), profilo.Nome),
+                Motivazione = SenzaNome(AnonimizzatoreCv.PulisciVoce(p.Motivazione), profilo.Nome)
+            }).ToList();
+
+        private static string SenzaNome(string testo, string nome) =>
+            string.IsNullOrWhiteSpace(nome) || nome.Trim().Length < 2
+                ? testo
+                : System.Text.RegularExpressions.Regex.Replace(testo, @"\b" + System.Text.RegularExpressions.Regex.Escape(nome.Trim()) + @"\b", "[nome]",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         // Riassumo i controlli in poche parole: quanti punteggi validi e quanti scartati (e perché), oppure il motivo.
         private static List<string> EsitoControlli(ValutazioneTurno v)

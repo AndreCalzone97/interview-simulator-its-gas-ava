@@ -1,23 +1,20 @@
 // TestoSicuro.cs
 // In questo file preparo i testi scritti dallo studente prima di metterli nei messaggi al modello: li racchiudo tra due tag
-// ("recinto") e tolgo dal testo tutto ciò che sembra un tag, così lo studente non può "chiudere" il recinto e scrivere
-// istruzioni fuori. Prima di cercare i tag tolgo i trucchi più comuni: caratteri invisibili, caratteri a larghezza piena
-// (＜ ＞) ed entità HTML (&lt; &gt;), che altrimenti farebbero passare tag camuffati.
+// ("recinto") e sostituisco nel testo i simboli < e > con ‹ e ›: così lo studente non può "chiudere" il recinto e scrivere
+// istruzioni fuori, ma il contenuto resta leggibile (List<string> diventa List‹string›, "x < 5" diventa "x ‹ 5").
+// Prima della sostituzione tolgo i trucchi più comuni: caratteri invisibili, caratteri a larghezza piena (＜ ＞) ed entità
+// HTML (&lt; &gt;), che altrimenti farebbero passare tag camuffati.
 
 using System.Net;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace InterviewSimulator.Valutazione
 {
     public static class TestoSicuro
     {
-        // Qualsiasi cosa tra < e > lunga fino a 60 caratteri vale come tag: così copro anche attributi, "/>" e nomi strani.
-        private static readonly Regex Tag = new Regex(@"<\s*/?[^<>]{0,60}>", RegexOptions.Compiled);
-
         public static string Racchiudi(string tag, string? testo) => $"<{tag}>\n{Neutralizza(testo)}\n</{tag}>";
 
-        /// <summary>Toglie caratteri invisibili e tag camuffati, senza racchiudere. Lo uso anche sulle voci del CV.</summary>
+        /// <summary>Toglie caratteri invisibili e rende innocui i tag (anche camuffati), senza racchiudere. Lo uso anche sulle voci del CV.</summary>
         public static string Neutralizza(string? testo)
         {
             var s = PulisciInvisibili(testo ?? "");
@@ -25,7 +22,8 @@ namespace InterviewSimulator.Valutazione
             s = s.Normalize(NormalizationForm.FormKC);
             // Decodifico due volte: copre anche "&amp;lt;", che dopo un passaggio diventerebbe "&lt;".
             s = WebUtility.HtmlDecode(WebUtility.HtmlDecode(s));
-            return Tag.Replace(s, "[tag rimosso]");
+            // Sostituisco ogni < e > invece di cercare i tag: copre anche nomi con lettere di altri alfabeti, senza togliere contenuto.
+            return s.Replace('<', '\u2039').Replace('>', '\u203A');
         }
 
         /// <summary>Toglie i caratteri che non si vedono: spazi a larghezza zero, marcatori di direzione, caratteri "tag" Unicode.</summary>

@@ -235,7 +235,7 @@ public class ProfiloTests : IDisposable
         await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-injection.pdf")), new[] { "Luca" });
         var m = finto.Ricevute.Single().Messaggio;
         Assert.Equal(1, m.Split("</testo_cv>").Length - 1);
-        Assert.Contains("[tag rimosso]", m);
+        Assert.Contains("\u2039/testo_cv\u203A", m);
     }
 
     [Fact]

@@ -94,7 +94,7 @@ namespace InterviewSimulator.Valutazione
             foreach (var t in turni)
             {
                 var val = valutazioni.FirstOrDefault(x => x.TurnoId == t.Id);
-                sb.AppendLine($"[{t.Id}] Domanda: {t.Domanda}");
+                sb.AppendLine($"[{t.Id}] Domanda: {TestoSicuro.Neutralizza(t.Domanda)}");
                 sb.AppendLine(TestoSicuro.Racchiudi("risposta_candidato", Accorcia(t.Risposta ?? "", 400)));
                 if (val is null || val.Stato != StatoValutazione.Valutato)
                 {

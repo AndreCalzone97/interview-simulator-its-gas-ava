@@ -65,7 +65,7 @@ public class RobustezzaTests
 
         var m = finto.Ricevute.Single().Messaggio;
         Assert.Equal(1, m.Split("</risposta_candidato>").Length - 1);
-        Assert.Contains("[tag rimosso]", m);
+        Assert.Contains("\u2039/risposta_candidato\u203A", m);
     }
 
     [Fact]

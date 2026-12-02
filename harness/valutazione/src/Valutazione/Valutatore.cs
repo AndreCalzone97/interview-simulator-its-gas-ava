@@ -58,13 +58,17 @@ namespace InterviewSimulator.Valutazione
                 };
 
             // Secondo filtro: risposte fatte di ripetizioni ("ok ok ok...") o che copiano la domanda non dicono nulla di nuovo.
-            // Le riconosco con il codice, senza chiamare il modello: le parole diverse devono essere almeno 5 e almeno il 30%.
+            // Le riconosco con il codice, senza chiamare il modello. Ripetizioni: meno del 30% di parole diverse, e per le
+            // risposte lunghe (oltre 15 parole) anche meno di 5 parole diverse; una risposta breve e sincera come
+            // "lavoro bene in team, lavoro bene" resta valutabile.
             var minuscole = elenco.Select(w => VerificaEvidenze.Normalizza(w)).Where(w => w.Length > 0).ToList();
             var diverse = minuscole.Distinct().Count();
-            if (diverse < ParoleMinime || diverse < 0.3 * minuscole.Count)
+            if (diverse < 0.3 * minuscole.Count || minuscole.Count > 15 && diverse < ParoleMinime)
                 return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.NonValutabile, Motivo = "La risposta ripete sempre le stesse parole." };
-            var paroleDomanda = new HashSet<string>((turno.Domanda ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => VerificaEvidenze.Normalizza(w)));
-            if (minuscole.Count(w => paroleDomanda.Contains(w)) >= 0.8 * minuscole.Count)
+            // Copia della domanda: guardo solo le parole "di contenuto" (almeno 4 lettere, quindi niente articoli e preposizioni).
+            // Se la risposta non ne aggiunge nessuna nuova, è solo la domanda ripetuta.
+            var paroleDomanda = new HashSet<string>(Parole(turno.Domanda));
+            if (!minuscole.Where(w => w.Length >= 4).Any(w => !paroleDomanda.Contains(w)))
                 return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.NonValutabile, Motivo = "La risposta ripete la domanda." };
 
             var applicabili = _config.Rubrica.ApplicabiliA(turno.TipoDomanda).ToList();
@@ -139,7 +143,8 @@ namespace InterviewSimulator.Valutazione
             sb.AppendLine($"Turno: {turno.Id}");
             sb.AppendLine($"Tipo di domanda: {turno.TipoDomanda}");
             sb.AppendLine($"Metro di giudizio: {_config.Rubrica.Metro}");
-            sb.AppendLine($"Domanda del recruiter: {turno.Domanda}");
+            // Anche la domanda passa da Neutralizza: potrebbe riprendere parole del CV o di risposte precedenti.
+            sb.AppendLine($"Domanda del recruiter: {TestoSicuro.Neutralizza(turno.Domanda)}");
             sb.AppendLine();
             sb.AppendLine("Criteri da valutare (usa solo questi id):");
             foreach (var c in applicabili)
@@ -158,6 +163,9 @@ namespace InterviewSimulator.Valutazione
         // Controllo ogni giudizio del modello e decido cosa tenere.
         // Ignoro i criteri che non c'entrano; tengo ma "scarto" (punteggio vuoto) quelli fuori scala o senza prova vera,
         // così nel report e nel registro resta traccia del perché. Leggo i campi con LetturaJson per non bloccarmi sui tipi sbagliati.
+        private static IEnumerable<string> Parole(string? testo) =>
+            (testo ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => VerificaEvidenze.Normalizza(w)).Where(w => w.Length > 0);
+
         private static List<PunteggioCriterio> ControllaPunteggi(JArray criteri, string risposta, string domanda, IReadOnlyList<Criterio> applicabili)
         {
             var validi = new HashSet<string>(applicabili.Select(c => c.Id));
@@ -184,7 +192,9 @@ namespace InterviewSimulator.Valutazione
                         p.Punteggio = null;
                         p.Motivazione = "Scartato: punteggio fuori dalla scala 1-4. " + motivazione;
                     }
-                    else if (!VerificaEvidenze.PresenteIn(evidenza, risposta))
+                    // Cerco la prova sia nel testo originale sia in quello "neutralizzato" che il modello ha letto
+                    // (per esempio con ‹ › al posto di < >): una citazione esatta di ciò che ha letto è valida.
+                    else if (!VerificaEvidenze.PresenteIn(evidenza, risposta) && !VerificaEvidenze.PresenteIn(evidenza, TestoSicuro.Neutralizza(risposta)))
                     {
                         p.Punteggio = null;
                         p.Motivazione = "Scartato: prova non trovata nella risposta. " + motivazione;

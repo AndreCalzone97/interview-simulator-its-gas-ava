@@ -1,7 +1,8 @@
 // RegistroAudit.cs
 // In questo file scrivo il registro di controllo: per ogni risposta valutata salvo una riga con chi ha dato il giudizio
 // (modello), con quali regole (versione della griglia e del prompt), i punteggi, le prove e l'esito dei controlli.
-// Serve a verificare dopo come è stato dato ogni voto. Non salvo la risposta completa né dati personali: basta un codice di sessione.
+// Serve a verificare dopo come è stato dato ogni voto. Non salvo la risposta completa: basta un codice di sessione.
+// Le prove sono brevi frasi della risposta; SessioneValutazione ne toglie nome, email, telefoni e link prima di scriverle.
 
 using System;
 using System.Collections.Generic;
