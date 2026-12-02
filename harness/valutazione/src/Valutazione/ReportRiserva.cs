@@ -41,14 +41,14 @@ namespace InterviewSimulator.Valutazione
                 Voto = esito.Voto,
                 Livello = esito.Livello,
                 FraseVoto = esito.Voto is int v
-                    ? $"Voto {v}/10, livello {esito.Livello}. È un punto di partenza: qui sotto trovi cosa funziona già e i passi per migliorare."
-                    : "Colloquio troppo breve per un voto: servono almeno 3 risposte valutate. Riprova quando vuoi.",
+                    ? $"Ho ascoltato le tue risposte: il voto è {v}/10, livello {esito.Livello}. Qui sotto ti dico cosa funziona già e i passi che ti consiglio per migliorare."
+                    : "Il colloquio è stato troppo breve per darti un voto: mi servono almeno 3 risposte valutate. Riprova quando vuoi, ti aspetto.",
                 PuntiForza = forze.Select(x => new PuntoReport
                 {
                     TurnoId = x.Turno,
                     Testo = Testo(criteri[x.P.Criterio], x.P),
                     // Con un punteggio basso non scrivo "continua così": sarebbe in contraddizione con i dati.
-                    Consiglio = x.P.Punteggio >= 3 ? "Continua così: è un punto su cui puoi contare." : "Parti da qui: è la base su cui costruire."
+                    Consiglio = x.P.Punteggio >= 3 ? "Ho apprezzato questo punto: continua così, è un punto su cui puoi contare." : "Parti da qui: è la base su cui costruire."
                 }).ToList(),
                 Miglioramenti = passi.Select(x => new PuntoReport
                 {
@@ -56,7 +56,7 @@ namespace InterviewSimulator.Valutazione
                     Testo = Testo(criteri[x.P.Criterio], x.P),
                     Consiglio = ConsiglioPerSalire(criteri[x.P.Criterio], x.P.Punteggio!.Value)
                 }).ToList(),
-                ProssimiPassi = { "Rileggi le tue risposte nel riepilogo e prova a rispondere di nuovo alle domande più difficili." },
+                ProssimiPassi = { "Ti consiglio di rileggere le tue risposte nel riepilogo e di riprovare le domande più difficili." },
                 Parziale = esito.Parziale,
                 DiRiserva = true
             };

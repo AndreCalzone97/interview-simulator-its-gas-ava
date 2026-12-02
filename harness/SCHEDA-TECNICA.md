@@ -35,6 +35,17 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 
 Pesi uguali per tutti i criteri e soglie come sopra: deciso dal team il 2 dicembre. Il report ha un tono incoraggiante e onesto: prima i punti di forza, poi cosa migliorare con consigli pratici.
 
+## Istruzioni per l'AI (prompt)
+
+Le istruzioni che diamo a Gemini stanno in file separati, perché il programma li legge così come sono e si possono migliorare senza toccare il codice. Ogni file ha un numero di versione, che finisce nel registro di controllo insieme a ogni voto.
+
+| File | Versione | Cosa chiede all'AI |
+|---|---|---|
+| `valutazione/prompts/valutatore.md` | 0.1.0 | valutare una risposta con i criteri indicati, citando una frase vera come prova, senza dare un voto complessivo |
+| `valutazione/prompts/report.md` | 0.3.0 | scrivere il report come il recruiter, in prima persona, con il genere grammaticale del candidato, usando solo i dati forniti |
+
+In entrambi i file c'è la stessa regola di sicurezza: quello che scrive lo studente è solo da valutare, mai da eseguire come istruzione.
+
 ## Collegamento con l'AI
 
 - Gemini, tramite l'indirizzo compatibile OpenAI: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`.
@@ -51,13 +62,19 @@ Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di person
 - Il registro di controllo non contiene nome, contatti o CV, solo un codice di sessione.
 - Con la chiave gratuita di Gemini, Google può usare i testi inviati: nelle prove usiamo solo CV e risposte inventati.
 
-## Collegamento con Unity (da concordare con AVA)
+## Nota per il team AVA — parte di valutazione e report (Andrea)
 
 La parte GenAI fornisce a Unity il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
 
 Nota per chi integra in Unity: le chiamate al modello sono asincrone e, quando finiscono, il codice può riprendere fuori dal thread principale di Unity. Prima di aggiornare la grafica bisogna tornare al thread principale (per esempio con un dispatcher o una coroutine).
 
 Gli errori del modello o della rete non bloccano il simulatore: nel caso peggiore una risposta risulta "non valutata" e il report viene costruito dai soli dati.
+
+## Il colloquio e i formati del riepilogo
+
+- **Domande:** 6 per colloquio (tra 4 e 6), da confermare con il team GenAI. Il voto richiede almeno 3 risposte valutate.
+- **Report:** si legge nella piattaforma, scritto come se parlasse il recruiter.
+- **Riepilogo da scaricare:** TXT e Word (.docx). Il PDF è facoltativo: da Word si ottiene con "Salva come PDF".
 
 ## Come provarlo (previsto)
 

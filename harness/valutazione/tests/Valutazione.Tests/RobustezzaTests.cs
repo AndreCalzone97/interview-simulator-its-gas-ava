@@ -145,7 +145,7 @@ public class RobustezzaTests
         var r = ReportRiserva.Costruisci(Turni(punteggi.Length), val, esito, Rubrica);
 
         Assert.Empty(ControlliReport.Verifica(r, Turni(punteggi.Length), esito));
-        if (punteggi[0] <= 2) Assert.DoesNotContain(r.PuntiForza, p => p.Consiglio.StartsWith("Continua così"));
+        if (punteggi[0] <= 2) Assert.DoesNotContain(r.PuntiForza, p => p.Consiglio.Contains("continua così"));
         if (punteggi[0] == 4) Assert.DoesNotContain(r.Miglioramenti, p => p.Consiglio.Contains("Mantieni"));
     }
 

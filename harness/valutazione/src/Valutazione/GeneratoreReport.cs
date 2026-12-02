@@ -79,7 +79,7 @@ namespace InterviewSimulator.Valutazione
         {
             var nomi = rubrica.Criteri.ToDictionary(c => c.Id, c => c.Nome);
             var sb = new StringBuilder();
-            sb.AppendLine($"Corso: {profilo.CorsoId}. Paure indicate: {string.Join(", ", profilo.Paure)}. Obiettivo: {profilo.Obiettivo}.");
+            sb.AppendLine($"Corso: {profilo.CorsoId}. Forma grammaticale da usare: {profilo.Forma}. Paure indicate: {string.Join(", ", profilo.Paure)}. Obiettivo: {profilo.Obiettivo}.");
             if (!string.IsNullOrWhiteSpace(profilo.PauraLibera) || !string.IsNullOrWhiteSpace(profilo.ObiettivoLibero))
                 sb.AppendLine(TestoSicuro.Racchiudi("testo_studente", $"Paura: {profilo.PauraLibera}\nObiettivo: {profilo.ObiettivoLibero}"));
             sb.AppendLine(esito.Voto is int v

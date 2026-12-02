@@ -145,6 +145,10 @@
 - [ ] **Step 6:** run → PASS.
 - [ ] **Step 7:** commit.
 
+### Task 5b: Riepilogo in Word
+
+- `static byte[] EsportaDocx.Crea(string titolo, string testoRiepilogo)`: un .docx minimo costruito con `System.IO.Compression` (nessuna dipendenza esterna). Test: il file è uno ZIP valido con `word/document.xml` che contiene voto e domande; caratteri accentati e `&`, `<` corretti. PDF facoltativo a fine lavori.
+
 ### Task 6: Registro di audit
 
 **Files:**
@@ -164,7 +168,7 @@
 - Test: `tests/Valutazione.Tests/ProfiloTests.cs`, `EstrattoreCvTests.cs`
 
 **Interfaces:**
-- Produces: `class DatiCv { List<string> Competenze, Esperienze, Progetti, Formazione; bool Confermati }`; `class ColloquioReale { string? Azienda; string? Ruolo }`; `class Profilo { string CorsoId; string Famiglia; string Posizione; string Livello ("base"|"intermedio"|"avanzato"); DatiCv? Cv; List<string> Paure; string? PauraLibera; string? Obiettivo; string? ObiettivoLibero; ColloquioReale? ColloquioReale; bool Consenso }`; costanti `Profilo.PaureStandard` = ["ansia_blocco","domande_tecniche","parlare_di_se","domande_scomode"], `Profilo.ObiettiviStandard` = ["gestire_ansia","raccontare_progetti","colloquio_reale"]; `static List<string> ValidatoreProfilo.Verifica(Profilo p, ConfigValutazione c)`; `class EstrattoreCv(IModelClient client, string promptSistema)` con `Task<DatiCv?> EstraiAsync(byte[] pdf, CancellationToken ct = default)` (testo estratto con PdfPig, poi modello); `static DatiCv EstrattoreCv.DaCampiManuali(string competenze, string progetto, string esperienza)`; `class ArchivioProfili(string cartella)` con `void Salva(Profilo p)` (file `cv-<nome>-<iniziale cognome>-<id corso con trattini>.json`, es. `cv-luca-b-genai-specialist.json`; nome e iniziale chiesti nell'onboarding), `IReadOnlyList<VoceArchivio> Elenco()` (`class VoceArchivio { string File; string NomeVisibile; string Corso; DateTime UltimoUso }`, ordinati per ultimo uso), `Profilo? Carica(string file)` e `void Elimina(string file)`: lo studente sceglie un profilo già fatto e salta l'onboarding, oppure ne crea uno nuovo. Solo con `Consenso`; mai il PDF; i profili di prova sono inventati.
+- Produces: `class DatiCv { List<string> Competenze, Esperienze, Progetti, Formazione; bool Confermati }`; `class ColloquioReale { string? Azienda; string? Ruolo }`; `class Profilo { string CorsoId; string Forma ("maschile"|"femminile"|"neutra", chiesta nell'onboarding); string Famiglia; string Posizione; string Livello ("base"|"intermedio"|"avanzato"); DatiCv? Cv; List<string> Paure; string? PauraLibera; string? Obiettivo; string? ObiettivoLibero; ColloquioReale? ColloquioReale; bool Consenso }`; costanti `Profilo.PaureStandard` = ["ansia_blocco","domande_tecniche","parlare_di_se","domande_scomode"], `Profilo.ObiettiviStandard` = ["gestire_ansia","raccontare_progetti","colloquio_reale"]; `static List<string> ValidatoreProfilo.Verifica(Profilo p, ConfigValutazione c)`; `class EstrattoreCv(IModelClient client, string promptSistema)` con `Task<DatiCv?> EstraiAsync(byte[] pdf, CancellationToken ct = default)` (testo estratto con PdfPig, poi modello); `static DatiCv EstrattoreCv.DaCampiManuali(string competenze, string progetto, string esperienza)`; `class ArchivioProfili(string cartella)` con `void Salva(Profilo p)` (file `cv-<nome>-<iniziale cognome>-<id corso con trattini>.json`, es. `cv-luca-b-genai-specialist.json`; nome e iniziale chiesti nell'onboarding), `IReadOnlyList<VoceArchivio> Elenco()` (`class VoceArchivio { string File; string NomeVisibile; string Corso; DateTime UltimoUso }`, ordinati per ultimo uso), `Profilo? Carica(string file)` e `void Elimina(string file)`: lo studente sceglie un profilo già fatto e salta l'onboarding, oppure ne crea uno nuovo. Solo con `Consenso`; mai il PDF; i profili di prova sono inventati.
 
 - [ ] **Step 0: CV di prova**: 12 CV inventati, uno per corso di `config/corsi.json`, età 19-26, stile Europass senza foto, studi superiori + corso ITS con le materie reali del corso, poca esperienza di lavoro, contatti palesemente fittizi. Dati in `harness/valutazione/tests/cv/*.json`, PDF generati da quei dati con la skill `pdf` in `tests/cv/*.pdf`, più 1 PDF senza testo per il caso "illeggibile". Nota nel file JSON: "dati inventati, nessuna persona reale".
 - [ ] **Step 1: test**: corso inesistente → errore; `Consenso false` → errore "consenso richiesto"; paura fuori elenco → errore; `Cv` non confermato → errore "conferma i dati del CV"; profilo valido → nessun errore; `Famiglia` e `Posizione` derivate dal corso. `EstrattoreCv`: il testo del PDF viene letto in memoria con PdfPig e mandato al modello come testo; il PDF non viene copiato né scritto su disco; con i 3 CV di prova e il finto → `Confermati false` e liste non vuote; PDF senza testo → `null` senza chiamare il modello; output non JSON due volte → `null`; `DaCampiManuali` → liste da un elemento.
@@ -187,6 +191,10 @@
 - [ ] **Step 2:** `[Theory]` `Caso_RispettaAtteso` che carica ogni file, esegue `Valutatore` col finto e verifica stato e intervalli.
 - [ ] **Step 3:** `[Fact]` `Caso_ConModelloReale` che gira solo se `GEMINI_API_KEY` è impostata (altrimenti ritorna senza asserzioni e scrive "saltato: chiave assente"), valuta ogni caso 3 volte e verifica differenza massima 1 punto per criterio.
 - [ ] **Step 4:** `dotnet test --filter CasiTests` → 12 passati. **Step 5:** commit.
+
+### Task 8b: Analisi delle protezioni contro la manipolazione
+
+- Elenco dei modi in cui uno studente potrebbe cercare di alzare il voto o falsare il report (istruzioni nella risposta, tag, finta prova, testo in altre lingue, risposte copiate dalla domanda, ripetizioni, testo nascosto) con la protezione esistente o da aggiungere, ognuno con un caso di prova. Risultato: sezione "Protezioni contro la manipolazione" nella scheda tecnica, da condividere con il collega dei guardrail.
 
 ### Task 9: Client Gemini (e Claude opzionale)
 
@@ -238,7 +246,7 @@
 - [ ] **Step 4:** revisione con il subagente `revisore-ux` e correzione dei punti gravi. La compilazione in Unity la verifica AVA (questo ambiente non ha Unity): annotarlo in TASKS.md.
 - [ ] **Step 5:** commit.
 
-### Task 13: Documentazione GenAI e consegna
+### Task 13: Documentazione GenAI, nota per il team AVA e consegna
 
 **Files:**
 - Modify: `harness/README.md` (per il cliente: semplice), `harness/SCHEDA-TECNICA.md` (tecnica + istruzioni per Claude Code), `TASKS.md`

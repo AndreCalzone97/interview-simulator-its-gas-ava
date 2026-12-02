@@ -13,6 +13,8 @@ namespace InterviewSimulator.Valutazione.Modelli
         public string Famiglia { get; set; } = "";
         public string Posizione { get; set; } = "";
         public string Livello { get; set; } = "base";
+        // La forma grammaticale ("maschile", "femminile" o "neutra") la sceglie lo studente: il report la usa per rivolgersi a lui o a lei.
+        public string Forma { get; set; } = "neutra";
         // Le paure e l'obiettivo servono al report: così il feedback parla di ciò che interessa davvero allo studente.
         public List<string> Paure { get; set; } = new List<string>();
         public string? PauraLibera { get; set; }
