@@ -13,7 +13,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 5. Report finale e riepilogo scaricabile
 - [x] 6. Registro di controllo (audit)
 - [x] 7. Profilo studente e CV di prova
-- [ ] 8. 12 casi di prova
+- [x] 8. 12 casi di prova
 - [x] 9. Collegamento a Gemini (con modelli di riserva)
 - [ ] 10. Prova completa da terminale
 - [ ] 11. Controllo automatico su GitHub
