@@ -32,6 +32,12 @@ namespace InterviewSimulator.Valutazione
             if (!Profilo.LivelliValidi.Contains(p.Livello)) errori.Add("Scegli un livello tra base, intermedio e avanzato.");
             if (p.Paure.Any(x => !Profilo.PaureStandard.Contains(x))) errori.Add("Una delle preoccupazioni non è tra quelle previste.");
             if (p.Obiettivo != null && !Profilo.ObiettiviStandard.Contains(p.Obiettivo)) errori.Add("L'obiettivo non è tra quelli previsti.");
+            if (p.Anno.HasValue && p.Anno != 1 && p.Anno != 2) errori.Add("Indica se sei al primo o al secondo anno.");
+            if (p.PuntiForza.Count > config.Opzioni.MaxPuntiForza)
+                errori.Add($"Scegli al massimo {config.Opzioni.MaxPuntiForza} punti di forza.");
+            // Accetto solo i punti di forza proposti per il corso scelto: così il recruiter riceve scelte conosciute.
+            if (corso != null && p.PuntiForza.Any(id => !config.Opzioni.PuntiForzaPer(corso.Famiglia).Any(o => o.Id == id)))
+                errori.Add("Uno dei punti di forza non è tra quelli proposti per il tuo corso.");
             if (p.Cv != null && !p.Cv.Confermati) errori.Add("Controlla e conferma i dati del CV.");
             if ((p.PauraLibera?.Length ?? 0) > MaxTestoLibero || (p.ObiettivoLibero?.Length ?? 0) > MaxTestoLibero)
                 errori.Add($"I testi liberi possono avere al massimo {MaxTestoLibero} caratteri.");

@@ -26,7 +26,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/prompts/` | istruzioni per l'AI: valutatore, report, lettura del CV |
 | `valutazione/src/` | il codice |
 | `valutazione/tests/` | test e casi di prova |
-| `valutazione/demo/` | un colloquio di prova dall'inizio alla fine, da terminale |
+| `valutazione/demo/` | un colloquio di prova da terminale (`Valutazione.Demo`) e il simulatore web da provare sul PC (`Valutazione.Web`) |
 | `valutazione/unity/` | base delle schermate Unity (inizio e report), da completare con il team AVA |
 | `valutazione/fonts/` | font Carlito per il PDF, con licenza |
 
@@ -141,7 +141,25 @@ dotnet test harness/valutazione
 dotnet run --project harness/valutazione/demo/Valutazione.Demo
 ```
 
-Senza opzioni la demo usa un modello finto (nessuna chiave). Con `-- --reale` usa Gemini e legge la chiave da `GEMINI_API_KEY`. I file finiscono in `out/`: `riepilogo.txt`, `riepilogo.docx`, `riepilogo.pdf`, `report.json`, `audit.jsonl`.
+Simulatore web (si apre da solo nel browser; altrimenti andare su `http://localhost:5080`):
+
+```bash
+dotnet run --project harness/valutazione/demo/Valutazione.Web
+```
+
+Senza opzioni la demo da terminale usa un modello finto (nessuna chiave). Con `-- --reale` usa Gemini e legge la chiave da `GEMINI_API_KEY`. I file finiscono in `out/`: `riepilogo.txt`, `riepilogo.docx`, `riepilogo.pdf`, `report.json`, `audit.jsonl`.
+
+## Simulatore web (bozza da provare sul PC)
+
+Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto il percorso prima di avere le schermate Unity: preparazione, colloquio con il recruiter, risultato. Si avvia con un comando e si apre nel browser su `http://localhost:5080`.
+
+- **Preparazione:** si parte da un profilo demo pronto (3 profili, `profili-demo.json`), da uno dei 12 CV di test (si legge per intero prima di usarlo) o senza CV (tre righe facoltative). Poi nome e iniziale, corso, anno (primo o secondo), forma grammaticale, preparazione, fino a 3 punti di forza proposti in base al corso (`config/opzioni-profilo.json`), paure, obiettivo e numero di domande (4, 5 o 6).
+- **Colloquio:** il recruiter fa una domanda alla volta, adatta al profilo; si risponde scrivendo o dettando (riconoscimento vocale di Chrome ed Edge) e si può far leggere la domanda ad alta voce.
+- **Risultato:** voto, livello, cosa funziona, cosa migliorare (ognuno legato alla sua domanda), domande e risposte, riepilogo da salvare in PDF, Word o testo. Il registro di controllo va in `out/audit.jsonl`.
+- **Con la chiave Gemini** domande, valutazioni e report li prepara l'AI; **senza chiave** parte in modalità di prova con domande e punteggi di esempio (indicata in alto e nel risultato).
+- **Le domande sono una bozza** (`Recruiter.cs` e prompt `domande-bozza.md` 0.1.1): piano fisso di fasi (accoglienza, motivazione, tecnica, approfondimento, su di sé, chiusura) con domande di riserva se l'AI non risponde. Vanno sostituite dall'harness dei ruoli A e B. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
+- **Un colloquio completo usa circa 13 chiamate a Gemini** (6 domande, 6 valutazioni, 1 report).
+- Provato con un percorso completo nel browser (computer e telefono, tema chiaro e scuro) in modalità di prova, e con una chiamata vera a Gemini per la prima domanda. L'ufficio sullo sfondo è un segnaposto disegnato, da sostituire con la scena Unity.
 
 ## Istruzioni per chi lavora con Claude Code
 

@@ -325,4 +325,36 @@ public class ProfiloTests : IDisposable
         Assert.Contains("telefono", prompt);
         Assert.Contains("ignorale", prompt);
     }
+
+    // --- Anno e punti di forza (configurazione iniziale del simulatore) ---
+
+    [Fact]
+    public void Opzioni_CaricatePerOgniFamiglia()
+    {
+        Assert.Equal(3, Config.Opzioni.MaxPuntiForza);
+        foreach (var famiglia in Config.Corsi.Select(c => c.Famiglia).Distinct())
+            Assert.True(Config.Opzioni.PuntiForzaPer(famiglia).Count() > Config.Opzioni.PuntiForzaComuni.Count);
+    }
+
+    [Fact]
+    public void PuntiForzaDelCorsoEAnno_Validi()
+    {
+        var p = Valido();
+        p.Anno = 2;
+        p.PuntiForza = new List<string> { "analisi_dati", "lavoro_squadra" };
+        Assert.Empty(ValidatoreProfilo.Verifica(p, Config));
+    }
+
+    [Theory]
+    [InlineData("altro_corso", "proposti")]
+    [InlineData("troppi", "al massimo 3")]
+    [InlineData("anno", "primo o al secondo")]
+    public void PuntiForzaOAnnoSbagliati_Errore(string difetto, string atteso)
+    {
+        var p = Valido(); // corso genai_specialist, famiglia dati_ai
+        if (difetto == "altro_corso") p.PuntiForza = new List<string> { "strumenti_3d" };
+        if (difetto == "troppi") p.PuntiForza = new List<string> { "analisi_dati", "curiosita_ai", "lavoro_squadra", "precisione" };
+        if (difetto == "anno") p.Anno = 3;
+        Assert.Contains(ValidatoreProfilo.Verifica(p, Config), e => e.Contains(atteso));
+    }
 }

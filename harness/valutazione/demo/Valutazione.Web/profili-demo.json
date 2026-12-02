@@ -1,0 +1,11 @@
+{
+  "nota": "Profili demo inventati, pronti per una prova veloce. Nessuna persona reale.",
+  "profili": [
+    { "id": "luca", "cv": "cv-luca-b-genai-specialist.json", "nome": "Luca", "iniziale": "B", "corso_id": "genai_specialist", "anno": 2, "forma": "maschile", "livello": "intermedio",
+      "punti_forza": ["curiosita_ai", "problem_solving"], "paure": ["domande_tecniche"], "obiettivo": "raccontare_progetti" },
+    { "id": "sara", "cv": "cv-sara-m-cyber-security-specialist.json", "nome": "Sara", "iniziale": "M", "corso_id": "cyber_security_specialist", "anno": 1, "forma": "femminile", "livello": "base",
+      "punti_forza": ["attenzione_sicurezza", "precisione"], "paure": ["ansia_blocco", "parlare_di_se"], "obiettivo": "gestire_ansia" },
+    { "id": "pietro", "cv": "cv-pietro-n-arvr-3d-artist.json", "nome": "Pietro", "iniziale": "N", "corso_id": "arvr_3d_artist", "anno": 2, "forma": "maschile", "livello": "intermedio",
+      "punti_forza": ["creativita", "strumenti_3d"], "paure": ["domande_scomode"], "obiettivo": "colloquio_reale" }
+  ]
+}

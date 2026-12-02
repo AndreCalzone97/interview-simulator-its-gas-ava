@@ -56,11 +56,33 @@ namespace InterviewSimulator.Valutazione.Modelli
         public int TimeoutSecondi { get; set; } = 60;
     }
 
+    /// <summary>Una scelta proposta nella configurazione iniziale (id stabile + testo da mostrare).</summary>
+    public class Opzione
+    {
+        public string Id { get; set; } = "";
+        public string Etichetta { get; set; } = "";
+    }
+
+    /// <summary>Le opzioni della configurazione iniziale: i punti di forza, comuni e per famiglia di corso.</summary>
+    public class OpzioniProfilo
+    {
+        public string Versione { get; set; } = "";
+        public int MaxPuntiForza { get; set; } = 3;
+        public List<Opzione> PuntiForzaComuni { get; set; } = new List<Opzione>();
+        public Dictionary<string, List<Opzione>> PuntiForzaPerFamiglia { get; set; } = new Dictionary<string, List<Opzione>>();
+
+        /// <summary>I punti di forza proposti a chi frequenta un corso di questa famiglia: prima quelli del corso, poi i comuni.</summary>
+        // Uso Concat per unire le due liste senza copiarle a mano: prima le opzioni del mestiere, che sono le più utili.
+        public IEnumerable<Opzione> PuntiForzaPer(string famiglia) =>
+            (PuntiForzaPerFamiglia.TryGetValue(famiglia, out var propri) ? propri : new List<Opzione>()).Concat(PuntiForzaComuni);
+    }
+
     /// <summary>Tutta la configurazione letta dalla cartella config/.</summary>
     public class ConfigValutazione
     {
         public List<Corso> Corsi { get; set; } = new List<Corso>();
         public Rubrica Rubrica { get; set; } = new Rubrica();
         public ConfigModello Modello { get; set; } = new ConfigModello();
+        public OpzioniProfilo Opzioni { get; set; } = new OpzioniProfilo();
     }
 }

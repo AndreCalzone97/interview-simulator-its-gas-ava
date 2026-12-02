@@ -84,6 +84,8 @@ namespace InterviewSimulator.Valutazione
             var nomi = rubrica.Criteri.ToDictionary(c => c.Id, c => c.Nome);
             var sb = new StringBuilder();
             sb.AppendLine($"Corso: {profilo.CorsoId}. Forma grammaticale da usare: {profilo.Forma}. Paure indicate: {string.Join(", ", profilo.Paure)}. Obiettivo: {profilo.Obiettivo}.");
+            // I punti di forza che lo studente pensa di avere: il report può confermarli o mostrare dove ancora non emergono.
+            if (profilo.PuntiForza.Count > 0) sb.AppendLine($"Punti di forza indicati dallo studente: {string.Join(", ", profilo.PuntiForza)}.");
             if (!string.IsNullOrWhiteSpace(profilo.PauraLibera) || !string.IsNullOrWhiteSpace(profilo.ObiettivoLibero))
                 sb.AppendLine(TestoSicuro.Racchiudi("testo_studente",
                     $"Paura: {Accorcia(profilo.PauraLibera ?? "", ValidatoreProfilo.MaxTestoLibero)}\nObiettivo: {Accorcia(profilo.ObiettivoLibero ?? "", ValidatoreProfilo.MaxTestoLibero)}"));

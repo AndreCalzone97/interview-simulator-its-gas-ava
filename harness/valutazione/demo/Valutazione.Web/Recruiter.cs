@@ -1,0 +1,95 @@
+// Recruiter.cs
+// In questo file preparo le domande del recruiter per il simulatore web. È una BOZZA: le domande vere le genererà
+// l'harness dei ruoli A e B. Qui uso un piano fisso di fasi (accoglienza, motivazione, tecnica, approfondimento,
+// su di sé, chiusura) e chiedo a Gemini di scrivere la domanda adatta al profilo; senza AI uso domande già scritte.
+// Ho tenuto il piano nel codice perché è semplice da leggere e da sostituire quando arriva il lavoro dei colleghi.
+
+using InterviewSimulator.Valutazione;
+using InterviewSimulator.Valutazione.Modelli;
+using InterviewSimulator.Valutazione.Modello;
+using System.Text;
+
+namespace Valutazione.Web;
+
+public record Fase(string Nome, string Tipo, string Scopo);
+
+public class Recruiter
+{
+    // Le sei fasi del colloquio completo; con 4 o 5 domande ne tolgo alcune (vedi Piano).
+    private static readonly Fase[] Tutte =
+    {
+        new("accoglienza", "su_di_se", "fai presentare la persona: chi è e che percorso ha fatto"),
+        new("motivazionale", "motivazionale", "chiedi perché ha scelto questo corso e questa posizione"),
+        new("tecnica", "tecnica", "chiedi di raccontare un progetto o un'attività tecnica concreta del corso o del CV"),
+        new("approfondimento", "tecnica", "approfondisci un dettaglio della risposta tecnica precedente: scelte fatte, problemi, risultati"),
+        new("su_di_se", "su_di_se", "chiedi un punto debole o una difficoltà superata e cosa ha imparato"),
+        new("chiusura", "motivazionale", "chiedi quali obiettivi ha per i prossimi anni e cosa cerca in un'azienda")
+    };
+
+    public static IReadOnlyList<Fase> Piano(int domande) => domande switch
+    {
+        <= 4 => new[] { Tutte[0], Tutte[1], Tutte[2], Tutte[4] },
+        5 => new[] { Tutte[0], Tutte[1], Tutte[2], Tutte[3], Tutte[4] },
+        _ => Tutte
+    };
+
+    // Domande di riserva, usate senza AI o se il modello non risponde: generiche ma sensate per ogni corso.
+    private static readonly Dictionary<string, string> Riserva = new()
+    {
+        ["accoglienza"] = "Per iniziare, parlami un po' di te e del percorso che ti ha portato all'ITS.",
+        ["motivazionale"] = "Perché hai scelto il corso {corso} e cosa ti attira del ruolo di {posizione}?",
+        ["tecnica"] = "Raccontami un progetto o un esercizio del corso di cui vai fiero o fiera: cosa hai fatto tu, in concreto?",
+        ["approfondimento"] = "In quel progetto, qual è stata la difficoltà più grande e come l'hai risolta?",
+        ["su_di_se"] = "Qual è un aspetto su cui stai ancora lavorando, e come lo stai migliorando?",
+        ["chiusura"] = "Dove ti vedi tra un paio d'anni, e cosa cerchi in un'azienda per crescere?"
+    };
+
+    private readonly IModelClient? _client;
+    private readonly string _prompt;
+
+    public Recruiter(IModelClient? client, string prompt)
+    {
+        _client = client;
+        _prompt = prompt;
+    }
+
+    public async Task<string> ProssimaAsync(Profilo p, Corso corso, IReadOnlyList<string> puntiForza, IReadOnlyList<Turno> storia, Fase fase, CancellationToken ct = default)
+    {
+        var riserva = Riserva[fase.Nome].Replace("{corso}", corso.Nome).Replace("{posizione}", corso.Posizione);
+        if (_client is null) return riserva;
+
+        try
+        {
+            var testo = await _client.InviaAsync(new RichiestaModello { Sistema = _prompt, Messaggio = Messaggio(p, corso, puntiForza, storia, fase), MaxToken = 300 }, ct);
+            var domanda = (string?)EstrattoreJson.PrimoOggetto(testo)?["domanda"];
+            // Tengo la domanda solo se ha una lunghezza ragionevole; altrimenti uso quella di riserva.
+            if (!string.IsNullOrWhiteSpace(domanda) && domanda.Length is > 10 and < 500)
+                return TestoSicuro.Neutralizza(domanda.Trim());
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception) { /* modello non disponibile o risposta strana: vado avanti con la domanda di riserva */ }
+        return riserva;
+    }
+
+    // Il messaggio contiene il profilo SENZA nome e iniziale, e le risposte precedenti dentro il recinto.
+    private static string Messaggio(Profilo p, Corso corso, IReadOnlyList<string> puntiForza, IReadOnlyList<Turno> storia, Fase fase)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Fase: {fase.Nome} (tipo di domanda: {fase.Tipo}). Scopo: {fase.Scopo}.");
+        sb.AppendLine($"Corso ITS: {corso.Nome}. Posizione del colloquio: {corso.Posizione}. Anno di corso: {(p.Anno?.ToString() ?? "non indicato")}. Livello percepito: {p.Livello}. Forma grammaticale: {p.Forma}.");
+        if (puntiForza.Count > 0) sb.AppendLine($"Punti di forza indicati: {string.Join(", ", puntiForza)}.");
+        if (p.Paure.Count > 0) sb.AppendLine($"Paure indicate: {string.Join(", ", p.Paure)}.");
+        if (p.Obiettivo != null) sb.AppendLine($"Obiettivo del colloquio: {p.Obiettivo}.");
+        if (p.Cv != null)
+            sb.AppendLine(TestoSicuro.Racchiudi("testo_studente",
+                $"CV - competenze: {string.Join("; ", p.Cv.Competenze)}\nprogetti: {string.Join("; ", p.Cv.Progetti)}\nesperienze: {string.Join("; ", p.Cv.Esperienze)}\nformazione: {string.Join("; ", p.Cv.Formazione)}"));
+        // Passo solo le ultime due risposte, accorciate: bastano per collegarsi e costano meno quota.
+        foreach (var t in storia.TakeLast(2))
+        {
+            sb.AppendLine($"Domanda fatta: {TestoSicuro.Neutralizza(t.Domanda)}");
+            sb.AppendLine(TestoSicuro.Racchiudi("testo_studente", t.Risposta.Length > 600 ? t.Risposta[..600] : t.Risposta));
+        }
+        if (storia.Count > 0) sb.AppendLine("Domande già fatte (non ripeterle): " + string.Join(" | ", storia.Select(t => TestoSicuro.Neutralizza(t.Domanda))));
+        return sb.ToString();
+    }
+}

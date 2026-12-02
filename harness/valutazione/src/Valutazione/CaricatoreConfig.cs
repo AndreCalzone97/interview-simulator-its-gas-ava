@@ -37,7 +37,11 @@ namespace InterviewSimulator.Valutazione
             {
                 Corsi = Leggi<FileCorsi>(cartellaConfig, "corsi.json").Corsi,
                 Rubrica = Leggi<Rubrica>(cartellaConfig, "rubrica.json"),
-                Modello = Leggi<ConfigModello>(cartellaConfig, "modello.json")
+                Modello = Leggi<ConfigModello>(cartellaConfig, "modello.json"),
+                // Le opzioni del profilo sono facoltative: senza il file la configurazione iniziale propone solo le scelte fisse.
+                Opzioni = File.Exists(Path.Combine(cartellaConfig, "opzioni-profilo.json"))
+                    ? Leggi<OpzioniProfilo>(cartellaConfig, "opzioni-profilo.json")
+                    : new OpzioniProfilo()
             };
         }
 

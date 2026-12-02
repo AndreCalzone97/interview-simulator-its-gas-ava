@@ -24,7 +24,7 @@ public class ModelloDemo : IModelClient
         var parole = m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var prova = string.Join(" ", parole.Take(6)).TrimEnd('.', ',');
         // Il punteggio dipende solo dalla lunghezza: è una regola da demo, non una valutazione.
-        var punteggio = parole.Length > 50 ? 3 : 2;
+        var punteggio = parole.Length > 50 ? 4 : parole.Length > 15 ? 3 : 2;
 
         var criteri = Regex.Matches(richiesta.Messaggio, @"^- ([a-z_]+) \(", RegexOptions.Multiline).Select(x => x.Groups[1].Value).Distinct().ToList();
         if (criteri.Count == 0) criteri = new List<string> { "chiarezza_struttura", "pertinenza" };
@@ -33,9 +33,24 @@ public class ModelloDemo : IModelClient
             ["criteri"] = new JArray(criteri.Select(c => new JObject
             {
                 ["criterio"] = c, ["punteggio"] = punteggio, ["evidenza"] = prova,
-                ["motivazione"] = "Valutazione di prova della demo senza chiave."
+                ["motivazione"] = Commento(c, punteggio)
             }))
         };
         return Task.FromResult(json.ToString());
     }
+
+    // Commenti di esempio diversi per criterio, così il report di prova si legge meglio. Non giudicano davvero la risposta.
+    private static string Commento(string criterio, int punteggio) => (criterio, punteggio >= 3) switch
+    {
+        ("chiarezza_struttura", true) => "(prova) La risposta segue un ordine chiaro.",
+        ("chiarezza_struttura", false) => "(prova) Prova a dare un ordine: situazione, cosa hai fatto, risultato.",
+        ("pertinenza", true) => "(prova) Rispondi alla domanda senza divagare.",
+        ("pertinenza", false) => "(prova) Collega di più la risposta a quello che ti è stato chiesto.",
+        ("motivazione_interesse", true) => "(prova) Si capisce perché ti interessa questo ruolo.",
+        ("motivazione_interesse", false) => "(prova) Racconta cosa ti attira davvero di questo lavoro.",
+        ("consapevolezza_se", true) => "(prova) Parli di te con esempi concreti.",
+        ("consapevolezza_se", false) => "(prova) Aggiungi un esempio che mostri come sei.",
+        ("ragionamento_tecnico", true) => "(prova) Spieghi i passaggi tecnici che hai seguito.",
+        (_, _) => "(prova) Aggiungi un dettaglio concreto su cosa hai fatto tu."
+    };
 }

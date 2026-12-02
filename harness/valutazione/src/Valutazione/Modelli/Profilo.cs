@@ -46,6 +46,10 @@ namespace InterviewSimulator.Valutazione.Modelli
         public string Famiglia { get; set; } = "";
         public string Posizione { get; set; } = "";
         public string Livello { get; set; } = "base";
+        // Anno di corso all'ITS (1 o 2); facoltativo: serve al recruiter per calibrare le domande.
+        public int? Anno { get; set; }
+        // Punti di forza scelti dallo studente tra le opzioni del suo corso (id di config/opzioni-profilo.json).
+        public List<string> PuntiForza { get; set; } = new List<string>();
         // La forma grammaticale ("maschile", "femminile" o "neutra") la sceglie lo studente: il report la usa per rivolgersi a lui o a lei.
         public string Forma { get; set; } = "neutra";
         public DatiCv? Cv { get; set; }

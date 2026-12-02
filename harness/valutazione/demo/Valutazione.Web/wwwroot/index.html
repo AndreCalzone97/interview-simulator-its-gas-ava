@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Simulator — prova del colloquio</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Lo sfondo è un ufficio virtuale sfocato: le schermate stanno sopra come faranno sopra la scena Unity. -->
+<div class="scena" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="1000" fill="var(--muro)"/>
+    <rect x="120" y="90" width="760" height="520" rx="6" fill="var(--cielo)"/>
+    <g fill="var(--citta)">
+      <rect x="150" y="380" width="90" height="230"/><rect x="250" y="320" width="70" height="290"/><rect x="330" y="410" width="120" height="200"/>
+      <rect x="460" y="280" width="80" height="330"/><rect x="550" y="360" width="110" height="250"/><rect x="670" y="300" width="70" height="310"/><rect x="750" y="400" width="110" height="210"/>
+    </g>
+    <g fill="var(--finestra-luce)" opacity=".8">
+      <rect x="265" y="350" width="10" height="14"/><rect x="290" y="390" width="10" height="14"/><rect x="480" y="320" width="10" height="14"/><rect x="505" y="360" width="10" height="14"/>
+      <rect x="690" y="340" width="10" height="14"/><rect x="570" y="400" width="10" height="14"/><rect x="780" y="440" width="10" height="14"/>
+    </g>
+    <rect x="120" y="90" width="760" height="520" rx="6" fill="none" stroke="var(--telaio)" stroke-width="18"/>
+    <line x1="500" y1="90" x2="500" y2="610" stroke="var(--telaio)" stroke-width="12"/>
+    <rect x="0" y="720" width="1600" height="280" fill="var(--pavimento)"/>
+    <rect x="980" y="560" width="520" height="34" rx="6" fill="var(--legno)"/>
+    <rect x="1010" y="594" width="22" height="180" fill="var(--legno-scuro)"/><rect x="1450" y="594" width="22" height="180" fill="var(--legno-scuro)"/>
+    <rect x="1110" y="430" width="220" height="130" rx="10" fill="var(--schermo)"/><rect x="1205" y="560" width="30" height="20" fill="var(--legno-scuro)"/>
+    <circle cx="1420" cy="380" r="120" fill="var(--lampada)" opacity=".55"/>
+    <path d="M1400 560 l20 -170 l20 170 z" fill="var(--legno-scuro)"/><path d="M1360 400 h120 l-30 -60 h-60 z" fill="var(--lampada)"/>
+    <ellipse cx="200" cy="700" rx="70" ry="22" fill="var(--legno-scuro)"/>
+    <path d="M200 690 C120 560 150 480 190 420 C210 500 240 560 200 690 Z M200 690 C260 590 300 540 320 470 C260 520 220 600 200 690 Z M200 690 C150 620 90 600 70 540 C130 560 180 620 200 690 Z" fill="var(--pianta)"/>
+  </svg>
+</div>
+
+<svg width="0" height="0" class="icone" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-invia" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+  <symbol id="i-scarica" viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-voce" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-ricomincia" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></symbol>
+</svg>
+
+<header class="barra">
+  <div class="marchio"><strong>Interview Simulator</strong><span class="bozza">bozza</span></div>
+  <ol class="tappe" aria-label="Avanzamento">
+    <li data-tappa="config" aria-current="step">Preparazione</li>
+    <li data-tappa="colloquio">Colloquio</li>
+    <li data-tappa="report">Risultato</li>
+  </ol>
+  <span class="modalita" id="modalita">…</span>
+</header>
+
+<main>
+  <!-- 1. Configurazione -->
+  <section class="stage" id="config" aria-labelledby="t-config">
+    <div class="vetro config">
+      <h1 id="t-config">Prepara il tuo colloquio</h1>
+      <p class="lead">Poche scelte e si parte. Servono al recruiter per fare domande adatte a te e al report per darti consigli utili.</p>
+
+      <fieldset class="blocco">
+        <legend>Da dove parti?</legend>
+        <div class="segmenti" role="radiogroup" id="partenza">
+          <label><input type="radio" name="partenza" value="demo" checked><span>Profilo demo pronto</span></label>
+          <label><input type="radio" name="partenza" value="cv"><span>Un CV di test</span></label>
+          <label><input type="radio" name="partenza" value="nessuno"><span>Senza CV</span></label>
+        </div>
+        <div class="pannello-partenza" id="p-demo"><div class="profili-demo" id="profiliDemo"></div></div>
+        <div class="pannello-partenza" id="p-cv" hidden>
+          <label class="campo"><span>Scegli un CV di test (inventato)</span><select id="cvTest"></select></label>
+        </div>
+        <div class="pannello-partenza" id="p-nessuno" hidden>
+          <p class="nota">Nessun problema: il recruiter userà le tue scelte qui sotto. Se vuoi, aggiungi tre righe.</p>
+          <div class="griglia3">
+            <label class="campo"><span>Competenze (facoltativo)</span><input id="competenze" maxlength="200"></label>
+            <label class="campo"><span>Un progetto (facoltativo)</span><input id="progetto" maxlength="200"></label>
+            <label class="campo"><span>Un'esperienza (facoltativo)</span><input id="esperienza" maxlength="200"></label>
+          </div>
+        </div>
+        <article class="anteprima-cv" id="anteprimaCv" hidden aria-live="polite"></article>
+      </fieldset>
+
+      <div class="colonne">
+        <fieldset class="blocco">
+          <legend>Chi sei</legend>
+          <div class="griglia2">
+            <label class="campo"><span>Nome</span><input id="nome" maxlength="40" autocomplete="given-name"></label>
+            <label class="campo"><span>Iniziale del cognome</span><input id="iniziale" maxlength="1"></label>
+          </div>
+          <label class="campo"><span>Corso ITS</span><select id="corso"></select></label>
+          <div class="campo"><span id="l-anno">Anno di corso</span>
+            <div class="segmenti piccoli" role="radiogroup" aria-labelledby="l-anno">
+              <label><input type="radio" name="anno" value="1"><span>Primo</span></label>
+              <label><input type="radio" name="anno" value="2"><span>Secondo</span></label>
+            </div></div>
+          <div class="campo"><span id="l-forma">Come vuoi che mi rivolga a te?</span>
+            <div class="segmenti piccoli" role="radiogroup" aria-labelledby="l-forma">
+              <label><input type="radio" name="forma" value="maschile"><span>Al maschile</span></label>
+              <label><input type="radio" name="forma" value="femminile"><span>Al femminile</span></label>
+              <label><input type="radio" name="forma" value="neutra"><span>Neutra</span></label>
+            </div></div>
+          <div class="campo"><span id="l-livello">Come valuti la tua preparazione?</span>
+            <div class="segmenti piccoli" role="radiogroup" aria-labelledby="l-livello">
+              <label><input type="radio" name="livello" value="base"><span>Base</span></label>
+              <label><input type="radio" name="livello" value="intermedio"><span>Intermedia</span></label>
+              <label><input type="radio" name="livello" value="avanzato"><span>Avanzata</span></label>
+            </div></div>
+        </fieldset>
+
+        <fieldset class="blocco">
+          <legend>Cosa porti al colloquio</legend>
+          <div class="campo"><span>I tuoi punti di forza <em class="conta" id="contaForza"></em></span>
+            <div class="chips" id="puntiForza"><p class="nota">Scegli prima il corso: i punti di forza cambiano in base al corso.</p></div></div>
+          <div class="campo"><span>Cosa ti preoccupa di più?</span><div class="chips" id="paure"></div></div>
+          <label class="campo"><span>Altro che ti preoccupa (facoltativo)</span><input id="pauraLibera" maxlength="300"></label>
+        </fieldset>
+      </div>
+
+      <fieldset class="blocco">
+        <legend>Il tuo obiettivo</legend>
+        <div class="segmenti obiettivi" role="radiogroup" id="obiettivi"></div>
+        <div class="griglia2">
+          <label class="campo"><span>In parole tue (facoltativo)</span><input id="obiettivoLibero" maxlength="300"></label>
+          <div class="campo"><span id="l-durata">Quante domande?</span>
+            <div class="segmenti piccoli" role="radiogroup" aria-labelledby="l-durata">
+              <label><input type="radio" name="durata" value="4"><span>4 · breve</span></label>
+              <label><input type="radio" name="durata" value="5"><span>5</span></label>
+              <label><input type="radio" name="durata" value="6" checked><span>6 · completo</span></label>
+            </div></div>
+        </div>
+      </fieldset>
+
+      <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento a usare le mie risposte per ricevere il feedback. Nome e iniziale non vengono inviati all'AI.</span></label>
+      <div class="errori" id="erroriConfig" role="alert" hidden></div>
+      <div class="azioni"><button class="primario" id="inizia" type="button">Inizia il colloquio</button></div>
+    </div>
+  </section>
+
+  <!-- 2. Colloquio -->
+  <section class="stage" id="colloquio" aria-labelledby="t-colloquio" hidden>
+    <div class="colloquio-griglia">
+      <aside class="vetro recruiter">
+        <svg class="busto" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="58" fill="var(--busto-fondo)"/>
+          <path d="M22 116c4-26 20-38 38-38s34 12 38 38" fill="var(--giacca)"/>
+          <path d="M52 80l8 14 8-14" fill="var(--camicia)"/>
+          <circle cx="60" cy="50" r="20" fill="var(--pelle)"/>
+          <path d="M40 48c0-14 9-22 20-22s20 8 20 22c-5-7-12-10-20-10s-15 3-20 10z" fill="var(--capelli)"/>
+        </svg>
+        <h2 id="t-colloquio">Recruiter</h2>
+        <p class="ruolo" id="ruoloRecruiter">Colloquio per una posizione junior</p>
+        <div class="avanzamento" aria-live="polite"><span id="contatore">Domanda 1 di 6</span><div class="pallini" id="pallini"></div></div>
+        <label class="interruttore"><input type="checkbox" id="leggiVoce"><span class="traccia"><span class="pomello"></span></span><span><svg class="ico"><use href="#i-voce"/></svg>Leggi le domande ad alta voce</span></label>
+        <p class="nota">Prenditi il tempo che ti serve. Puoi scrivere o dettare: rileggi prima di inviare.</p>
+      </aside>
+      <div class="vetro chat">
+        <ol class="messaggi" id="messaggi" aria-live="polite"></ol>
+        <form class="composer" id="composer">
+          <label class="sr" for="risposta">La tua risposta</label>
+          <textarea id="risposta" rows="3" placeholder="Scrivi la tua risposta…" maxlength="3000"></textarea>
+          <div class="composer-azioni">
+            <span class="suggerimento" id="suggerimento">Invio per inviare · Maiusc+Invio per andare a capo</span>
+            <button type="button" class="tondo" id="microfono" aria-pressed="false" title="Detta la risposta"><svg class="ico"><use href="#i-mic"/></svg><span class="sr">Detta la risposta</span></button>
+            <button type="submit" class="primario" id="invia"><svg class="ico"><use href="#i-invia"/></svg>Invia</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Report -->
+  <section class="stage" id="report" aria-labelledby="t-report" hidden>
+    <div class="vetro report">
+      <p class="attesa" id="attesa" role="status">Sto valutando le tue risposte e preparando il report…</p>
+      <div id="contenutoReport" hidden>
+        <h1 id="t-report"><span id="voto">–</span> <span class="livello" id="livello"></span></h1>
+        <p class="frase" id="fraseVoto"></p>
+        <p class="avviso" id="avviso" hidden></p>
+        <div class="colonne">
+          <section><h2>Cosa funziona già</h2><ul class="punti" id="forze"></ul></section>
+          <section><h2>Cosa migliorare</h2><ul class="punti" id="migliora"></ul></section>
+        </div>
+        <section class="obiettivo" id="boxObiettivo"><h2>Il tuo obiettivo</h2><p id="collegamento"></p></section>
+        <details class="domande"><summary>Rileggi domande e risposte</summary><ol id="elencoDomande"></ol></details>
+        <div class="azioni">
+          <a class="secondario" id="dl-pdf" download><svg class="ico"><use href="#i-scarica"/></svg>Salva in PDF</a>
+          <a class="secondario" id="dl-docx" download><svg class="ico"><use href="#i-scarica"/></svg>Salva in Word</a>
+          <a class="secondario" id="dl-txt" download><svg class="ico"><use href="#i-scarica"/></svg>Salva come testo</a>
+          <button class="primario" id="nuovo" type="button"><svg class="ico"><use href="#i-ricomincia"/></svg>Nuovo colloquio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
