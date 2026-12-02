@@ -11,7 +11,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 3. Controllo delle prove (ogni giudizio cita una frase vera)
 - [x] 4. Valutatore delle risposte
 - [x] 5. Report finale e riepilogo scaricabile
-- [ ] 6. Registro di controllo (audit)
+- [x] 6. Registro di controllo (audit)
 - [ ] 7. Profilo studente e CV di prova
 - [ ] 8. 12 casi di prova
 - [ ] 9. Collegamento a Gemini (con modelli di riserva)
