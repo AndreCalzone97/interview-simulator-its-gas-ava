@@ -18,7 +18,7 @@
 - Tutto sotto `harness/valutazione/` tranne `README.md`, `TASKS.md`, `.github/workflows/`.
 - Libreria: `<TargetFramework>netstandard2.1</TargetFramework>`, `<LangVersion>9</LangVersion>`, `<Nullable>enable</Nullable>`, dipendenze `Newtonsoft.Json` 13.0.3 e `UglyToad.PdfPig` (solo per leggere il testo dei CV). Niente `System.Text.Json`, niente `record` (servono shim in Unity): classi semplici.
 - Modello: **Gemini** tramite l'endpoint compatibile OpenAI `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, header `Authorization: Bearer <chiave>`, `response_format: {"type":"json_object"}`. `config/modello.json`: `{"provider": "gemini", "modelli": ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"], "max_token": 2048, "timeout_secondi": 60}`; su 429, 503 o timeout si passa al modello successivo della lista. Chiave solo da variabile d'ambiente `GEMINI_API_KEY` (in cloud: valore segnaposto `proxy-injected`, la chiave vera la mette il proxy). Claude (`ANTHROPIC_API_KEY`) è un client alternativo opzionale. Nessuna chiave nel repo.
-- Criteri (id esatti): `chiarezza_struttura`, `pertinenza` (tutte le risposte), `motivazione_interesse` (tipo `motivazionale`), `consapevolezza_se` (tipo `su_di_se`), `ragionamento_tecnico` (tipo `tecnica`). Scala 1-4, pesi uguali (1.0) — confermato dal team il 2 dicembre. Tono del report: incoraggiante e onesto.
+- Criteri (id esatti): `chiarezza_struttura`, `pertinenza` (tutte le risposte), `motivazione_interesse` (tipo `motivazionale`), `consapevolezza_se` (tipo `su_di_se`), `ragionamento_tecnico` (tipo `tecnica`). Scala 1-4, pesi uguali (1.0) — confermato dal team il 2 dicembre. Tono del report: incoraggiante e onesto. Il metro è lo studente ITS al primo colloquio: obiettivo ma non severo; i descrittori dei livelli bassi dicono cosa fare per salire, e il report mette prima i punti di forza e chiama i miglioramenti "passi per migliorare".
 - Voto: `M` = media ponderata dei punteggi validi; `voto = (int)Math.Round(1 + (M − 1) × 3, MidpointRounding.AwayFromZero)`; livello 8-10 `pronto`, 6-7 `quasi pronto`, 1-5 `da preparare`. Con meno di 3 turni valutati: `Voto = null`, `Parziale = true`.
 - Report: almeno 3 `PuntiForza` e 3 `Miglioramenti`, ognuno con `TurnoId` esistente; testo totale massimo 3000 caratteri (scelta di implementazione); voto e livello nei testi identici a quelli calcolati.
 - Risposta "troppo breve": meno di 5 parole dopo trim → `NonValutabile` senza chiamare il modello (scelta di implementazione).
@@ -45,7 +45,7 @@
 **Interfaces:**
 - Produces: progetto libreria `Valutazione` (namespace `InterviewSimulator.Valutazione`) e progetto test che la referenzia.
 
-- [ ] **Step 1:** `TASKS.md` con le sezioni "Ruolo C — Andrea" (una riga per Task 1-12 di questo piano, stato `[ ]`), "Altri ruoli" (A harness, B conversazione, AVA) e "Decisioni aperte" (motore Unity da confermare, chiave API, formato trascrizione A, `tipo_domanda` da B).
+- [ ] **Step 1:** `TASKS.md` solo per la parte di Andrea: "Ruolo C" (una riga per Task 0-13 di questo piano, stato `[ ]`) e "Cosa mi serve dagli altri" (formato dei turni dal ruolo A, tipo di domanda dal ruolo B, conferma di Unity da AVA).
 - [ ] **Step 2:** crea soluzione e progetti con `dotnet new`; imposta i vincoli dei Global Constraints nel `.csproj` della libreria; test su `net8.0` con xUnit.
 - [ ] **Step 3:** `dotnet test harness/valutazione` → Expected: build OK, 1 test di esempio passato; poi rimuovi il test di esempio.
 - [ ] **Step 4:** commit `chore(valutazione): scheletro soluzione e TASKS.md`.
@@ -242,6 +242,6 @@
 **Files:**
 - Modify: `harness/README.md` (per il cliente: semplice), `harness/SCHEDA-TECNICA.md` (tecnica + istruzioni per Claude Code), `TASKS.md`
 
-- [ ] **Step 1:** aggiorna i due documenti con lo stato reale (togli "previsto" da ciò che esiste), insieme a Luca e Alessandro. Tono umile. Nessun altro documento nuovo.
+- [ ] **Step 1:** aggiorna i due documenti con lo stato reale della parte di Andrea (togli "previsto" da ciò che esiste). Tono umile. Nessun altro documento nuovo.
 - [ ] **Step 2:** prova ogni comando citato nella scheda tecnica; segna i non verificabili.
-- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR in bozza verso `main` con revisione di Luca o Alessandro.
+- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR in bozza verso `main` (la commessa chiede la revisione di un altro membro del gruppo).

@@ -1,6 +1,6 @@
 # Interview Simulator — parte GenAI
 
-*Bozza in lavorazione, da completare insieme al team GenAI Specialist (ITS ICT Piemonte, gruppo 8).*
+*Bozza in lavorazione (ITS ICT Piemonte, gruppo 8). Oggi descrive soprattutto la parte di valutazione, profilo iniziale e report; le altre parti GenAI si aggiungono quando sono pronte.*
 *La parte 3D e Unity ha un proprio documento, curato dal team AR/VR e 3D Artist.*
 
 ## Cos'è
@@ -14,7 +14,7 @@ Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruite
 1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, carica il CV se vuole e dice cosa lo preoccupa e cosa vuole migliorare.
 2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo dello studente.
 3. **Tiene l'AI sotto controllo.** Regole e verifiche evitano risposte fuori ruolo, troppo lunghe o inopportune, e proteggono i dati personali.
-4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari. Lo studente riceve un voto da 1 a 10, i suoi punti di forza, cosa migliorare e un riepilogo da scaricare.
+4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari, pensati per chi è al primo colloquio: obiettivi ma non troppo severi. Lo studente riceve un voto da 1 a 10, i suoi punti di forza, i passi per migliorare e un riepilogo da scaricare.
 
 ## Come funziona, in breve
 
@@ -28,7 +28,7 @@ flowchart LR
 ## Cosa vede lo studente alla fine
 
 - Un **voto da 1 a 10** e un livello: *pronto*, *quasi pronto* o *da preparare*.
-- Almeno **3 punti di forza** e **3 cose da migliorare**, ognuna legata a una sua risposta.
+- Almeno **3 punti di forza**, per sapere su cosa può contare, e **3 passi per migliorare**, con consigli pratici. Ognuno è legato a una sua risposta.
 - Un collegamento con l'obiettivo e le preoccupazioni che aveva indicato all'inizio.
 - Un **riepilogo** di domande e risposte, da scaricare.
 
@@ -38,13 +38,9 @@ Il voto lo calcola il programma a partire dai criteri, non lo "inventa" l'AI. Og
 
 Il progetto è **in sviluppo**. L'avanzamento aggiornato è nella lista attività del team. Questo documento descrive quello che stiamo costruendo; dove una parte non è ancora pronta lo scriviamo chiaramente.
 
-## Team GenAI Specialist
+## Chi cura questa parte
 
-| Persona | Ruolo nel team | Parte seguita |
-|---|---|---|
-| Andrea Calzone | Team leader GenAI | valutazione, punteggio, profilo iniziale, report, documentazione |
-| Luca Basile | Coder | *da confermare* |
-| Alessandro Delogu | Coder | *da confermare* |
+Andrea Calzone (team GenAI Specialist): valutazione, punteggio, profilo iniziale, report e questa documentazione.
 
 ## Limiti noti
 
