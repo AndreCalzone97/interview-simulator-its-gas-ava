@@ -237,12 +237,11 @@
 - [ ] **Step 4:** revisione con il subagente `revisore-ux` e correzione dei punti gravi. La compilazione in Unity la verifica AVA (questo ambiente non ha Unity): annotarlo in TASKS.md.
 - [ ] **Step 5:** commit.
 
-### Task 13: README del progetto e chiusura
+### Task 13: Documentazione GenAI e consegna
 
 **Files:**
-- Modify: `README.md`, `TASKS.md`
-- Create: `harness/valutazione/README.md`
+- Modify: `harness/README.md` (per il cliente: semplice), `harness/SCHEDA-TECNICA.md` (tecnica + istruzioni per Claude Code), `TASKS.md`
 
-- [ ] **Step 1:** con il subagente `redattore-docs` e la skill `readme-interview-simulator`: README principale (cos'è, flusso Mermaid, avvio rapido, struttura, parti con responsabili, formato di scambio, test, team, limiti) e README della valutazione (come funziona, come cambiare rubrica/prompt, come lanciare test e demo).
-- [ ] **Step 2:** prova ogni comando citato; segna i non verificabili.
-- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR in bozza verso `main` con revisione richiesta a Luca o Alessandro.
+- [ ] **Step 1:** aggiorna i due documenti con lo stato reale (togli "previsto" da ciò che esiste), insieme a Luca e Alessandro. Tono umile. Nessun altro documento nuovo.
+- [ ] **Step 2:** prova ogni comando citato nella scheda tecnica; segna i non verificabili.
+- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR in bozza verso `main` con revisione di Luca o Alessandro.

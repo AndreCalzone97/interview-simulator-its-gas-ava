@@ -4,13 +4,16 @@ Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA
 
 ## Come comunicare (vale sempre)
 - Italiano, **linguaggio semplice** (skill `plain`) e **breve** (skill `ponytail`): prima cosa è stato fatto e perché, poi i dettagli. Niente gergo non necessario; se serve un termine tecnico, spiegalo in poche parole.
-- Tono da collega, non da insegnante. Non dare per certo ciò che non hai verificato.
+- Tono da collega, **umile**: niente "perfetto", "impeccabile", "ho risolto tutto". Di' cosa hai fatto, cosa hai verificato e cosa no. Vale anche per i documenti del progetto.
 - **Ogni file citato**: nome, cartella, branch, a cosa serve in una frase. Per i file importanti mandalo anche come scheda (SendUserFile) e di' come scaricarlo.
 - Per ogni passaggio di lavoro: cosa ho fatto → a cosa serve → cosa resta.
 - Domande a scelta multipla quando c'è da decidere; domande aperte solo se richieste.
 
 ## Dashboard del Ruolo C
 "Dashboard", "pipeline" o "come siamo messi" = aggiorna e mostra la dashboard del Ruolo C (artifact "Pipeline Ruolo C") e `TASKS.md`.
+
+## Documentazione GenAI
+Solo due documenti, in `harness/`: `README.md` (semplice, lo legge anche il cliente) e `SCHEDA-TECNICA.md` (dettagli tecnici e istruzioni per chi sviluppa). Niente altri documenti nuovi senza chiedere. Il team AVA ha la sua documentazione.
 
 ## Regole di lavoro
 - Mai commit su `main`; un branch per lavoro, PR revisionate dal team.

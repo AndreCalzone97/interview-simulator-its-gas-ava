@@ -5,6 +5,11 @@ description: Struttura, tono e controlli per il README e la documentazione di In
 
 # README e documentazione di Interview Simulator
 
+## Quali documenti
+La parte GenAI ha solo due documenti in `harness/`: `README.md` per il cliente e i docenti (semplice, poche righe tecniche) e `SCHEDA-TECNICA.md` per chi sviluppa. Il README principale del repo e la parte 3D li cura il team AVA.
+
+Tono umile: descrivi cosa fa e cosa non fa ancora, senza aggettivi celebrativi.
+
 ## Pubblico
 Docenti e committente (Piazza del Lavoro), compagni GenAI e AVA, chi clona il repo per la demo. Devono capire il progetto in 2 minuti e farlo partire in 10.
 
