@@ -11,7 +11,7 @@ Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruite
 
 ## Cosa fa la parte GenAI
 
-1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, carica il CV se vuole e dice cosa lo preoccupa e cosa vuole migliorare.
+1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, carica il CV se vuole e dice cosa lo preoccupa e cosa vuole migliorare. Il profilo si può riusare nelle sessioni successive, per allenarsi più volte.
 2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo dello studente.
 3. **Tiene l'AI sotto controllo.** Regole e verifiche evitano risposte fuori ruolo, troppo lunghe o inopportune, e proteggono i dati personali.
 4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari, pensati per chi è al primo colloquio: obiettivi ma non troppo severi. Lo studente riceve un voto da 1 a 10, i suoi punti di forza, i passi per migliorare e un riepilogo da scaricare.
@@ -33,6 +33,10 @@ flowchart LR
 - Un **riepilogo** di domande e risposte, da scaricare.
 
 Il voto lo calcola il programma a partire dai criteri, non lo "inventa" l'AI. Ogni giudizio deve citare una frase detta davvero dallo studente.
+
+## Dati usati per le prove
+
+Per le prove usiamo solo dati inventati: CV verosimili di studenti ITS e risposte d'esempio. Nessun dato personale o sensibile di persone reali è stato usato.
 
 ## A che punto siamo
 

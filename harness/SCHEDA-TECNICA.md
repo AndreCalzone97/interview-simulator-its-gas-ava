@@ -11,7 +11,8 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | Cosa | Scelta | Note |
 |---|---|---|
 | Linguaggio | C# (.NET Standard 2.1) | compatibile con Unity, come chiede la commessa |
-| Modello AI | Gemini, con un modello di riserva | modello principale concordato con il docente; Claude resta un'alternativa |
+| Modello AI nel simulatore | Gemini, con un modello di riserva | concordato con il docente; Claude resta un'alternativa |
+| Strumento di sviluppo | Claude Code | per scrivere codice, test e documenti; non fa parte del simulatore |
 | Test | xUnit su .NET 8 | girano senza chiave, con un "finto modello" |
 | Testi e regole | file JSON e Markdown nella cartella | si cambiano senza toccare il codice |
 
@@ -39,6 +40,10 @@ Pesi uguali per tutti i criteri e soglie come sopra: deciso dal team il 2 dicemb
 - Gemini, tramite l'indirizzo compatibile OpenAI: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`.
 - Modelli in ordine: `gemini-3.5-flash-lite`, poi `gemini-flash-lite-latest` se il primo è occupato.
 - La chiave si legge dalla variabile d'ambiente `GEMINI_API_KEY`. Non va mai scritta nei file del progetto.
+
+## Dati di prova inventati
+
+Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di persone reali. I CV di prova (previsti) sono profili verosimili di studenti ITS ICT Piemonte tra i 19 e i 26 anni, in stile Europass e senza foto: per lo più studi superiori e il corso ITS, con poca o nessuna esperienza di lavoro, e le competenze del proprio corso. Ogni CV esiste in due forme: un file JSON con i dati e un PDF da caricare come farebbe uno studente.
 
 ## Privacy
 

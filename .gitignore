@@ -1,0 +1,10 @@
+# Mai nel repo: chiavi e segreti
+.env
+.env.*
+*.key
+*.pem
+secrets*
+**/appsettings.*.local.json
+
+# Output generati
+harness/valutazione/out/

@@ -8,7 +8,7 @@ description: Regole del sistema di valutazione di Interview Simulator (profilo c
 Fonte del design: `docs/lavoro/design-ruolo-c.md`. Se il design e questa skill divergono, vale il design: segnala la differenza.
 
 ## Vincoli della commessa
-- Modello: Gemini (principale, con modello di riserva), Claude opzionale. Codice: C# compatibile Unity (.NET Standard 2.1).
+- Modello dentro il simulatore: Gemini (con modello di riserva); Claude solo come alternativa. Claude Code è lo strumento di sviluppo (codice, architettura, documenti). Codice: C# compatibile Unity (.NET Standard 2.1).
 - Prompt, griglia e configurazioni stanno in file versionati (JSON/Markdown), mai scritti nel codice.
 - La chiave arriva solo dalla variabile d'ambiente `GEMINI_API_KEY`, mai dai file.
 

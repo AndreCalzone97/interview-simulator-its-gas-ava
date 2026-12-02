@@ -8,6 +8,9 @@ Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA
 - **Ogni file citato**: nome, cartella, branch, a cosa serve in una frase. Per i file importanti mandalo anche come scheda (SendUserFile) e di' come scaricarlo.
 - Per ogni passaggio di lavoro: cosa ho fatto → a cosa serve → cosa resta.
 - Domande a scelta multipla quando c'è da decidere; domande aperte solo se richieste.
+- **Messaggi lunghi o dettati:** prima di agire, riassumi in "Ho capito così" (massimo 6 punti, come fa la skill `promptify`), poi procedi.
+- **Stato del lavoro:** alla fine di ogni passo, 2-3 righe su a che punto siamo. La dashboard solo se richiesta.
+- `caveman` solo se lo chiede Andrea: rende i testi più secchi di quanto voglia `plain`.
 
 ## Dashboard del Ruolo C
 "Dashboard", "pipeline" o "come siamo messi" = aggiorna e mostra la dashboard del Ruolo C (artifact "Pipeline Ruolo C") e `TASKS.md`.
@@ -17,6 +20,7 @@ Solo due documenti, in `harness/`: `README.md` (semplice, lo legge anche il clie
 
 ## Regole di lavoro
 - Mai commit su `main`; un branch per lavoro, PR revisionate dal team.
-- Chiavi API solo in variabili d'ambiente o secret store, mai nel repo. Modello principale: Gemini (`GEMINI_API_KEY`); Claude opzionale.
+- Chiavi API solo in variabili d'ambiente o secret store, mai nel repo. Nessun dato personale reale: CV e risposte di prova sono inventati.
+- **Chi fa cosa:** Gemini è il modello AI *dentro* il simulatore (valuta, scrive il report, legge il CV; `GEMINI_API_KEY`). Claude Code è lo strumento con cui sviluppiamo (codice, architettura, documenti); nel simulatore Claude resta solo un'alternativa opzionale.
 - Prima di dire "fatto": test eseguiti e risultato mostrato.
 - Regole della valutazione: skill `valutazione-colloquio`. Documentazione: skill `readme-interview-simulator`.
