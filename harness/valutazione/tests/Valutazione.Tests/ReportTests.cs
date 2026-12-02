@@ -1,0 +1,179 @@
+using InterviewSimulator.Valutazione;
+using InterviewSimulator.Valutazione.Modelli;
+using InterviewSimulator.Valutazione.Modello;
+using Newtonsoft.Json;
+
+namespace Valutazione.Tests;
+
+public class ReportTests
+{
+    private static readonly Rubrica Rubrica = CaricatoreConfig.Carica(Path.Combine(AppContext.BaseDirectory, "config")).Rubrica;
+    private static readonly Profilo Profilo = new Profilo
+    {
+        CorsoId = "genai_specialist", Paure = { "ansia_blocco" }, Obiettivo = "raccontare_progetti", Consenso = true
+    };
+
+    private static readonly List<Turno> Turni = Enumerable.Range(1, 4).Select(i => new Turno
+    {
+        Id = $"t{i}", TipoDomanda = "tecnica", Domanda = $"Domanda {i}?", Risposta = $"Risposta numero {i} con qualche dettaglio in più."
+    }).ToList();
+
+    private static List<ValutazioneTurno> Valutazioni(params int[] punteggi) => punteggi.Select((p, i) => new ValutazioneTurno
+    {
+        TurnoId = $"t{i + 1}", Stato = StatoValutazione.Valutato,
+        Punteggi = { new PunteggioCriterio { Criterio = "pertinenza", Punteggio = p, Evidenza = "risposta numero", Motivazione = $"motivo {i + 1}" } }
+    }).ToList();
+
+    private static Report ReportValido(EsitoVoto esito) => new Report
+    {
+        Voto = esito.Voto, Livello = esito.Livello,
+        FraseVoto = $"Hai preso {esito.Voto}/10, livello {esito.Livello}.",
+        PuntiForza = Turni.Take(3).Select(t => new PuntoReport { TurnoId = t.Id, Testo = "bene", Consiglio = "continua" }).ToList(),
+        Miglioramenti = Turni.Take(3).Select(t => new PuntoReport { TurnoId = t.Id, Testo = "si può fare meglio", Consiglio = "prova così" }).ToList(),
+        CollegamentoObiettivo = "obiettivo", ProssimiPassi = { "passo" }
+    };
+
+    private static string OutputModello(int numeroPunti, string turnoId = "t1", string frase = "Buon lavoro, continua così.") =>
+        JsonConvert.SerializeObject(new
+        {
+            frase_voto = frase,
+            giudizi_criteri = new[] { new { criterio = "pertinenza", giudizio = "Rispondi alle domande." } },
+            punti_forza = Enumerable.Range(0, numeroPunti).Select(_ => new { turno_id = turnoId, testo = "Hai esempi concreti.", consiglio = "Continua a usarli." }),
+            miglioramenti = Enumerable.Range(0, numeroPunti).Select(_ => new { turno_id = turnoId, testo = "Puoi essere più ordinato.", consiglio = "Parti dal punto principale." }),
+            collegamento_obiettivo = "Hai raccontato bene i tuoi progetti.",
+            prossimi_passi = new[] { "Prepara due esempi." },
+            voto = 10
+        });
+
+    // --- Controlli ---
+
+    [Fact]
+    public void Controlli_ReportCorretto_NessunErrore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        Assert.Empty(ControlliReport.Verifica(ReportValido(esito), Turni, esito));
+    }
+
+    [Fact]
+    public void Controlli_DuePuntiDiForza_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = ReportValido(esito); r.PuntiForza.RemoveAt(0);
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("punti di forza"));
+    }
+
+    [Fact]
+    public void Controlli_TurnoInesistente_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = ReportValido(esito); r.Miglioramenti[0].TurnoId = "t99";
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("t99"));
+    }
+
+    [Fact]
+    public void Controlli_VotoDiversoNelTesto_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica); // 7
+        var r = ReportValido(esito); r.ProssimiPassi.Add("Con un 9/10 saresti al top.");
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("9/10"));
+    }
+
+    [Fact]
+    public void Controlli_LivelloDiversoNellaFraseDelVoto_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(4, 4, 4), Rubrica); // pronto
+        var r = ReportValido(esito); r.FraseVoto = "Sei quasi pronto per il colloquio.";
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("livello"));
+    }
+
+    [Fact]
+    public void Controlli_TroppoLungo_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = ReportValido(esito); r.CollegamentoObiettivo = new string('a', 3100);
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("lungo"));
+    }
+
+    [Fact]
+    public void Controlli_ReportParziale_BastaUnoEUno()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3), Rubrica);
+        var r = ReportValido(esito);
+        r.PuntiForza = r.PuntiForza.Take(1).ToList(); r.Miglioramenti = r.Miglioramenti.Take(1).ToList(); r.FraseVoto = "Colloquio breve.";
+        Assert.Empty(ControlliReport.Verifica(r, Turni, esito));
+    }
+
+    // --- Generatore ---
+
+    [Fact]
+    public async Task Generatore_VotoELivelloDalCodiceNonDalModello()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var finto = new FakeModelClient(OutputModello(3));
+        var r = await new GeneratoreReport(finto, "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+
+        Assert.Equal(7, r.Voto);
+        Assert.Equal("quasi pronto", r.Livello);
+        Assert.False(r.DiRiserva);
+        Assert.Contains("ansia_blocco", finto.Ricevute.Single().Messaggio);
+    }
+
+    [Fact]
+    public async Task Generatore_PrimoFallisceSecondoOk()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var finto = new FakeModelClient(OutputModello(2), OutputModello(3));
+        var r = await new GeneratoreReport(finto, "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+
+        Assert.False(r.DiRiserva);
+        Assert.Equal(2, finto.Ricevute.Count);
+    }
+
+    [Fact]
+    public async Task Generatore_DueFallimenti_ReportDiRiservaValido()
+    {
+        var val = Valutazioni(4, 2, 3, 1);
+        var esito = CalcolatoreVoto.Calcola(val, Rubrica);
+        var finto = new FakeModelClient(OutputModello(1), OutputModello(3, "t99"));
+        var r = await new GeneratoreReport(finto, "prompt").GeneraAsync(Profilo, Turni, val, esito, Rubrica);
+
+        Assert.True(r.DiRiserva);
+        Assert.Empty(ControlliReport.Verifica(r, Turni, esito));
+        Assert.Equal("t1", r.PuntiForza[0].TurnoId);       // il punteggio più alto
+        Assert.Equal("t4", r.Miglioramenti[0].TurnoId);    // il punteggio più basso
+    }
+
+    [Fact]
+    public async Task Generatore_ZeroTurniValutati_ReportParzialeSenzaChiamate()
+    {
+        var esito = CalcolatoreVoto.Calcola(Array.Empty<ValutazioneTurno>(), Rubrica);
+        var finto = new FakeModelClient();
+        var r = await new GeneratoreReport(finto, "prompt").GeneraAsync(Profilo, Turni, new List<ValutazioneTurno>(), esito, Rubrica);
+
+        Assert.True(r.Parziale);
+        Assert.Null(r.Voto);
+        Assert.Empty(finto.Ricevute);
+    }
+
+    // --- Riepilogo ---
+
+    [Fact]
+    public void Riepilogo_ContieneVotoEOgniTurno()
+    {
+        var val = Valutazioni(3, 3, 3);
+        var esito = CalcolatoreVoto.Calcola(val, Rubrica);
+        var testo = Riepilogo.ComeTesto(Turni.Take(3).ToList(), val, ReportValido(esito));
+
+        Assert.Contains("Voto: 7/10 (quasi pronto)", testo);
+        Assert.Equal(3, testo.Split("Domanda:").Length - 1);
+        Assert.Contains("Commento: motivo 2", testo);
+    }
+
+    [Fact]
+    public void Riepilogo_SenzaVoto_LoDice()
+    {
+        var esito = CalcolatoreVoto.Calcola(Array.Empty<ValutazioneTurno>(), Rubrica);
+        var r = ReportRiserva.Costruisci(Turni, new List<ValutazioneTurno>(), esito, Rubrica);
+        Assert.Contains("Colloquio troppo breve per un voto", Riepilogo.ComeTesto(Turni, new List<ValutazioneTurno>(), r));
+    }
+}
