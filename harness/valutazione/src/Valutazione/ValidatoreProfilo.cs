@@ -27,7 +27,7 @@ namespace InterviewSimulator.Valutazione
                 p.Posizione = corso.Posizione;
             }
 
-            if (!p.Consenso) errori.Add("Per continuare serve il consenso richiesto.");
+            if (!p.Consenso) errori.Add("Spunta la casella del consenso in fondo per continuare.");
             if (!Profilo.FormeValide.Contains(p.Forma)) errori.Add("Scegli come vuoi che ci si rivolga a te.");
             if (!Profilo.LivelliValidi.Contains(p.Livello)) errori.Add("Scegli un livello tra base, intermedio e avanzato.");
             if (p.Paure.Any(x => !Profilo.PaureStandard.Contains(x))) errori.Add("Una delle preoccupazioni non è tra quelle previste.");

@@ -40,7 +40,7 @@ public class ProfiloTests : IDisposable
 
     [Theory]
     [InlineData("corso", "corso")]
-    [InlineData("consenso", "consenso richiesto")]
+    [InlineData("consenso", "casella del consenso")]
     [InlineData("paura", "preoccupazioni")]
     [InlineData("cv", "conferma i dati del CV")]
     [InlineData("forma", "rivolga")]

@@ -19,23 +19,25 @@
                 <ui:Label text="Chi sei" class="pannello-titolo" />
                 <ui:TextField name="nomeField" label="Nome" max-length="40" class="campo" />
                 <ui:TextField name="inizialeField" label="Iniziale del cognome" max-length="1" class="campo" />
-                <ui:Label text="Nome e iniziale servono solo per ritrovare il profilo: non vengono inviati all'AI." class="nota" />
+                <ui:Label text="Nome e iniziale servono solo per ritrovare il profilo: non vengono inviati all'AI che valuta." class="nota" />
                 <ui:DropdownField name="corsoDropdown" label="Corso ITS" class="campo" />
-                <ui:RadioButtonGroup name="formaGroup" label="Come vuoi che mi rivolga a te?" choices="Al maschile,Al femminile,In forma neutra" value="2" class="campo scelte" />
-                <ui:RadioButtonGroup name="livelloGroup" label="Quanto ti senti preparato/a?" choices="Base,Intermedio,Avanzato" value="0" class="campo scelte" />
+                <ui:RadioButtonGroup name="formaGroup" label="Come vuoi che mi rivolga a te?" choices="Al maschile,Al femminile,In forma neutra" value="-1" class="campo" />
+                <ui:RadioButtonGroup name="livelloGroup" label="Come valuti la tua preparazione?" choices="Base,Intermedio,Avanzato" value="-1" class="campo" />
             </ui:VisualElement>
 
             <ui:VisualElement name="pannelloCv" class="pannello">
                 <ui:Label text="Il tuo CV (facoltativo)" class="pannello-titolo" />
+                <ui:Toggle name="consensoCvToggle" text="Acconsento a inviare all'AI il testo del mio CV, senza nome e contatti che riconosce, per leggerlo" class="campo" />
                 <ui:VisualElement class="riga">
                     <ui:Button name="caricaCvButton" text="Carica il CV in PDF" class="pulsante" />
                     <ui:Label name="statoCvLabel" text="" class="nota" />
                 </ui:VisualElement>
-                <ui:Label text="Il PDF non viene salvato: leggo il testo, tolgo i dati personali e ti mostro cosa ho capito." class="nota" />
+                <ui:Label text="Il PDF non viene salvato. Prima di caricarlo scrivi il tuo nome qui sopra: mi serve per toglierlo dal testo." class="nota" />
                 <ui:VisualElement name="cvDati" class="cv-dati nascosto">
                     <ui:Label text="Ecco cosa ho letto. Controlla che sia giusto:" class="testo" />
                     <ui:VisualElement name="cvElenco" />
                     <ui:Toggle name="confermaCvToggle" text="I dati del CV sono corretti" class="campo" />
+                    <ui:Button name="cvSbagliatoButton" text="Non è giusto, lo scrivo io" class="pulsante pulsante-secondario" />
                 </ui:VisualElement>
                 <ui:Foldout name="campiManualiFoldout" text="Non hai il CV o non si legge? Scrivi tre righe" value="false">
                     <ui:TextField name="competenzeField" label="Competenze" max-length="200" class="campo" />
@@ -46,17 +48,22 @@
 
             <ui:VisualElement name="pannelloObiettivi" class="pannello">
                 <ui:Label text="Cosa ti preoccupa e cosa vuoi migliorare" class="pannello-titolo" />
-                <ui:Toggle name="pauraAnsiaToggle" text="Ho paura di bloccarmi per l'ansia" class="campo" />
-                <ui:Toggle name="pauraTecnicheToggle" text="Le domande tecniche" class="campo" />
+                <ui:Toggle name="pauraAnsiaToggle" text="Bloccarmi per l'ansia" class="campo" />
+                <ui:Toggle name="pauraTecnicheToggle" text="Rispondere alle domande tecniche" class="campo" />
                 <ui:Toggle name="pauraParlareToggle" text="Parlare di me" class="campo" />
-                <ui:Toggle name="pauraScomodeToggle" text="Le domande scomode" class="campo" />
+                <ui:Toggle name="pauraScomodeToggle" text="Gestire le domande scomode" class="campo" />
                 <ui:TextField name="pauraLiberaField" label="Altro (facoltativo)" max-length="300" multiline="true" class="campo" />
-                <ui:RadioButtonGroup name="obiettivoGroup" label="Il tuo obiettivo" choices="Gestire l'ansia,Raccontare bene i miei progetti,Prepararmi a un colloquio vero" value="1" class="campo" />
+                <ui:RadioButtonGroup name="obiettivoGroup" label="Il tuo obiettivo" choices="Gestire l'ansia,Raccontare bene i miei progetti,Prepararmi a un colloquio vero" value="-1" class="campo" />
+                <ui:VisualElement name="colloquioRealeCampi" class="nascosto">
+                    <ui:TextField name="aziendaField" label="Azienda (facoltativo)" max-length="80" class="campo" />
+                    <ui:TextField name="ruoloField" label="Ruolo (facoltativo)" max-length="80" class="campo" />
+                </ui:VisualElement>
                 <ui:TextField name="obiettivoLiberoField" label="In parole tue (facoltativo)" max-length="300" multiline="true" class="campo" />
             </ui:VisualElement>
 
             <ui:VisualElement name="pannelloConsenso" class="pannello">
-                <ui:Toggle name="consensoToggle" text="Acconsento a salvare questo profilo e a usare le mie risposte per il feedback" class="campo" />
+                <ui:Toggle name="consensoToggle" text="Acconsento a usare le mie risposte per ricevere il feedback" class="campo" />
+                <ui:Toggle name="salvaProfiloToggle" text="Salva questo profilo per i prossimi colloqui" class="campo" />
                 <ui:Label text="Il feedback è un aiuto per esercitarti, non un giudizio sulla persona." class="nota" />
             </ui:VisualElement>
         </ui:ScrollView>

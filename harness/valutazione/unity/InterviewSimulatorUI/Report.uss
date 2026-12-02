@@ -34,11 +34,13 @@
 
 .colonne {
     flex-direction: row;
+    flex-wrap: wrap;
 }
 
 .colonna {
     flex-grow: 1;
     flex-basis: 0;
+    min-width: 320px;
     margin-right: 12px;
 }
 
@@ -50,21 +52,26 @@
     margin-bottom: 8px;
 }
 
+.punto-domanda {
+    font-size: 14px;
+    color: var(--colore-testo-secondario);
+}
+
 .punto-testo {
-    font-size: 15px;
+    font-size: 17px;
     color: var(--colore-testo);
     white-space: normal;
 }
 
 .punto-consiglio {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--colore-testo-secondario);
     -unity-font-style: italic;
     white-space: normal;
 }
 
 .domanda {
-    font-size: 15px;
+    font-size: 17px;
     -unity-font-style: bold;
     color: var(--colore-testo);
     white-space: normal;

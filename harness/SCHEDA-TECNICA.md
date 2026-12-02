@@ -83,6 +83,8 @@ Nota per chi integra in Unity: le chiamate al modello sono asincrone. Se il codi
 5. Su `ProfiloPronto` parte il colloquio; alla fine si chiama `SessioneValutazione.ConcludiAsync(...)` e poi `ReportController.Mostra(risultato, turni)`.
 6. Per gli accenti nella UI serve un font con le lettere italiane (es. Carlito) come FontAsset di UI Toolkit.
 
+La schermata iniziale chiede tre consensi separati: inviare il testo del CV all'AI (il pulsante si attiva solo con questo consenso e con il nome scritto, che serve a toglierlo dal testo), usare le risposte per il feedback (obbligatorio) e salvare il profilo (facoltativo). Forma grammaticale, livello e obiettivo partono senza scelta, per non suggerire la risposta. Testi minimi di 16 px e selezione evidente per tastiera e controller; la resa su visore va provata.
+
 I file scaricati (TXT, Word, PDF) vengono salvati in `persistentDataPath/riepiloghi`; su visori o WebGL il team AVA può sostituire il salvataggio con un download.
 
 La lettura dei PDF usa la libreria PdfPig 0.1.9 (versione per .NET Standard 2.0, che funziona anche con 2.1). In Unity vanno copiate in `Assets/Plugins` le DLL `UglyToad.PdfPig*` e `Microsoft.Bcl.HashCode`; `System.Memory.dll` di solito è già inclusa in Unity e non va copiata due volte. Non l'ho ancora provato in un progetto Unity.

@@ -1,5 +1,5 @@
 .elenco-cv-voce {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--colore-testo);
     white-space: normal;
     margin-left: 8px;
@@ -10,10 +10,6 @@
     padding: 8px;
     border-radius: 6px;
     background-color: var(--colore-sfondo);
-}
-
-.scelte .unity-radio-button {
-    margin-right: 16px;
 }
 
 .piede {

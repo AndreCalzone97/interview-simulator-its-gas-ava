@@ -6,6 +6,8 @@
     --colore-primario: #1F4E79;
     --colore-primario-hover: #163A5B;
     --colore-bordo: #CBD2DC;
+    --colore-bordo-campo: #7A8699;
+    --colore-focus: #F2B705;
     --colore-errore: #B42318;
     --colore-successo: #1E7B45;
     --colore-attenzione: #9A5B00;
@@ -15,6 +17,7 @@
     flex-grow: 1;
     background-color: var(--colore-sfondo);
     padding: 24px 32px;
+    font-size: 16px;
 }
 
 .contenuto {
@@ -52,13 +55,13 @@
 }
 
 .testo {
-    font-size: 15px;
+    font-size: 17px;
     color: var(--colore-testo);
     white-space: normal;
 }
 
 .nota {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--colore-testo-secondario);
     white-space: normal;
     margin-top: 4px;
@@ -73,21 +76,37 @@
     margin-bottom: 8px;
 }
 
-.campo .unity-base-field__label {
-    min-width: 180px;
+.campo .unity-base-field__label,
+.campo .unity-toggle__text,
+.campo .unity-radio-button__label,
+.campo .unity-text-field__input,
+.unity-foldout__text {
+    font-size: 16px;
     color: var(--colore-testo);
 }
 
+.campo .unity-base-field__label {
+    min-width: 200px;
+}
+
 .campo .unity-base-field__input {
-    border-color: var(--colore-bordo);
+    border-color: var(--colore-bordo-campo);
+}
+
+.campo:focus .unity-base-field__input,
+.unity-toggle:focus .unity-toggle__checkmark,
+.unity-radio-button:focus .unity-radio-button__checkmark-background {
+    border-width: 2px;
+    border-color: var(--colore-focus);
 }
 
 .pulsante {
     background-color: var(--colore-primario);
     color: #FFFFFF;
-    font-size: 15px;
+    font-size: 16px;
     -unity-font-style: bold;
-    border-width: 0;
+    border-width: 3px;
+    border-color: var(--colore-primario);
     border-radius: 6px;
     padding: 8px 16px;
     margin-right: 8px;
@@ -96,6 +115,10 @@
 
 .pulsante:hover {
     background-color: var(--colore-primario-hover);
+}
+
+.pulsante:focus {
+    border-color: var(--colore-focus);
 }
 
 .pulsante:disabled {
@@ -115,14 +138,14 @@
 
 .messaggio-errore {
     color: var(--colore-errore);
-    font-size: 14px;
+    font-size: 16px;
     white-space: normal;
     margin-top: 8px;
 }
 
 .messaggio-successo {
     color: var(--colore-successo);
-    font-size: 14px;
+    font-size: 16px;
     white-space: normal;
     margin-top: 8px;
 }
