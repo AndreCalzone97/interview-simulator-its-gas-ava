@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <None Include="../../config/**" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../prompts/**" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

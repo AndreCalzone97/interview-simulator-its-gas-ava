@@ -9,7 +9,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 1. Corsi ITS e regole del voto (file di configurazione)
 - [x] 2. Calcolo del voto 1-10 e del livello
 - [x] 3. Controllo delle prove (ogni giudizio cita una frase vera)
-- [ ] 4. Valutatore delle risposte
+- [x] 4. Valutatore delle risposte
 - [ ] 5. Report finale e riepilogo scaricabile
 - [ ] 6. Registro di controllo (audit)
 - [ ] 7. Profilo studente e CV di prova
