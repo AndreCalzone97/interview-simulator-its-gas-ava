@@ -11,7 +11,7 @@ Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruite
 
 ## Cosa fa la parte GenAI
 
-1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, carica il CV se vuole e dice cosa lo preoccupa e cosa vuole migliorare. Il profilo viene salvato (per esempio `profilo-luca-b.json`): la volta dopo lo studente lo sceglie da un elenco e inizia subito un nuovo colloquio, senza rifare la configurazione.
+1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, carica il CV se vuole e dice cosa lo preoccupa e cosa vuole migliorare. Il profilo viene salvato (per esempio `cv-luca-b-genai-specialist.json`): la volta dopo lo studente lo sceglie da un elenco e inizia subito un nuovo colloquio, senza rifare la configurazione.
 2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo dello studente.
 3. **Tiene l'AI sotto controllo.** Regole e verifiche evitano risposte fuori ruolo, troppo lunghe o inopportune, e proteggono i dati personali.
 4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari, pensati per chi è al primo colloquio: obiettivi ma non troppo severi. Lo studente riceve un voto da 1 a 10, i suoi punti di forza, i passi per migliorare e un riepilogo da scaricare.
