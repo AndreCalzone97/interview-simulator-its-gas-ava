@@ -72,6 +72,13 @@ try {
     Attenzione "Aggiornamento non riuscito ($($_.Exception.Message)). Continuo con la versione che hai."
 } finally { Pop-Location }
 
+# Le cartelle sincronizzate con OneDrive o protette da Windows (Documenti, Desktop) spesso impediscono a .NET di
+# creare i file di compilazione: lo segnalo subito, con la soluzione.
+if ($Radice -match 'OneDrive|\\Documents\\|\\Documenti\\|\\Desktop\\') {
+    Attenzione 'Il progetto è dentro Documenti, Desktop o OneDrive: la compilazione potrebbe non riuscire.'
+    Attenzione 'Se succede, scarica il progetto in una cartella come C:\Users\<te>\Progetti e rilancia da lì.'
+}
+
 if (-not (Test-Path (Join-Path $Progetto 'Valutazione.Web.csproj'))) {
     Attenzione "Non trovo il simulatore in $Progetto. Sei sul branch $Branch?"
     Fine 1
@@ -99,4 +106,8 @@ Write-Host '   Per chiudere il simulatore: Ctrl+C in questa finestra.' -Foregrou
 Write-Host ''
 Push-Location $Radice
 try { & dotnet run --project $Progetto } finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) {
+    Attenzione 'Il simulatore non è partito. Se l''errore parla di file in "obj" non trovati, il progetto è in una cartella'
+    Attenzione 'protetta (Documenti/OneDrive): scaricalo in C:\Users\<te>\Progetti e rilancia lo script da lì.'
+}
 Fine $LASTEXITCODE
