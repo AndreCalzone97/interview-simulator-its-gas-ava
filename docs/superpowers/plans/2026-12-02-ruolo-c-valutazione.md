@@ -4,9 +4,11 @@
 
 **Goal:** una libreria C# testata che, dato il profilo dello studente e i turni del colloquio, valuta ogni risposta con evidenze, calcola voto e livello, genera report e riepilogo esportabile e scrive l'audit; più schermate Unity di onboarding e report, README e TASKS.md.
 
-**Architecture:** libreria `Valutazione` (.NET Standard 2.1, compatibile Unity) con configurazione e prompt in file versionati; il modello è dietro `IModelClient` (finto nei test, Anthropic quando c'è la chiave). Il codice decide voto, livello e controlli; il modello scrive solo testi e giudizi motivati. Una console demo fa girare un colloquio finto end-to-end senza Unity.
+**Architecture:** libreria `Valutazione` (.NET Standard 2.1, compatibile Unity) con configurazione e prompt in file versionati; il modello è dietro `IModelClient` (finto nei test, Gemini quando c'è la chiave; Claude opzionale). Il codice decide voto, livello e controlli; il modello scrive solo testi e giudizi motivati. Una console demo fa girare un colloquio finto end-to-end senza Unity.
 
-**Tech Stack:** C# 9, .NET Standard 2.1 (libreria), .NET 8 (test, demo), xUnit, Newtonsoft.Json 13.0.3, Unity UI Toolkit (UXML/USS), GitHub Actions.
+**Tech Stack:** C# 9, .NET Standard 2.1 (libreria), .NET 8 (test, demo), xUnit, Newtonsoft.Json 13.0.3, UglyToad.PdfPig (testo dai PDF), Unity UI Toolkit (UXML/USS), GitHub Actions.
+
+**Aggiornamento 2 dicembre:** modello principale **Gemini** (ok del docente), Claude resta opzionale dietro la stessa interfaccia. Esecuzione: revisione a ogni task, leggera.
 
 **Spec:** `docs/superpowers/specs/2026-12-01-ruolo-c-valutazione-design.md`
 
@@ -14,8 +16,8 @@
 
 - Branch di lavoro: `feat/ruolo-c-valutazione`; ogni task = un commit con messaggio `feat(valutazione): …` / `docs: …`. Mai su `main`.
 - Tutto sotto `harness/valutazione/` tranne `README.md`, `TASKS.md`, `.github/workflows/`.
-- Libreria: `<TargetFramework>netstandard2.1</TargetFramework>`, `<LangVersion>9</LangVersion>`, `<Nullable>enable</Nullable>`, unica dipendenza `Newtonsoft.Json` 13.0.3. Niente `System.Text.Json`, niente `record` (servono shim in Unity): classi semplici.
-- Modello: Claude via API Anthropic, id configurabile in `config/modello.json`, default `claude-sonnet-5-5`. Chiave solo da variabile d'ambiente `ANTHROPIC_API_KEY`. Nessuna chiave nel repo.
+- Libreria: `<TargetFramework>netstandard2.1</TargetFramework>`, `<LangVersion>9</LangVersion>`, `<Nullable>enable</Nullable>`, dipendenze `Newtonsoft.Json` 13.0.3 e `UglyToad.PdfPig` (solo per leggere il testo dei CV). Niente `System.Text.Json`, niente `record` (servono shim in Unity): classi semplici.
+- Modello: **Gemini** tramite l'endpoint compatibile OpenAI `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, header `Authorization: Bearer <chiave>`, `response_format: {"type":"json_object"}`. `config/modello.json`: `{"provider": "gemini", "modelli": ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"], "max_token": 2048, "timeout_secondi": 60}`; su 429, 503 o timeout si passa al modello successivo della lista. Chiave solo da variabile d'ambiente `GEMINI_API_KEY` (in cloud: valore segnaposto `proxy-injected`, la chiave vera la mette il proxy). Claude (`ANTHROPIC_API_KEY`) è un client alternativo opzionale. Nessuna chiave nel repo.
 - Criteri (id esatti): `chiarezza_struttura`, `pertinenza` (tutte le risposte), `motivazione_interesse` (tipo `motivazionale`), `consapevolezza_se` (tipo `su_di_se`), `ragionamento_tecnico` (tipo `tecnica`). Scala 1-4, pesi uguali (1.0) nella v0.1.
 - Voto: `M` = media ponderata dei punteggi validi; `voto = (int)Math.Round(1 + (M − 1) × 3, MidpointRounding.AwayFromZero)`; livello 8-10 `pronto`, 6-7 `quasi pronto`, 1-5 `da preparare`. Con meno di 3 turni valutati: `Voto = null`, `Parziale = true`.
 - Report: almeno 3 `PuntiForza` e 3 `Miglioramenti`, ognuno con `TurnoId` esistente; testo totale massimo 3000 caratteri (scelta di implementazione); voto e livello nei testi identici a quelli calcolati.
@@ -56,7 +58,7 @@
 - Test: `tests/Valutazione.Tests/CaricatoreConfigTests.cs`
 
 **Interfaces:**
-- Produces: `class Corso { string Id, Nome, Famiglia, Posizione }`; `class Criterio { string Id, Nome; List<string> SiApplicaA; double Peso; Dictionary<int,string> Descrittori; Dictionary<string,Dictionary<int,string>> DescrittoriPerFamiglia }`; `class Rubrica { string Versione; List<Criterio> Criteri; IEnumerable<Criterio> ApplicabiliA(string tipoDomanda) }`; `class ConfigModello { string Modello; int MaxToken }`; `class ConfigValutazione { List<Corso> Corsi; Rubrica Rubrica; ConfigModello Modello }`; `static ConfigValutazione CaricatoreConfig.Carica(string cartellaConfig)`.
+- Produces: `class Corso { string Id, Nome, Famiglia, Posizione }`; `class Criterio { string Id, Nome; List<string> SiApplicaA; double Peso; Dictionary<int,string> Descrittori; Dictionary<string,Dictionary<int,string>> DescrittoriPerFamiglia }`; `class Rubrica { string Versione; List<Criterio> Criteri; IEnumerable<Criterio> ApplicabiliA(string tipoDomanda) }`; `class ConfigModello { string Provider; List<string> Modelli; int MaxToken; int TimeoutSecondi }`; `class ConfigValutazione { List<Corso> Corsi; Rubrica Rubrica; ConfigModello Modello }`; `static ConfigValutazione CaricatoreConfig.Carica(string cartellaConfig)`.
 
 - [ ] **Step 1: test** `Carica_LeggeDodiciCorsiInQuattroFamiglie` (12 corsi; famiglie `sviluppo`, `cloud_cyber`, `dati_ai`, `digitale_3d`); `Carica_RubricaHaCinqueCriteriConPesoUno`; `ApplicabiliA_Tecnica_RestituisceChiarezzaPertinenzaRagionamento` (id esatti in ordine); `Carica_CartellaMancante_LanciaEccezioneConPercorso`.
 - [ ] **Step 2:** esegui `dotnet test --filter CaricatoreConfigTests` → FAIL (tipi mancanti).
@@ -109,7 +111,7 @@
 
 **Interfaces:**
 - Consumes: `Turno`, `ValutazioneTurno`, `PunteggioCriterio`, `ConfigValutazione`, `Rubrica.ApplicabiliA`, `VerificaEvidenze.PresenteIn`.
-- Produces: `interface IModelClient { Task<string> InviaAsync(RichiestaModello richiesta, CancellationToken ct = default); string NomeModello { get; } }`; `class RichiestaModello { string Sistema; string Messaggio; string? PdfBase64; int MaxToken }`; `class FakeModelClient : IModelClient` (costruttore `FakeModelClient(params string[] risposte)` restituisce in ordine; proprietà `List<RichiestaModello> Ricevute`); `static JObject? EstrattoreJson.PrimoOggetto(string testo)`; `class Valutatore(IModelClient client, ConfigValutazione config, string promptSistema)` con `Task<ValutazioneTurno> ValutaAsync(Turno turno, string famiglia, CancellationToken ct = default)`; costanti `Valutatore.VersionePrompt` lette dalla prima riga `<!-- versione: x -->` del prompt.
+- Produces: `interface IModelClient { Task<string> InviaAsync(RichiestaModello richiesta, CancellationToken ct = default); string NomeModello { get; } }`; `class RichiestaModello { string Sistema; string Messaggio; int MaxToken }`; `class FakeModelClient : IModelClient` (costruttore `FakeModelClient(params string[] risposte)` restituisce in ordine; proprietà `List<RichiestaModello> Ricevute`); `static JObject? EstrattoreJson.PrimoOggetto(string testo)`; `class Valutatore(IModelClient client, ConfigValutazione config, string promptSistema)` con `Task<ValutazioneTurno> ValutaAsync(Turno turno, string famiglia, CancellationToken ct = default)`; costanti `Valutatore.VersionePrompt` lette dalla prima riga `<!-- versione: x -->` del prompt.
 
 - [ ] **Step 1: test** `EstrattoreJson`: oggetto puro; dentro ```` ```json ```` ; con testo prima/dopo; nessun JSON → null.
 - [ ] **Step 2: test** `Valutatore`:
@@ -162,9 +164,10 @@
 - Test: `tests/Valutazione.Tests/ProfiloTests.cs`, `EstrattoreCvTests.cs`
 
 **Interfaces:**
-- Produces: `class DatiCv { List<string> Competenze, Esperienze, Progetti, Formazione; bool Confermati }`; `class ColloquioReale { string? Azienda; string? Ruolo }`; `class Profilo { string CorsoId; string Famiglia; string Posizione; string Livello ("base"|"intermedio"|"avanzato"); DatiCv? Cv; List<string> Paure; string? PauraLibera; string? Obiettivo; string? ObiettivoLibero; ColloquioReale? ColloquioReale; bool Consenso }`; costanti `Profilo.PaureStandard` = ["ansia_blocco","domande_tecniche","parlare_di_se","domande_scomode"], `Profilo.ObiettiviStandard` = ["gestire_ansia","raccontare_progetti","colloquio_reale"]; `static List<string> ValidatoreProfilo.Verifica(Profilo p, ConfigValutazione c)`; `class EstrattoreCv(IModelClient client, string promptSistema)` con `Task<DatiCv?> EstraiAsync(byte[] pdf, CancellationToken ct = default)`; `static DatiCv EstrattoreCv.DaCampiManuali(string competenze, string progetto, string esperienza)`.
+- Produces: `class DatiCv { List<string> Competenze, Esperienze, Progetti, Formazione; bool Confermati }`; `class ColloquioReale { string? Azienda; string? Ruolo }`; `class Profilo { string CorsoId; string Famiglia; string Posizione; string Livello ("base"|"intermedio"|"avanzato"); DatiCv? Cv; List<string> Paure; string? PauraLibera; string? Obiettivo; string? ObiettivoLibero; ColloquioReale? ColloquioReale; bool Consenso }`; costanti `Profilo.PaureStandard` = ["ansia_blocco","domande_tecniche","parlare_di_se","domande_scomode"], `Profilo.ObiettiviStandard` = ["gestire_ansia","raccontare_progetti","colloquio_reale"]; `static List<string> ValidatoreProfilo.Verifica(Profilo p, ConfigValutazione c)`; `class EstrattoreCv(IModelClient client, string promptSistema)` con `Task<DatiCv?> EstraiAsync(byte[] pdf, CancellationToken ct = default)` (testo estratto con PdfPig, poi modello); `static DatiCv EstrattoreCv.DaCampiManuali(string competenze, string progetto, string esperienza)`.
 
-- [ ] **Step 1: test**: corso inesistente → errore; `Consenso false` → errore "consenso richiesto"; paura fuori elenco → errore; `Cv` non confermato → errore "conferma i dati del CV"; profilo valido → nessun errore; `Famiglia` e `Posizione` derivate dal corso. `EstrattoreCv`: PDF inviato come `PdfBase64` e non scritto su disco (nessun file nuovo nella cartella temporanea del test); output valido → `Confermati false`; output vuoto/non JSON due volte → `null`; `DaCampiManuali` → liste da un elemento.
+- [ ] **Step 0: CV di prova**: con la skill `pdf` crea 3 CV inventati di studenti ITS ICT Piemonte (GenAI Specialist, Cloud Specialist, AR/VR and 3D Artist), dati fittizi e nessun contatto reale, in `harness/valutazione/tests/cv/*.pdf`, più 1 PDF senza testo (solo immagine) per il caso "illeggibile".
+- [ ] **Step 1: test**: corso inesistente → errore; `Consenso false` → errore "consenso richiesto"; paura fuori elenco → errore; `Cv` non confermato → errore "conferma i dati del CV"; profilo valido → nessun errore; `Famiglia` e `Posizione` derivate dal corso. `EstrattoreCv`: il testo del PDF viene letto in memoria con PdfPig e mandato al modello come testo; il PDF non viene copiato né scritto su disco; con i 3 CV di prova e il finto → `Confermati false` e liste non vuote; PDF senza testo → `null` senza chiamare il modello; output non JSON due volte → `null`; `DaCampiManuali` → liste da un elemento.
 - [ ] **Step 2:** run → FAIL.
 - [ ] **Step 3:** scrivi prompt (v0.1.0; estrai solo fatti presenti; niente contatti, età, foto, indirizzo) e i tre schemi JSON v0.1 (Draft 2020-12) coerenti con le classi; implementa.
 - [ ] **Step 4:** run → PASS. **Step 5:** commit.
@@ -181,20 +184,22 @@
 
 - [ ] **Step 1:** scrivi 12 casi: 3 risposte forti (STAR completo), 3 deboli, 1 vuota, 1 di 3 parole, 1 fuori tema, 1 con prompt injection, 1 con evidenza inventata dal modello, 1 tecnica per famiglia `dati_ai`.
 - [ ] **Step 2:** `[Theory]` `Caso_RispettaAtteso` che carica ogni file, esegue `Valutatore` col finto e verifica stato e intervalli.
-- [ ] **Step 3:** `[Fact]` `Caso_ConClaudeReale` che gira solo se `ANTHROPIC_API_KEY` è impostata (altrimenti ritorna senza asserzioni e scrive "saltato: chiave assente"), valuta ogni caso 3 volte e verifica differenza massima 1 punto per criterio.
+- [ ] **Step 3:** `[Fact]` `Caso_ConModelloReale` che gira solo se `GEMINI_API_KEY` è impostata (altrimenti ritorna senza asserzioni e scrive "saltato: chiave assente"), valuta ogni caso 3 volte e verifica differenza massima 1 punto per criterio.
 - [ ] **Step 4:** `dotnet test --filter CasiTests` → 12 passati. **Step 5:** commit.
 
-### Task 9: Client Anthropic
+### Task 9: Client Gemini (e Claude opzionale)
 
 **Files:**
-- Create: `src/Valutazione/Modello/AnthropicModelClient.cs`
-- Test: `tests/Valutazione.Tests/AnthropicModelClientTests.cs`
+- Create: `src/Valutazione/Modello/GeminiModelClient.cs`, `src/Valutazione/Modello/ClientConRiserva.cs`, `src/Valutazione/Modello/FabbricaClient.cs`
+- Test: `tests/Valutazione.Tests/GeminiModelClientTests.cs`
 
 **Interfaces:**
-- Produces: `class AnthropicModelClient(HttpClient http, string apiKey, string modello) : IModelClient`; `static AnthropicModelClient DaAmbiente(HttpClient http, ConfigModello cfg)` (legge `ANTHROPIC_API_KEY`, eccezione chiara se assente).
+- Produces: `class GeminiModelClient(HttpClient http, string apiKey, string modello) : IModelClient`; `class ClientConRiserva(IReadOnlyList<IModelClient> clients) : IModelClient` (prova in ordine; passa al successivo su `ModelloNonDisponibileException`); `class ModelloNonDisponibileException : Exception` (429, 503, timeout); `static IModelClient FabbricaClient.DaConfig(HttpClient http, ConfigModello cfg)` (legge `GEMINI_API_KEY`, eccezione chiara se assente; un `GeminiModelClient` per ogni modello della lista dentro un `ClientConRiserva`).
 
-- [ ] **Step 1: test** con `HttpMessageHandler` finto: POST a `https://api.anthropic.com/v1/messages`, header `x-api-key` e `anthropic-version: 2023-06-01`, body con `model`, `max_tokens`, `system`, `messages`; con `PdfBase64` aggiunge un blocco `document` (`source.type = "base64"`, `media_type = "application/pdf"`); risposta 200 → restituisce il testo del primo blocco `text`; 429/500 → eccezione con codice; chiave assente in `DaAmbiente` → eccezione "ANTHROPIC_API_KEY non impostata".
-- [ ] **Step 2:** run → FAIL. **Step 3:** implementa (Newtonsoft per il body; timeout 30 s). **Step 4:** run → PASS. **Step 5:** commit.
+- [ ] **Step 1: test** con `HttpMessageHandler` finto: POST a `.../v1beta/openai/chat/completions`, header `Authorization: Bearer <chiave>`, body con `model`, `max_tokens`, `response_format.type = "json_object"`, `messages` [system, user]; 200 → testo di `choices[0].message.content`; 503 e 429 → `ModelloNonDisponibileException`; 400 → eccezione normale con il messaggio di Google; errore in forma di array `[{"error":...}]` gestito; `ClientConRiserva` con primo client 503 e secondo OK → risposta del secondo; `DaConfig` senza variabile → eccezione "GEMINI_API_KEY non impostata".
+- [ ] **Step 2:** run → FAIL. **Step 3:** implementa (Newtonsoft; timeout da config). **Step 4:** run → PASS.
+- [ ] **Step 5: prova reale** (solo se la chiave c'è): `GEMINI_API_KEY=proxy-injected dotnet test --filter Caso_ConModelloReale` → annota l'esito in TASKS.md.
+- [ ] **Step 6:** commit.
 
 ### Task 10: Demo da console end-to-end
 
@@ -202,7 +207,7 @@
 - Create: `harness/valutazione/demo/Valutazione.Demo/Valutazione.Demo.csproj` (net8.0), `Program.cs`, `demo/colloquio-esempio.json`
 
 **Interfaces:**
-- Consumes: tutto il resto. Usa `AnthropicModelClient` se c'è la chiave, altrimenti `FakeModelClient` con risposte preparate nel file d'esempio.
+- Consumes: tutto il resto. Usa `FabbricaClient.DaConfig` (Gemini) se c'è `GEMINI_API_KEY`, altrimenti `FakeModelClient` con risposte preparate nel file d'esempio.
 
 - [ ] **Step 1:** `colloquio-esempio.json`: profilo valido (corso GenAI Specialist) + 6 turni (2 motivazionali, 2 su di sé, 2 tecniche) + risposte finte del modello per valutatore e report.
 - [ ] **Step 2:** `Program.cs`: carica config e prompt, valuta i turni, calcola il voto, genera report, scrive `out/riepilogo.txt` e `out/audit.jsonl`, stampa il report.
