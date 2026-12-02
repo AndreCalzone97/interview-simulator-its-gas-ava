@@ -26,4 +26,8 @@
     <ProjectReference Include="..\..\src\Valutazione\Valutazione.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../config/**" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
