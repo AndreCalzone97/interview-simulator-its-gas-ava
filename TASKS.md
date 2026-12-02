@@ -17,7 +17,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 9. Collegamento a Gemini (con modelli di riserva)
 - [x] 10. Prova completa da terminale
 - [x] 11. Controllo automatico su GitHub
-- [ ] 12. Schermate Unity: inizio e report
+- [x] 12. Schermate Unity: inizio e report
 - [ ] 13. README e scheda tecnica aggiornati, richiesta di revisione
 
 ## Come Team Leader GAS
