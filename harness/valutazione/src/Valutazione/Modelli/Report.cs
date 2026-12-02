@@ -1,28 +1,11 @@
 // Report.cs
-// In questo file descrivo il profilo dello studente (la parte che serve al report) e il report finale.
-// Il profilo verrà completato al passo 7 con CV e salvataggio; qui tengo solo i campi che il report usa già.
+// In questo file descrivo il report finale: voto, livello, punti di forza e passi per migliorare, ognuno legato a una risposta.
+// Il profilo dello studente sta in Profilo.cs.
 
 using System.Collections.Generic;
 
 namespace InterviewSimulator.Valutazione.Modelli
 {
-    /// <summary>Il profilo dello studente raccolto nella configurazione iniziale.</summary>
-    public class Profilo
-    {
-        public string CorsoId { get; set; } = "";
-        public string Famiglia { get; set; } = "";
-        public string Posizione { get; set; } = "";
-        public string Livello { get; set; } = "base";
-        // La forma grammaticale ("maschile", "femminile" o "neutra") la sceglie lo studente: il report la usa per rivolgersi a lui o a lei.
-        public string Forma { get; set; } = "neutra";
-        // Le paure e l'obiettivo servono al report: così il feedback parla di ciò che interessa davvero allo studente.
-        public List<string> Paure { get; set; } = new List<string>();
-        public string? PauraLibera { get; set; }
-        public string? Obiettivo { get; set; }
-        public string? ObiettivoLibero { get; set; }
-        public bool Consenso { get; set; }
-    }
-
     /// <summary>Un punto del report legato a una risposta precisa.</summary>
     public class PuntoReport
     {

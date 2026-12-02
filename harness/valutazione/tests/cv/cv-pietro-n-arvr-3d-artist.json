@@ -1,0 +1,29 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-pietro-n-arvr-3d-artist",
+  "nome": "Pietro",
+  "cognome": "Negro",
+  "eta": 23,
+  "corso": "arvr_3d_artist",
+  "formazione": [
+    "ITS ICT Piemonte, AR/VR and 3D Artist (2025-2027, in corso): modellazione, texturing, Unity, realtà virtuale",
+    "Diploma di liceo artistico (2021)",
+    "Accademia di belle arti, corso di pittura (2021-2023, interrotto)"
+  ],
+  "esperienze": [
+    "Illustratore freelance per piccoli lavori (2022-2025)",
+    "Animatore in un centro estivo (2020-2022)"
+  ],
+  "progetti": [
+    "Visita in realtà virtuale di un museo immaginario per visore Meta Quest",
+    "Personaggio 3D low poly con animazione di camminata"
+  ],
+  "competenze": [
+    "Blender",
+    "Substance Painter",
+    "Unity",
+    "Photoshop",
+    "Inglese B1",
+    "Senso estetico"
+  ]
+}
