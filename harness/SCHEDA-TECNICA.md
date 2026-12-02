@@ -1,6 +1,6 @@
 # Scheda tecnica — parte GenAI
 
-*Bozza in lavorazione. Le voci segnate "previsto" non sono ancora pronte.*
+*In lavorazione. Dove una parte non è ancora provata lo scrivo accanto.*
 
 ## In una riga
 
@@ -15,6 +15,8 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | Strumento di sviluppo | Claude Code | per scrivere codice, test e documenti; non fa parte del simulatore |
 | Test | xUnit su .NET 8 | girano senza chiave, con un "finto modello" |
 | Testi e regole | file JSON e Markdown nella cartella | si cambiano senza toccare il codice |
+| Lettura e scrittura PDF | PdfPig 0.1.9 | funziona anche in Unity; Word senza librerie esterne |
+| Controllo automatico | GitHub Actions (`.github/workflows/valutazione.yml`) | esegue i test a ogni modifica, senza chiave |
 
 ## Struttura
 
@@ -27,6 +29,19 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/demo/` | un colloquio di prova dall'inizio alla fine, da terminale |
 | `valutazione/unity/` | base delle schermate Unity (inizio e report), da completare con il team AVA |
 | `valutazione/fonts/` | font Carlito per il PDF, con licenza |
+
+## Componenti principali
+
+| Classe | A cosa serve |
+|---|---|
+| `SessioneValutazione` | mette in fila tutto il lavoro di fine colloquio: valutazione, voto, report, riepilogo, registro |
+| `Valutatore` | fa valutare una risposta al modello e controlla ogni punteggio (scala, prova vera, regole anti-manipolazione) |
+| `CalcolatoreVoto` | calcola voto 1-10 e livello dai punteggi |
+| `GeneratoreReport`, `ControlliReport`, `ReportRiserva` | scrivono e controllano il report; se il modello sbaglia o non risponde, il report lo prepara il programma |
+| `ValidatoreProfilo`, `ArchivioProfili`, `EstrattoreCv`, `AnonimizzatoreCv` | profilo iniziale, profili salvati, lettura del CV senza dati personali |
+| `Riepilogo`, `EsportaDocx`, `EsportaPdf` | riepilogo in testo, Word e PDF |
+| `RegistroAudit` | una riga JSON per ogni risposta valutata e una per il report |
+| `GeminiModelClient`, `ClientConRiserva`, `FabbricaClient` | collegamento a Gemini con i modelli di riserva |
 
 ## Come si calcola il voto
 
@@ -54,6 +69,7 @@ In tutti e tre c'è la stessa regola di sicurezza: quello che scrive lo studente
 - Gemini, tramite l'indirizzo compatibile OpenAI: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`.
 - Modelli in ordine: `gemini-3.5-flash-lite`, poi `gemini-3.1-flash-lite` (quota separata) e `gemini-flash-lite-latest`. Si passa al successivo solo se il modello non risponde (quota, servizio occupato, tempo scaduto dopo 30 s); con chiave sbagliata (400/401/403) ci si ferma subito. Se tutti i modelli falliscono, il valutatore non ritenta (risparmia quota) e il report usa la versione di riserva.
 - La chiave si legge dalla variabile d'ambiente `GEMINI_API_KEY`. Non va mai scritta nei file del progetto.
+- Prove con Gemini vero (2 dicembre): i 12 casi valutati 3 volte ciascuno danno punteggi stabili (differenza massima 1 punto) e dentro gli intervalli attesi; il tentativo di manipolazione non ha alzato i punteggi. Prova completa: 6 risposte e report in circa un minuto.
 - La quota gratuita ha un limite di richieste al minuto. Un colloquio (6 risposte + report = 7 chiamate) ci sta; con molte prove di fila, nelle prove abbiamo visto entrare in gioco i modelli di riserva. Le prove con Gemini vero partono solo a mano: `VALUTAZIONE_TEST_REALI=1`.
 
 ## Dati di prova inventati
@@ -132,8 +148,12 @@ Senza opzioni la demo usa un modello finto (nessuna chiave). Con `-- --reale` us
 - Le istruzioni generali sono in `CLAUDE.md`, nella cartella principale. Le regole della valutazione sono nella skill `valutazione-colloquio`.
 - Si lavora su un branch, mai su `main`. Prima di chiedere una revisione, i test devono passare.
 - Una modifica a criteri o istruzioni dell'AI cambia il numero di versione nel file e aggiunge un caso di prova.
+- In `.claude/settings.json` ci sono tre controlli automatici: dopo ogni modifica a un file `.cs` della valutazione partono i test; i file `.env` e i testi che sembrano chiavi API vengono bloccati; un nuovo file `.cs` senza commento iniziale genera un avviso.
+- In `.claude/agents/` ci sono i revisori usati per questo lavoro (`revisore-valutazione`, `revisore-ux`, `redattore-docs`).
 
 ## Decisioni ancora aperte
 
 - Conferma di Unity e di come la demo verrà avviata (eseguibile o altro), con il team AVA.
-- Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B).
+- Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B). Oggi `Turno` ha id, fase, tipo di domanda, domanda e risposta.
+- Le risposte arrivano solo a voce (trascritte) o anche da tastiera? Cambia quanto servono alcune protezioni.
+- Versione di Unity e selettore di file per il CV, con il team AVA.
