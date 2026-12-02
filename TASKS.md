@@ -7,8 +7,8 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 ## Ruolo C
 - [x] 0. Cartella base del codice (`harness/valutazione/`) e questa lista
 - [x] 1. Corsi ITS e regole del voto (file di configurazione)
-- [ ] 2. Calcolo del voto 1-10 e del livello
-- [ ] 3. Controllo delle prove (ogni giudizio cita una frase vera)
+- [x] 2. Calcolo del voto 1-10 e del livello
+- [x] 3. Controllo delle prove (ogni giudizio cita una frase vera)
 - [ ] 4. Valutatore delle risposte
 - [ ] 5. Report finale e riepilogo scaricabile
 - [ ] 6. Registro di controllo (audit)
