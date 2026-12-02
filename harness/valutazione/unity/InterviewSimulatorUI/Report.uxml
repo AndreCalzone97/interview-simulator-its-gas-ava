@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Comune.uss" />
+    <ui:Style src="Report.uss" />
+    <ui:VisualElement name="root" class="schermata">
+        <ui:Label text="Com'è andato il colloquio" class="titolo" />
+        <ui:ScrollView name="scorrimento" class="contenuto">
+            <ui:VisualElement class="pannello">
+                <ui:VisualElement class="intestazione">
+                    <ui:Label name="votoLabel" text="-/10" class="voto" />
+                    <ui:Label name="livelloLabel" text="" class="livello" />
+                </ui:VisualElement>
+                <ui:Label name="fraseVotoLabel" text="" class="testo" />
+                <ui:Label name="avvisoLabel" text="" class="nota avviso nascosto" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="colonne">
+                <ui:VisualElement class="pannello colonna">
+                    <ui:Label text="Punti di forza" class="pannello-titolo" />
+                    <ui:VisualElement name="puntiForzaLista" />
+                </ui:VisualElement>
+                <ui:VisualElement class="pannello colonna colonna--ultima">
+                    <ui:Label text="Passi per migliorare" class="pannello-titolo" />
+                    <ui:VisualElement name="miglioramentiLista" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="pannelloObiettivo" class="pannello">
+                <ui:Label text="Il tuo obiettivo" class="pannello-titolo" />
+                <ui:Label name="collegamentoObiettivoLabel" text="" class="testo" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="pannello">
+                <ui:Foldout name="domandeFoldout" text="Domande e risposte" value="false">
+                    <ui:VisualElement name="domandeLista" />
+                </ui:Foldout>
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:VisualElement class="piede">
+            <ui:Button name="scaricaTxtButton" text="Scarica TXT" class="pulsante pulsante-secondario" />
+            <ui:Button name="scaricaDocxButton" text="Scarica Word" class="pulsante pulsante-secondario" />
+            <ui:Button name="scaricaPdfButton" text="Scarica PDF" class="pulsante pulsante-secondario" />
+            <ui:Button name="nuovoColloquioButton" text="Nuovo colloquio" class="pulsante" />
+        </ui:VisualElement>
+        <ui:Label name="messaggioLabel" text="" class="messaggio-successo nascosto" />
+    </ui:VisualElement>
+</ui:UXML>

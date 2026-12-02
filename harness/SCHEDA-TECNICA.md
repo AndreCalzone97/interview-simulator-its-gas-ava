@@ -16,7 +16,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | Test | xUnit su .NET 8 | girano senza chiave, con un "finto modello" |
 | Testi e regole | file JSON e Markdown nella cartella | si cambiano senza toccare il codice |
 
-## Struttura (prevista)
+## Struttura
 
 | Cartella | Contenuto |
 |---|---|
@@ -25,6 +25,8 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/src/` | il codice |
 | `valutazione/tests/` | test e casi di prova |
 | `valutazione/demo/` | un colloquio di prova dall'inizio alla fine, da terminale |
+| `valutazione/unity/` | base delle schermate Unity (inizio e report), da completare con il team AVA |
+| `valutazione/fonts/` | font Carlito per il PDF, con licenza |
 
 ## Come si calcola il voto
 
@@ -51,7 +53,6 @@ In tutti e tre c'è la stessa regola di sicurezza: quello che scrive lo studente
 
 - Gemini, tramite l'indirizzo compatibile OpenAI: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`.
 - Modelli in ordine: `gemini-3.5-flash-lite`, poi `gemini-3.1-flash-lite` (quota separata) e `gemini-flash-lite-latest`. Si passa al successivo solo se il modello non risponde (quota, servizio occupato, tempo scaduto dopo 30 s); con chiave sbagliata (400/401/403) ci si ferma subito. Se tutti i modelli falliscono, il valutatore non ritenta (risparmia quota) e il report usa la versione di riserva.
-- Le risposte arrivano fuori dal thread principale di Unity: il team AVA deve tornare sul thread principale prima di aggiornare la scena.
 - La chiave si legge dalla variabile d'ambiente `GEMINI_API_KEY`. Non va mai scritta nei file del progetto.
 - La quota gratuita ha un limite di richieste al minuto. Un colloquio (6 risposte + report = 7 chiamate) ci sta; con molte prove di fila, nelle prove abbiamo visto entrare in gioco i modelli di riserva. Le prove con Gemini vero partono solo a mano: `VALUTAZIONE_TEST_REALI=1`.
 
@@ -71,7 +72,18 @@ Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di person
 
 La parte GenAI fornisce a Unity il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
 
-Nota per chi integra in Unity: le chiamate al modello sono asincrone e, quando finiscono, il codice può riprendere fuori dal thread principale di Unity. Prima di aggiornare la grafica bisogna tornare al thread principale (per esempio con un dispatcher o una coroutine).
+Nota per chi integra in Unity: le chiamate al modello sono asincrone. Se il codice Unity le attende con `await` (senza `ConfigureAwait(false)`), Unity lo riporta da solo sul thread principale e si può aggiornare la grafica subito dopo. Serve attenzione solo se si usano thread propri o `Task.Run`.
+
+**Base delle schermate (da completare con il team AVA).** In `valutazione/unity/InterviewSimulatorUI/` ci sono la schermata iniziale e quella del report in UI Toolkit: `Onboarding.uxml`, `Report.uxml`, gli stili (`Comune.uss`, `Onboarding.uss`, `Report.uss`) e due controller C# (`OnboardingController`, `ReportController`). Le ho controllate solo compilando il C# fuori da Unity: vanno aperte e provate nell'Editor. Per usarle:
+
+1. Copiare la cartella in `Assets/UI/` e la libreria (DLL di `Valutazione` con Newtonsoft.Json e PdfPig) in `Assets/Plugins/`.
+2. Copiare `config/`, `prompts/` e `fonts/` in `Assets/StreamingAssets/valutazione/`.
+3. Due GameObject con `UIDocument` (stesso PanelSettings), uno per schermata, con il rispettivo controller.
+4. Collegare `OnboardingController.ScegliPdf` a un selettore di file adatto alla piattaforma; senza, lo studente usa i campi manuali.
+5. Su `ProfiloPronto` parte il colloquio; alla fine si chiama `SessioneValutazione.ConcludiAsync(...)` e poi `ReportController.Mostra(risultato, turni)`.
+6. Per gli accenti nella UI serve un font con le lettere italiane (es. Carlito) come FontAsset di UI Toolkit.
+
+I file scaricati (TXT, Word, PDF) vengono salvati in `persistentDataPath/riepiloghi`; su visori o WebGL il team AVA può sostituire il salvataggio con un download.
 
 La lettura dei PDF usa la libreria PdfPig 0.1.9 (versione per .NET Standard 2.0, che funziona anche con 2.1). In Unity vanno copiate in `Assets/Plugins` le DLL `UglyToad.PdfPig*` e `Microsoft.Bcl.HashCode`; `System.Memory.dll` di solito è già inclusa in Unity e non va copiata due volte. Non l'ho ancora provato in un progetto Unity.
 
@@ -100,7 +112,7 @@ Limiti noti: un testo manipolatorio scritto bene può ancora convincere il model
 
 - **Domande:** 6 per colloquio (tra 4 e 6), da confermare con il team GenAI. Il voto richiede almeno 3 risposte valutate.
 - **Report:** si legge nella piattaforma, scritto come se parlasse il recruiter.
-- **Riepilogo da scaricare:** TXT, Word (.docx) e PDF, tutti dallo stesso contenuto (`Riepilogo.Blocchi`). Word senza librerie esterne (`EsportaDocx`); PDF con PdfPig e il font libero Carlito per gli accenti (`EsportaPdf`, cartella `valutazione/fonts/`).
+- **Riepilogo da scaricare:** TXT, Word (.docx) e PDF, tutti dallo stesso contenuto (`Riepilogo.Blocchi`). Word senza librerie esterne (`EsportaDocx`); PDF con PdfPig e il font libero Carlito per gli accenti (`EsportaPdf`, cartella `valutazione/fonts/`). Carlito è di Łukasz Dziedzic, licenza SIL Open Font License 1.1 (`fonts/OFL.txt`), ha le stesse misure di Calibri; senza i file del font il PDF usa Helvetica e scrive gli accenti con l'apostrofo ("piu'").
 
 ## Come provarlo
 
