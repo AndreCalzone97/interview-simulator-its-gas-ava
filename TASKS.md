@@ -15,8 +15,8 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 7. Profilo studente e CV di prova
 - [x] 8. 12 casi di prova
 - [x] 9. Collegamento a Gemini (con modelli di riserva)
-- [ ] 10. Prova completa da terminale
-- [ ] 11. Controllo automatico su GitHub
+- [x] 10. Prova completa da terminale
+- [x] 11. Controllo automatico su GitHub
 - [ ] 12. Schermate Unity: inizio e report
 - [ ] 13. README e scheda tecnica aggiornati, richiesta di revisione
 
