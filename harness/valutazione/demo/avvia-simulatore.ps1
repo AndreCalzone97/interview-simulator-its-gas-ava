@@ -106,7 +106,8 @@ Write-Host '   Per chiudere il simulatore: Ctrl+C in questa finestra.' -Foregrou
 Write-Host ''
 Push-Location $Radice
 try { & dotnet run --project $Progetto } finally { Pop-Location }
-if ($LASTEXITCODE -ne 0) {
+# Il codice 1 è un errore di compilazione; chiudere con Ctrl+C dà altri codici e non è un problema.
+if ($LASTEXITCODE -eq 1) {
     Attenzione 'Il simulatore non è partito. Se l''errore parla di file in "obj" non trovati, il progetto è in una cartella'
     Attenzione 'protetta (Documenti/OneDrive): scaricalo in C:\Users\<te>\Progetti e rilancia lo script da lì.'
 }

@@ -10,6 +10,9 @@
   const icona = (id) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ico"); const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#" + id); s.append(u); return s; };
 
   const stato = { config: null, cvFile: null, demo: null, id: null, passo: 1, totale: 4 };
+  const movimentoRidotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const suWindows = /Windows/i.test(navigator.userAgent);
+  const tocco = matchMedia("(pointer: coarse)").matches;
 
   async function api(metodo, url, corpo, tipo) {
     const opzioni = { method: metodo, headers: {} };
@@ -28,7 +31,9 @@
       if (t === tappa) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
       li.classList.toggle("fatta", tutte.indexOf(t) < tutte.indexOf(tappa));
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: movimentoRidotto ? "auto" : "smooth" });
+    // Porto il focus sul titolo della nuova tappa: chi usa tastiera o lettore di schermo sa dove si trova.
+    ({ config: () => document.querySelector(`.passo[data-passo="${stato.passo}"] h2`), colloquio: () => $("t-colloquio"), report: () => $("t-report") })[tappa]()?.focus({ preventScroll: true });
   }
 
   // --- Collegamento a Gemini dalla pagina ---
@@ -77,7 +82,7 @@
       $("profiliDemo").append(b);
     });
     document.querySelectorAll('input[name="partenza"]').forEach(i => i.addEventListener("change", cambiaPartenza));
-    document.querySelectorAll("#passi button").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.vai); if (n < stato.passo || passoValido(stato.passo, false)) mostraPasso(n); }));
+    document.querySelectorAll("#passi button").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.vai); if (n < stato.passo || passoValido(stato.passo, true)) mostraPasso(n); }));
     $("avanti").addEventListener("click", () => { if (passoValido(stato.passo, true)) mostraPasso(stato.passo + 1); });
     $("indietro").addEventListener("click", () => mostraPasso(stato.passo - 1));
     $("inizia").addEventListener("click", inizia);
@@ -97,6 +102,7 @@
     $("inizia").hidden = stato.passo !== 4;
     $("erroriConfig").hidden = true;
     if (stato.passo === 4) disegnaRiepilogo();
+    document.querySelector(`.passo[data-passo="${stato.passo}"] h2`)?.focus({ preventScroll: true });
   }
 
   // Controlli leggeri passo per passo: i controlli veri li fa il server (ValidatoreProfilo) alla partenza.
@@ -111,6 +117,11 @@
       if (!scelto("livello")) errori.push("Indica la tua preparazione.");
     }
     if (mostra && errori.length) mostraErrori("Prima di andare avanti:", errori);
+    // Segno il primo campo da sistemare e ci porto il focus, così l'errore è collegato al campo giusto.
+    if (mostra && n === 2) {
+      [["nome", !$("nome").value.trim()], ["iniziale", !$("iniziale").value.trim()], ["corso", !$("corso").value]].forEach(([id, male]) => $(id).setAttribute("aria-invalid", String(male)));
+      document.querySelector('[aria-invalid="true"]')?.focus();
+    }
     return errori.length === 0;
   }
 
@@ -158,7 +169,6 @@
     imposta("anno", p.anno); imposta("forma", p.forma); imposta("livello", p.livello); imposta("obiettivo", p.obiettivo);
     document.querySelectorAll('input[name="paura"]').forEach(i => { i.checked = p.paure.includes(i.value); });
     disegnaPuntiForza(p.punti_forza);
-    $("consenso").checked = true;
     anteprima(p.cv);
     mostraPasso(4);
   }
@@ -166,7 +176,9 @@
   async function anteprima(file) {
     const box = $("anteprimaCv");
     if (!file) { box.hidden = true; return; }
-    const cv = await api("GET", "/api/cv-test/" + encodeURIComponent(file));
+    let cv;
+    try { cv = await api("GET", "/api/cv-test/" + encodeURIComponent(file)); }
+    catch { box.replaceChildren(crea("p", "nota", "Non riesco a mostrare questo CV: scegline un altro.")); box.hidden = false; return; }
     const testa = crea("header"); testa.append(crea("h3", null, `${cv.nome} ${cv.cognome}`), crea("span", "nota", `${cv.eta} anni · ${nomeCorso(cv.corso)}`));
     const dl = crea("dl");
     [["Formazione", cv.formazione], ["Esperienze", cv.esperienze], ["Progetti", cv.progetti]].forEach(([t, voci]) => {
@@ -189,6 +201,7 @@
   }
 
   async function inizia() {
+    if (!$("consenso").checked) { mostraErrori("Prima di iniziare:", ["Per iniziare serve il tuo consenso: spunta la casella qui sopra."]); $("consenso").focus(); return; }
     const p = scelto("partenza");
     const corpo = {
       nome: $("nome").value, iniziale: $("iniziale").value, corsoId: $("corso").value,
@@ -223,6 +236,7 @@
   }
 
   function nuovaDomanda(testo, indice, totale) {
+    stato.indice = indice;
     messaggio("da-recruiter", testo);
     $("contatore").textContent = `Domanda ${indice} di ${totale}`;
     $("pallini").replaceChildren(...Array.from({ length: totale }, (_, i) => crea("i", i + 1 < indice ? "fatto" : i + 1 === indice ? "ora" : "")));
@@ -230,24 +244,37 @@
     $("risposta").focus();
   }
 
+  // Un solo invio alla volta: il tasto Invio funziona anche quando il pulsante è disattivato, quindi uso un segnale.
+  let inviando = false;
   $("composer").addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    if (inviando) return;
+    // Se sto ancora registrando, prima trascrivo: lo studente rilegge e poi invia (non perdo quello che ha detto).
+    if (registrazione) { await fermaRegistrazione(true); return; }
+    if (ascolto) fermaBrowser();
     const testo = $("risposta").value.trim();
     if (!testo) { suggerisci("Scrivi o detta una risposta prima di inviare."); return; }
-    if (registrazione) await fermaRegistrazione(false);
+    inviando = true; $("messaggi").setAttribute("aria-busy", "true");
     $("risposta").value = ""; $("invia").disabled = true;
     zitto();
     messaggio("da-studente", testo);
     const attesa = messaggio("da-recruiter scrive", "Il recruiter sta preparando la prossima domanda…");
     try {
-      const r = await api("POST", `/api/colloquio/${stato.id}/risposta`, { testo });
+      const r = await api("POST", `/api/colloquio/${stato.id}/risposta`, { testo, indice: stato.indice });
       attesa.remove();
       if (r.fine) { messaggio("da-recruiter", "Grazie, abbiamo finito. Ora preparo il tuo riscontro."); await concludi(); }
       else nuovaDomanda(r.domanda, r.indice, r.totale);
-    } catch { attesa.textContent = "Non riesco a contattare il simulatore. Riprova tra un momento."; $("risposta").value = testo; }
-    finally { $("invia").disabled = false; }
+    } catch {
+      attesa.remove();
+      messaggio("da-recruiter errore", "Non riesco a contattare il simulatore. La tua risposta è di nuovo nel riquadro: riprova tra un momento.");
+      $("risposta").value = testo;
+    }
+    finally { $("invia").disabled = false; inviando = false; $("messaggi").removeAttribute("aria-busy"); }
   });
-  $("risposta").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } });
+  // Su computer Invio invia; sul telefono Invio va a capo e si usa il pulsante Invia.
+  $("risposta").addEventListener("keydown", (e) => { if (!tocco && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } });
+  const suggerimentoBase = () => tocco ? "Rileggi e premi Invia quando hai finito." : "Invio per inviare · Maiusc+Invio per andare a capo";
+  $("suggerimento").textContent = suggerimentoBase();
   const suggerisci = (t) => { $("suggerimento").textContent = t; };
 
   // --- Voce del recruiter ---
@@ -313,15 +340,16 @@
   function aggiornaVoceEMic() {
     const ai = stato.config?.modalita === "gemini";
     modoDettatura = ai && puoRegistrare ? "gemini" : (Riconoscimento && !suBrave ? "browser" : "nessuno");
-    $("microfono").disabled = modoDettatura === "nessuno";
-    $("microfono").title = modoDettatura === "nessuno" ? "Per dettare: clic nella risposta e premi Win+H (dettatura di Windows), oppure collega Gemini." : "Detta la risposta";
-    $("infoVoce").textContent = (ai ? "Dettatura con Gemini: funziona in ogni browser e scrive bene i termini inglesi. " : modoDettatura === "browser" ? "Dettatura del browser (Chrome/Edge). Con Gemini è più precisa sui termini inglesi. " : "Dettatura: clic nella risposta e Win+H, oppure collega Gemini in alto. ")
+    $("microfono").title = "Detta la risposta";
+    $("infoVoce").textContent = (ai ? "Dettatura con Gemini: funziona in ogni browser e scrive bene i termini inglesi. " : modoDettatura === "browser" ? "Dettatura del browser (Chrome/Edge). Con Gemini è più precisa sui termini inglesi. " : (suWindows ? "Dettatura: clic nella risposta e Win+H, oppure collega Gemini in alto. " : "Dettatura: collega Gemini in alto, oppure scrivi la risposta. "))
       + (stato.config?.voceAi ? "Voce del recruiter: Gemini." : "Voce del recruiter: quella del browser.");
   }
 
   $("microfono").addEventListener("click", () => {
     if (modoDettatura === "gemini") return registrazione ? fermaRegistrazione(true) : avviaRegistrazione();
     if (modoDettatura === "browser") return ascolto ? fermaBrowser() : avviaBrowser();
+    suggerisci(suWindows ? "Qui la dettatura non è disponibile: clic nella risposta e premi Win+H, oppure collega Gemini in alto." : "Qui la dettatura non è disponibile: collega Gemini in alto, oppure scrivi la risposta.");
+    $("risposta").focus();
   });
 
   function statoMic(attivo, testo) {
@@ -337,12 +365,15 @@
     catch { suggerisci("Il browser non ha dato il permesso al microfono: consentilo dall'icona accanto all'indirizzo."); return; }
     const pezzi = []; const rec = new MediaRecorder(flusso);
     const ac = new (window.AudioContext || window.webkitAudioContext)();
+    // Se la richiesta di permesso è rimasta aperta a lungo, il contesto audio può nascere sospeso: lo riattivo.
+    if (ac.state === "suspended") await ac.resume().catch(() => {});
     const analisi = ac.createAnalyser(); analisi.fftSize = 512; ac.createMediaStreamSource(flusso).connect(analisi);
     registrazione = { rec, flusso, ac, analisi, pezzi, inizio: Date.now() };
     rec.ondataavailable = (e) => { if (e.data.size) pezzi.push(e.data); };
     rec.start(250);
     statoMic(true, "Ferma");
-    $("livelloMic").hidden = false;
+    $("livelloMic").hidden = false; $("tempo").hidden = false;
+    suggerisci("Registrazione avviata: parla, poi premi Ferma.");
     disegnaLivello();
   }
 
@@ -357,8 +388,9 @@
     g.clearRect(0, 0, tela.width, tela.height);
     g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ambra").trim() || "#c27100";
     registrazione.storia.forEach((l, i) => { const h = Math.max(2, l * tela.height); g.fillRect(i * 5, (tela.height - h) / 2, 3, h); });
+    // Il tempo sta in un elemento nascosto ai lettori di schermo: annunciarlo ogni secondo sarebbe solo rumore.
     const s = Math.floor((Date.now() - inizio) / 1000);
-    suggerisci(`Ti ascolto… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} · premi Ferma quando hai finito`);
+    $("tempo").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     if (s >= 120) { fermaRegistrazione(true); return; }
     requestAnimationFrame(disegnaLivello);
   }
@@ -367,8 +399,8 @@
     const r = registrazione; if (!r) return; registrazione = null;
     await new Promise(ok => { r.rec.onstop = ok; r.rec.stop(); });
     r.flusso.getTracks().forEach(t => t.stop()); r.ac.close();
-    $("livelloMic").hidden = true; statoMic(false, "Detta");
-    if (!trascrivi || !r.pezzi.length) { suggerisci("Invio per inviare · Maiusc+Invio per andare a capo"); return; }
+    $("livelloMic").hidden = true; $("tempo").hidden = true; statoMic(false, "Detta");
+    if (!trascrivi || !r.pezzi.length) { suggerisci(suggerimentoBase()); return; }
     const mic = $("microfono"); mic.disabled = true; mic.classList.add("lavora"); $("micTesto").textContent = "Trascrivo…";
     suggerisci("Sto trascrivendo la tua risposta…");
     try {
@@ -376,7 +408,7 @@
       const { testo } = await api("POST", `/api/trascrivi?colloquio=${encodeURIComponent(stato.id ?? "")}`, wav, "audio/wav");
       const box = $("risposta"); box.value = (box.value.trim() ? box.value.trimEnd() + " " : "") + testo; box.focus();
       suggerisci("Rileggi e correggi se serve, poi Invia.");
-    } catch (e) { suggerisci(e.dati?.errore ?? "Non sono riuscito a trascrivere: riprova o scrivi la risposta."); }
+    } catch (e) { suggerisci(e.dati?.errore ?? "Non ho capito l'audio: avvicinati al microfono e riprova, oppure scrivi la risposta."); }
     finally { mic.disabled = false; mic.classList.remove("lavora"); $("micTesto").textContent = "Detta"; }
   }
 
@@ -410,9 +442,14 @@
 
   // --- Risultato ---
   async function concludi() {
-    zitto(); vaiA("report"); $("attesa").hidden = false; $("contenutoReport").hidden = true;
+    zitto(); vaiA("report"); $("attesa").hidden = false; $("contenutoReport").hidden = true; $("riprovaReport").hidden = true;
+    $("attesaTesto").textContent = "Sto valutando le tue risposte e preparando il riscontro…";
     try { mostraReport(await api("POST", `/api/colloquio/${stato.id}/concludi`)); }
-    catch (e) { $("attesa").textContent = e.dati?.errore ?? "Non sono riuscito a preparare il report. Riprova ricaricando la pagina."; }
+    catch (e) {
+      // Le risposte restano sul server: un nuovo tentativo non fa perdere il colloquio.
+      $("attesaTesto").textContent = e.dati?.errore ?? "Non sono riuscito a preparare il report.";
+      $("riprovaReport").hidden = false; $("riprovaReport").focus();
+    }
   }
 
   function mostraReport({ report, turni, valutazioni }) {
@@ -431,13 +468,14 @@
     $("criteri").replaceChildren(...stato.config.criteri.filter(c => somme[c.id]).map(c => {
       const media = somme[c.id].reduce((a, b) => a + b, 0) / somme[c.id].length;
       const li = crea("li"); const barra = crea("span", "barra-c"); const riemp = crea("i"); riemp.style.width = `${(media / 4) * 100}%`; barra.append(riemp);
-      li.append(crea("span", null, c.nome), crea("span", "valore", media.toFixed(1).replace(".", ",")), barra); return li;
+      li.append(crea("span", null, c.nome), crea("span", "valore", media.toFixed(1).replace(".", ",") + " su 4"), barra); return li;
     }));
 
     const riferimento = (id) => { const i = turni.findIndex(t => t.id === id); if (i < 0) return ""; const d = turni[i].domanda; return `Domanda ${i + 1} · ${d.length > 70 ? d.slice(0, 70) + "…" : d}`; };
     const punti = (lista, box) => $(box).replaceChildren(...lista.map(p => { const li = crea("li"); li.append(crea("span", "rif", riferimento(p.turnoId)), document.createTextNode(p.testo)); if (p.consiglio) li.append(crea("span", "consiglio", p.consiglio)); return li; }));
     punti(report.puntiForza, "forze"); punti(report.miglioramenti, "migliora");
     $("collegamento").textContent = report.collegamentoObiettivo; $("boxObiettivo").hidden = !report.collegamentoObiettivo;
+    $("prossimiPassi").replaceChildren(...(report.prossimiPassi ?? []).map(t => crea("li", null, t))); $("boxPassi").hidden = !(report.prossimiPassi ?? []).length;
     $("elencoDomande").replaceChildren(...turni.map(t => {
       const v = valutazioni.find(x => x.turnoId === t.id);
       const commento = !v ? "" : v.stato !== "Valutato" ? `Non valutata: ${v.motivo ?? ""}` : v.punteggi.filter(p => p.punteggio != null).map(p => p.motivazione).join(" ");
@@ -447,6 +485,10 @@
     $("attesa").hidden = true; $("contenutoReport").hidden = false;
   }
 
+  $("riprovaReport").addEventListener("click", () => concludi());
   $("nuovo").addEventListener("click", () => { stato.id = null; vaiA("config"); mostraPasso(4); });
-  avvia().catch(() => { $("statoAiTesto").textContent = "Simulatore non raggiungibile"; });
+  avvia().catch(() => {
+    $("statoAiTesto").textContent = "Simulatore non raggiungibile";
+    mostraErrori("Il simulatore non risponde.", ["Controlla che la finestra del programma sia ancora aperta, poi ricarica la pagina."]);
+  });
 }

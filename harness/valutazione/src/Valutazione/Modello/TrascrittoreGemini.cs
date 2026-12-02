@@ -80,6 +80,8 @@ namespace InterviewSimulator.Valutazione.Modello
                     if (testo is null) continue;
                     UltimoModello = modello;
                     testo = testo.Trim();
+                    // Nessuna parola riconosciuta (silenzio, microfono spento): lo tratto come trascrizione non riuscita.
+                    if (testo.Length == 0) return null;
                     return testo.Length > MaxCaratteri ? testo.Substring(0, MaxCaratteri) : testo;
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

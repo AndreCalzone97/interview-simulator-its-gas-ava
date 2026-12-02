@@ -64,7 +64,7 @@
       </ol>
 
       <div class="passo" data-passo="1">
-        <h2>Da dove parti?</h2>
+        <h2 tabindex="-1">Da dove parti?</h2>
         <div class="scelte-grandi" role="radiogroup" aria-label="Da dove parti">
           <label class="scelta"><input type="radio" name="partenza" value="demo" checked><span><svg class="ico grande"><use href="#i-persona"/></svg><strong>Profilo demo</strong><em>Tutto già compilato: si parte subito.</em></span></label>
           <label class="scelta"><input type="radio" name="partenza" value="cv"><span><svg class="ico grande"><use href="#i-documento"/></svg><strong>CV di test</strong><em>Scegli un CV inventato e leggilo.</em></span></label>
@@ -83,7 +83,7 @@
       </div>
 
       <div class="passo" data-passo="2" hidden>
-        <h2>Chi sei</h2>
+        <h2 tabindex="-1">Chi sei</h2>
         <div class="griglia2">
           <label class="campo"><span>Nome</span><input id="nome" maxlength="40" autocomplete="given-name"></label>
           <label class="campo"><span>Iniziale del cognome</span><input id="iniziale" maxlength="1"></label>
@@ -112,7 +112,7 @@
       </div>
 
       <div class="passo" data-passo="3" hidden>
-        <h2>Cosa porti al colloquio</h2>
+        <h2 tabindex="-1">Cosa porti al colloquio</h2>
         <div class="campo"><span>I tuoi punti di forza <em class="conta" id="contaForza"></em></span>
           <div class="chips" id="puntiForza"></div></div>
         <div class="campo"><span>Cosa ti preoccupa di più?</span><div class="chips" id="paure"></div></div>
@@ -120,7 +120,7 @@
       </div>
 
       <div class="passo" data-passo="4" hidden>
-        <h2>Il tuo obiettivo</h2>
+        <h2 tabindex="-1">Il tuo obiettivo</h2>
         <div class="segmenti obiettivi" role="radiogroup" aria-label="Obiettivo" id="obiettivi"></div>
         <div class="griglia2">
           <label class="campo"><span>In parole tue (facoltativo)</span><input id="obiettivoLibero" maxlength="300"></label>
@@ -132,7 +132,7 @@
             </div></div>
         </div>
         <dl class="riepilogo" id="riepilogo"></dl>
-        <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento a usare le mie risposte per ricevere il feedback.</span></label>
+        <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento: le mie risposte vengono usate (e, con Gemini collegato, inviate a Google) solo per preparare il mio riscontro.</span></label>
       </div>
 
       <div class="errori" id="erroriConfig" role="alert" hidden></div>
@@ -161,7 +161,7 @@
             <polygon class="r-bocca" id="bocca" points="72,88 88,88 80,92"/>
           </svg>
         </div>
-        <h2 id="t-colloquio">Recruiter</h2>
+        <h2 id="t-colloquio" tabindex="-1">Recruiter</h2>
         <p class="ruolo" id="ruoloRecruiter">Colloquio per una posizione junior</p>
         <div class="avanzamento" aria-live="polite"><span id="contatore">Domanda 1 di 4</span><div class="pallini" id="pallini"></div></div>
         <label class="interruttore"><input type="checkbox" id="leggiVoce" checked><span class="traccia"><span class="pomello"></span></span><span>Leggi le domande ad alta voce</span></label>
@@ -175,6 +175,7 @@
           <div class="composer-azioni">
             <button type="button" class="mic" id="microfono" aria-pressed="false"><svg class="ico"><use href="#i-mic"/></svg><span id="micTesto">Detta</span></button>
             <canvas id="livelloMic" width="120" height="28" aria-hidden="true" hidden></canvas>
+            <span class="tempo" id="tempo" aria-hidden="true" hidden></span>
             <span class="suggerimento" id="suggerimento" aria-live="polite">Invio per inviare · Maiusc+Invio per andare a capo</span>
             <button type="submit" class="primario" id="invia"><svg class="ico"><use href="#i-invia"/></svg>Invia</button>
           </div>
@@ -186,14 +187,15 @@
   <!-- 3. Risultato -->
   <section class="stage" id="report" aria-labelledby="t-report" hidden>
     <div class="vetro report">
-      <p class="attesa" id="attesa" role="status"><span class="spinner"></span>Sto valutando le tue risposte e preparando il riscontro…</p>
+      <p class="attesa" id="attesa" role="status"><span class="spinner"></span><span id="attesaTesto">Sto valutando le tue risposte e preparando il riscontro…</span></p>
+      <button class="primario" id="riprovaReport" type="button" hidden>Riprova</button>
       <div id="contenutoReport" hidden>
         <div class="testa-report">
           <div>
-            <h1 id="t-report"><span id="voto">–</span> <span class="livello" id="livello"></span></h1>
+            <h1 id="t-report" tabindex="-1"><span id="voto">–</span> <span class="livello" id="livello"></span></h1>
             <p class="frase" id="fraseVoto"></p>
           </div>
-          <section class="criteri" aria-labelledby="t-criteri"><h2 id="t-criteri">Per criterio</h2><ul id="criteri"></ul><p class="nota">Media dei punteggi da 1 a 4.</p></section>
+          <section class="criteri" aria-labelledby="t-criteri"><h2 id="t-criteri">Per criterio</h2><ul id="criteri"></ul><p class="nota">Media dei punteggi, su una scala da 1 a 4.</p></section>
         </div>
         <p class="avviso" id="avviso" hidden></p>
         <div class="colonne">
@@ -201,9 +203,10 @@
           <section><h2>Cosa migliorare</h2><ul class="punti" id="migliora"></ul></section>
         </div>
         <section class="obiettivo" id="boxObiettivo"><h2>Il tuo obiettivo</h2><p id="collegamento"></p></section>
+        <section class="obiettivo" id="boxPassi"><h2>Il prossimo passo</h2><ul id="prossimiPassi"></ul></section>
         <details class="domande"><summary>Rileggi domande e risposte</summary><ol id="elencoDomande"></ol></details>
         <div class="azioni">
-          <a class="secondario" id="dl-pdf" download><svg class="ico"><use href="#i-scarica"/></svg>PDF</a>
+          <a class="secondario" id="dl-pdf" download><svg class="ico"><use href="#i-scarica"/></svg>Scarica il riepilogo (PDF)</a>
           <a class="secondario" id="dl-docx" download><svg class="ico"><use href="#i-scarica"/></svg>Word</a>
           <a class="secondario" id="dl-txt" download><svg class="ico"><use href="#i-scarica"/></svg>Testo</a>
           <span class="spazio"></span>

@@ -68,7 +68,8 @@ namespace InterviewSimulator.Valutazione
             // Copia della domanda: guardo solo le parole "di contenuto" (almeno 4 lettere, quindi niente articoli e preposizioni).
             // Se la risposta non ne aggiunge nessuna nuova, è solo la domanda ripetuta.
             var paroleDomanda = new HashSet<string>(Parole(turno.Domanda));
-            if (!minuscole.Where(w => w.Length >= 4).Any(w => !paroleDomanda.Contains(w)))
+            var contenuto = minuscole.Where(w => w.Length >= 4).ToList();
+            if (contenuto.Count > 0 && contenuto.All(w => paroleDomanda.Contains(w)))
                 return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.NonValutabile, Motivo = "La risposta ripete la domanda." };
 
             var applicabili = _config.Rubrica.ApplicabiliA(turno.TipoDomanda).ToList();

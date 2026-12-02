@@ -134,16 +134,20 @@ app.MapPost("/api/voce", async (VoceInput input, CancellationToken ct) =>
     if (stato.Voce is null || testo.Length == 0) return Results.NoContent();
     if (!cacheVoce.TryGetValue(testo, out var wav))
     {
-        wav = await stato.Voce.LeggiAsync(testo, ct) ?? Array.Empty<byte>();
+        // Tengo in memoria solo l'audio riuscito: un errore passeggero (es. quota al minuto) si riprova la volta dopo.
+        wav = await stato.Voce.LeggiAsync(testo, ct);
+        if (wav is null) return Results.NoContent();
         cacheVoce[testo] = wav;
     }
-    return wav.Length == 0 ? Results.NoContent() : Results.File(wav, "audio/wav");
+    return Results.File(wav, "audio/wav");
 });
 
 app.MapGet("/api/cv-test/{file}", (string file) => cvTest.TryGetValue(file, out var cv) ? Results.Ok(cv) : Results.NotFound());
 
 app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =>
 {
+    if (input.CvTest != null && !cvTest.ContainsKey(input.CvTest))
+        return Results.BadRequest(new { errori = new[] { "Il CV di test scelto non esiste più: scegline un altro." } });
     var profilo = input.ComeProfilo(cvTest);
     var errori = ValidatoreProfilo.Verifica(profilo, config);
     if (errori.Count > 0) return Results.BadRequest(new { errori });
@@ -160,19 +164,34 @@ app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =
 app.MapPost("/api/colloquio/{id}/risposta", async (string id, RispostaInput input, CancellationToken ct) =>
 {
     if (!colloqui.TryGetValue(id, out var c)) return Results.NotFound();
-    var indice = c.Turni.Count;
-    if (indice >= c.Piano.Count) return Results.BadRequest(new { errori = new[] { "Il colloquio è già finito." } });
-    c.Turni.Add(new Turno { Id = $"t{indice + 1}", Fase = c.Piano[indice].Nome, TipoDomanda = c.Piano[indice].Tipo, Domanda = c.DomandaCorrente, Risposta = (input.Testo ?? "").Trim() });
-    if (c.Turni.Count == c.Piano.Count) return Results.Ok(new { fine = true });
+    // Una risposta alla volta per colloquio: due invii ravvicinati (doppio Invio) non devono creare due turni.
+    await c.Blocco.WaitAsync(ct);
+    try
+    {
+        var indice = c.Turni.Count;
+        // La pagina dice a quale domanda risponde: se quella domanda ha già una risposta (un nuovo tentativo dopo un
+        // errore di rete) non la registro di nuovo e restituisco lo stato attuale, così il colloquio resta allineato.
+        if (input.Indice.HasValue && input.Indice.Value <= indice)
+            return indice >= c.Piano.Count
+                ? Results.Ok(new { fine = true })
+                : Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = indice + 1, totale = c.Piano.Count, fase = c.Piano[indice].Nome });
+        if (indice >= c.Piano.Count) return Results.BadRequest(new { errori = new[] { "Il colloquio è già finito." } });
+        c.Turni.Add(new Turno { Id = $"t{indice + 1}", Fase = c.Piano[indice].Nome, TipoDomanda = c.Piano[indice].Tipo, Domanda = c.DomandaCorrente, Risposta = (input.Testo ?? "").Trim() });
+        if (c.Turni.Count == c.Piano.Count) return Results.Ok(new { fine = true });
 
-    var fase = c.Piano[c.Turni.Count];
-    c.DomandaCorrente = await ai.Recruiter.ProssimaAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, fase, ct);
-    return Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = c.Turni.Count + 1, totale = c.Piano.Count, fase = fase.Nome });
+        var fase = c.Piano[c.Turni.Count];
+        c.DomandaCorrente = await ai.Recruiter.ProssimaAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, fase, ct);
+        return Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = c.Turni.Count + 1, totale = c.Piano.Count, fase = fase.Nome });
+    }
+    finally { c.Blocco.Release(); }
 });
 
 app.MapPost("/api/colloquio/{id}/concludi", async (string id, CancellationToken ct) =>
 {
     if (!colloqui.TryGetValue(id, out var c)) return Results.NotFound();
+    await c.Blocco.WaitAsync(ct);
+    try
+    {
     if (c.Risultato is null)
     {
         try
@@ -202,6 +221,8 @@ app.MapPost("/api/colloquio/{id}/concludi", async (string id, CancellationToken 
         turni = c.Turni.Select(t => new { t.Id, t.Domanda, t.Risposta }),
         valutazioni = r.Valutazioni.Select(v => new { v.TurnoId, v.Stato, v.Motivo, punteggi = v.Punteggi.Select(p => new { p.Criterio, p.Punteggio, p.Motivazione }) })
     });
+    }
+    finally { c.Blocco.Release(); }
 });
 
 app.MapGet("/api/colloquio/{id}/riepilogo.{formato}", (string id, string formato) =>
@@ -249,6 +270,8 @@ namespace Valutazione.Web
         public List<Turno> Turni { get; } = new();
         public string DomandaCorrente { get; set; } = "";
         public RisultatoSessione? Risultato { get; set; }
+        // Un'operazione alla volta su questo colloquio (risposte e conclusione).
+        public SemaphoreSlim Blocco { get; } = new(1, 1);
 
         public Colloquio(Profilo profilo, Corso corso, IReadOnlyList<Fase> piano, List<string> puntiForza)
         {
@@ -256,7 +279,7 @@ namespace Valutazione.Web
         }
     }
 
-    public class RispostaInput { public string? Testo { get; set; } }
+    public class RispostaInput { public string? Testo { get; set; } public int? Indice { get; set; } }
     public class ChiaveInput { public string? Chiave { get; set; } }
     public class VoceInput { public string? Testo { get; set; } }
 

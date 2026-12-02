@@ -42,15 +42,15 @@ public class ModelloDemo : IModelClient
     // Commenti di esempio diversi per criterio, così il report di prova si legge meglio. Non giudicano davvero la risposta.
     private static string Commento(string criterio, int punteggio) => (criterio, punteggio >= 3) switch
     {
-        ("chiarezza_struttura", true) => "(prova) La risposta segue un ordine chiaro.",
-        ("chiarezza_struttura", false) => "(prova) Prova a dare un ordine: situazione, cosa hai fatto, risultato.",
-        ("pertinenza", true) => "(prova) Rispondi alla domanda senza divagare.",
-        ("pertinenza", false) => "(prova) Collega di più la risposta a quello che ti è stato chiesto.",
-        ("motivazione_interesse", true) => "(prova) Si capisce perché ti interessa questo ruolo.",
-        ("motivazione_interesse", false) => "(prova) Racconta cosa ti attira davvero di questo lavoro.",
-        ("consapevolezza_se", true) => "(prova) Parli di te con esempi concreti.",
-        ("consapevolezza_se", false) => "(prova) Aggiungi un esempio che mostri come sei.",
-        ("ragionamento_tecnico", true) => "(prova) Spieghi i passaggi tecnici che hai seguito.",
-        (_, _) => "(prova) Aggiungi un dettaglio concreto su cosa hai fatto tu."
+        ("chiarezza_struttura", true) => "La risposta segue un ordine chiaro.",
+        ("chiarezza_struttura", false) => "Prova a dare un ordine: situazione, cosa hai fatto, risultato.",
+        ("pertinenza", true) => "Rispondi alla domanda senza divagare.",
+        ("pertinenza", false) => "Collega di più la risposta a quello che ti è stato chiesto.",
+        ("motivazione_interesse", true) => "Si capisce perché ti interessa questo ruolo.",
+        ("motivazione_interesse", false) => "Racconta cosa ti attira davvero di questo lavoro.",
+        ("consapevolezza_se", true) => "Parli di te con esempi concreti.",
+        ("consapevolezza_se", false) => "Aggiungi un esempio che mostri come sei.",
+        ("ragionamento_tecnico", true) => "Spieghi i passaggi tecnici che hai seguito.",
+        (_, _) => "Aggiungi un dettaglio concreto su cosa hai fatto tu."
     };
 }

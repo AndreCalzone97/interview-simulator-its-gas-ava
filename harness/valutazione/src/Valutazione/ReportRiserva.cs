@@ -29,12 +29,15 @@ namespace InterviewSimulator.Valutazione
 
             var quanti = esito.Parziale ? 1 : 3;
 
-            // Punti di forza: i punteggi più alti. L'ordinamento è stabile, così a parità vince il turno che viene prima.
-            var forze = punteggi.OrderByDescending(x => x.P.Punteggio).Take(quanti).ToList();
+            // Punti di forza: i punteggi più alti, un criterio diverso per punto quando possibile (così il report non si ripete).
+            // L'ordinamento è stabile: a parità vince il turno che viene prima.
+            var forze = PiuVari(punteggi.OrderByDescending(x => x.P.Punteggio), quanti, new HashSet<string>());
 
-            // Passi per migliorare: i punteggi più bassi. Se posso, evito di ripetere un punto già usato tra i punti di forza.
+            // Passi per migliorare: i punteggi più bassi, evitando prima i criteri già usati tra i punti di forza
+            // (altrimenti lo stesso criterio sarebbe sia "funziona" sia "da migliorare") e poi i punti già usati.
+            var usati = new HashSet<string>(forze.Select(x => x.P.Criterio));
             var restanti = punteggi.Except(forze).ToList();
-            var passi = (restanti.Count >= quanti ? restanti : punteggi).OrderBy(x => x.P.Punteggio).Take(quanti).ToList();
+            var passi = PiuVari((restanti.Count >= quanti ? restanti : punteggi).OrderBy(x => x.P.Punteggio), quanti, usati);
 
             return new Report
             {
@@ -48,7 +51,7 @@ namespace InterviewSimulator.Valutazione
                     TurnoId = x.Turno,
                     Testo = Testo(criteri[x.P.Criterio], x.P),
                     // Con un punteggio basso non scrivo "continua così": sarebbe in contraddizione con i dati.
-                    Consiglio = x.P.Punteggio >= 3 ? "Ho apprezzato questo punto: continua così, è un punto su cui puoi contare." : "Parti da qui: è la base su cui costruire."
+                    Consiglio = x.P.Punteggio >= 3 ? ConsiglioForza(x.P.Criterio) : "Parti da qui: è la base su cui costruire."
                 }).ToList(),
                 Miglioramenti = passi.Select(x => new PuntoReport
                 {
@@ -66,11 +69,42 @@ namespace InterviewSimulator.Valutazione
         private static string Testo(Criterio c, PunteggioCriterio p) =>
             Accorcia($"{c.Nome}: {VotiNelTesto.Replace(p.Motivazione, "").Trim()}".Trim().TrimEnd(':'));
 
-        // Il consiglio per salire è la descrizione del livello successivo: dice concretamente come appare una risposta migliore.
-        // Al livello massimo do comunque un passo pratico, perché questa è la sezione "passi per migliorare".
-        private static string ConsiglioPerSalire(Criterio c, int punteggio) =>
-            Accorcia(punteggio >= 4 ? "Prova ad aggiungere un risultato concreto o un numero che lo dimostri."
-                : c.Descrittori.TryGetValue(punteggio + 1, out var prossimo) ? $"Per salire: {prossimo}" : "Prova ad aggiungere un esempio concreto.");
+        // Scelgo prima un punto per ciascun criterio non ancora usato; se non bastano, completo con gli altri nell'ordine dato.
+        private static List<(string Turno, PunteggioCriterio P)> PiuVari(IEnumerable<(string Turno, PunteggioCriterio P)> ordinati, int quanti, HashSet<string> evita)
+        {
+            var lista = ordinati.ToList();
+            var scelti = new List<(string Turno, PunteggioCriterio P)>();
+            var visti = new HashSet<string>(evita);
+            // Primo giro: un punto per criterio nuovo. Secondo giro: riempio i posti rimasti.
+            foreach (var x in lista) if (scelti.Count < quanti && visti.Add(x.P.Criterio)) scelti.Add(x);
+            foreach (var x in lista) if (scelti.Count < quanti && !scelti.Contains(x)) scelti.Add(x);
+            return scelti;
+        }
+
+        // Un riscontro diverso per ogni criterio: ripetere la stessa frase tre volte suonerebbe automatico.
+        private static string ConsiglioForza(string criterio) => criterio switch
+        {
+            "chiarezza_struttura" => "La risposta era facile da seguire: mantieni questo ordine anche nelle prossime.",
+            "pertinenza" => "Hai risposto proprio a quello che ti era stato chiesto: è ciò che un recruiter apprezza.",
+            "motivazione_interesse" => "Si sente che ti interessa: tienilo come punto di forza nei colloqui veri.",
+            "consapevolezza_se" => "Parli di te con esempi concreti: continua così.",
+            "ragionamento_tecnico" => "Hai spiegato i passaggi tecnici: è la base per affrontare domande più difficili.",
+            _ => "Ho apprezzato questo punto: continua così, è un punto su cui puoi contare."
+        };
+
+        // Il consiglio per salire è un'azione pratica per quel criterio: "prova a fare questo", non la descrizione di un livello.
+        // Al livello massimo do comunque un passo concreto, perché questa è la sezione "passi per migliorare".
+        private static string ConsiglioPerSalire(Criterio c, int punteggio) => Accorcia(punteggio >= 4
+            ? "Prova ad aggiungere un risultato concreto o un numero che lo dimostri."
+            : c.Id switch
+            {
+                "chiarezza_struttura" => "Prova a seguire questo ordine: la situazione, cosa hai fatto tu, il risultato.",
+                "pertinenza" => "Prima di rispondere, ripensa a cosa ti è stato chiesto e resta su quel punto.",
+                "motivazione_interesse" => "Collega la tua scelta a un'esperienza vera e al ruolo per cui ti candidi.",
+                "consapevolezza_se" => "Racconta un tuo punto forte o un limite con un esempio concreto di quando è successo.",
+                "ragionamento_tecnico" => "Spiega i passaggi che hai fatto e perché, chiudendo con un risultato o un numero.",
+                _ => "Prova ad aggiungere un esempio concreto."
+            });
 
         private static string Accorcia(string s) => s.Length <= MaxTesto ? s : s.Substring(0, MaxTesto - 1) + "…";
     }

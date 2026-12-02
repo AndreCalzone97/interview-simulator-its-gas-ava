@@ -211,4 +211,24 @@ public class RobustezzaTests
         var errori = ControlliReport.Verifica(ReportCon("Buon lavoro.", esito, " codice 110/10"), Turni(3), esito);
         Assert.Empty(errori);
     }
+
+    // Il report di riserva non deve dire che lo stesso criterio "funziona" e "va migliorato", né ripetere lo stesso consiglio.
+    [Fact]
+    public void Riserva_CriteriDiversiTraForzeEMiglioramentiEConsigliVari()
+    {
+        var crit = new[] { "chiarezza_struttura", "pertinenza", "ragionamento_tecnico" };
+        var val = Enumerable.Range(1, 4).Select(i => new ValutazioneTurno
+        {
+            TurnoId = $"t{i}", Stato = StatoValutazione.Valutato,
+            Punteggi = crit.Select((c, k) => new PunteggioCriterio { Criterio = c, Punteggio = 1 + (i + k) % 4, Evidenza = "e", Motivazione = "m" }).ToList()
+        }).ToList();
+        var esito = CalcolatoreVoto.Calcola(val, Rubrica);
+        var r = ReportRiserva.Costruisci(Turni(4), val, esito, Rubrica);
+
+        Assert.Empty(ControlliReport.Verifica(r, Turni(4), esito));
+        var forzaCrit = r.PuntiForza.Select(p => p.Testo.Split(':')[0]).ToList();
+        Assert.Equal(forzaCrit.Count, forzaCrit.Distinct().Count());
+        Assert.Equal(r.Miglioramenti.Count, r.Miglioramenti.Select(p => p.Consiglio).Distinct().Count());
+        Assert.DoesNotContain(r.Miglioramenti, p => p.Consiglio.StartsWith("Per salire"));
+    }
 }
