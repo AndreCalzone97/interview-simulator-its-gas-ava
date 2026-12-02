@@ -20,6 +20,9 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [ ] 12. Schermate Unity: inizio e report
 - [ ] 13. README e scheda tecnica aggiornati, richiesta di revisione
 
+## Come Team Leader GAS
+- [ ] Revisione finale (audit) del lavoro GenAI di tutto il gruppo, quando arrivano le parti di Luca e Alessandro
+
 ## Cosa mi serve dagli altri
 - Ruolo A (harness): formato dei turni del colloquio (id, fase, domanda, risposta).
 - Ruolo B (conversazione): il tipo di ogni domanda (motivazionale, su di sé, tecnica).

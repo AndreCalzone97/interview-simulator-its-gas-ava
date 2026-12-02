@@ -12,6 +12,9 @@ Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA
 - **Stato del lavoro:** alla fine di ogni passo, 2-3 righe su a che punto siamo. La dashboard solo se richiesta.
 - `caveman` solo se lo chiede Andrea: rende i testi più secchi di quanto voglia `plain`.
 
+## Chi è Andrea nel progetto
+Team Leader del gruppo GenAI Specialist (GAS) e responsabile del Ruolo C: valutazione e metriche, configurazione iniziale del profilo, controlli ("mini harness") solo di questa parte, documentazione GenAI e revisione finale del lavoro GAS. Harness e guardrail generali e conversazione sono di altri membri del gruppo.
+
 ## Dashboard del Ruolo C
 "Dashboard", "pipeline" o "come siamo messi" = aggiorna e mostra la dashboard del Ruolo C (artifact "Pipeline Ruolo C") e `TASKS.md`.
 

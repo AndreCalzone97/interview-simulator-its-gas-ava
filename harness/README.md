@@ -44,7 +44,7 @@ Il progetto è **in sviluppo**. L'avanzamento aggiornato è nella lista attivit�
 
 ## Chi cura questa parte
 
-Andrea Calzone (team GenAI Specialist): valutazione, punteggio, profilo iniziale, report e questa documentazione.
+Andrea Calzone, Team Leader del gruppo GenAI Specialist: valutazione e punteggio, profilo iniziale, report, controlli su questa parte, documentazione e revisione finale del lavoro GenAI.
 
 ## Limiti noti
 
