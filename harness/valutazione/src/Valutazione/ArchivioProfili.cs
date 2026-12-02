@@ -9,6 +9,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using InterviewSimulator.Valutazione.Modelli;
 using Newtonsoft.Json;
 
@@ -26,6 +27,8 @@ namespace InterviewSimulator.Valutazione
     public class ArchivioProfili
     {
         private readonly string _cartella;
+        // Gli stessi caratteri che produce NomeFile: niente cartelle, punti doppi o ":" (che su Windows apre flussi nascosti).
+        private static readonly Regex NomeValido = new Regex(@"^cv-[a-z0-9-]+\.json$");
 
         public ArchivioProfili(string cartella)
         {
@@ -38,7 +41,18 @@ namespace InterviewSimulator.Valutazione
         {
             // Senza consenso non conservo nulla: è la regola sulla privacy decisa con il team.
             if (!p.Consenso) throw new InvalidOperationException("Profilo senza consenso: non lo salvo.");
-            var file = NomeFile(p);
+            // Ogni profilo ha un codice interno: se esiste già un file con lo stesso nome ma di un altro studente
+            // (due "Luca B." dello stesso corso), non lo sovrascrivo e aggiungo un numero (-2, -3, ...).
+            if (string.IsNullOrEmpty(p.Id)) p.Id = Guid.NewGuid().ToString("N");
+            var baseNome = NomeFile(p);
+            var file = baseNome;
+            // Uso un ciclo con contatore: provo -2, -3, ... finché trovo un nome libero o il file è dello stesso profilo.
+            for (var n = 2; ; n++)
+            {
+                var esistente = Leggi(Path.Combine(_cartella, file));
+                if (esistente is null || esistente.Id == p.Id) break;
+                file = baseNome.Substring(0, baseNome.Length - ".json".Length) + "-" + n + ".json";
+            }
             p.UltimoUso = DateTime.UtcNow;
             File.WriteAllText(Path.Combine(_cartella, file), JsonConvert.SerializeObject(p, Formatting.Indented, CaricatoreConfig.Impostazioni), Encoding.UTF8);
             return file;
@@ -56,7 +70,7 @@ namespace InterviewSimulator.Valutazione
                 voci.Add(new VoceArchivio
                 {
                     File = Path.GetFileName(percorso),
-                    NomeVisibile = $"{p.Nome} {p.InizialeCognome.ToUpperInvariant()}.",
+                    NomeVisibile = $"{p.Nome} {(p.InizialeCognome ?? "").ToUpperInvariant()}.",
                     Corso = p.CorsoId,
                     UltimoUso = p.UltimoUso
                 });
@@ -79,7 +93,7 @@ namespace InterviewSimulator.Valutazione
         // Accetto solo nomi di file semplici: un nome come "../altro.json" non deve uscire dalla cartella dei profili.
         private string PercorsoSicuro(string file)
         {
-            if (string.IsNullOrWhiteSpace(file) || Path.GetFileName(file) != file || !file.StartsWith("cv-") || !file.EndsWith(".json"))
+            if (file is null || !NomeValido.IsMatch(file))
                 throw new ArgumentException("Nome di file del profilo non valido.", nameof(file));
             return Path.Combine(_cartella, file);
         }
@@ -92,8 +106,9 @@ namespace InterviewSimulator.Valutazione
                     ? JsonConvert.DeserializeObject<Profilo>(File.ReadAllText(percorso), CaricatoreConfig.Impostazioni)
                     : null;
             }
-            catch (JsonException)
+            catch (Exception e) when (e is JsonException || e is IOException || e is UnauthorizedAccessException)
             {
+                // File rovinato o non leggibile: lo salto, non deve bloccare l'elenco.
                 return null;
             }
         }

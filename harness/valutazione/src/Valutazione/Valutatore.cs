@@ -32,8 +32,7 @@ namespace InterviewSimulator.Valutazione
             _config = config;
             _promptSistema = promptSistema;
             // Leggo la versione dalla prima riga del prompt: finisce nel registro di controllo insieme a ogni voto.
-            var m = Regex.Match(promptSistema, @"^<!--\s*versione:\s*([^\s]+)\s*-->");
-            VersionePrompt = m.Success ? m.Groups[1].Value : "sconosciuta";
+            VersionePrompt = Versioni.Da(promptSistema);
         }
 
         public string VersionePrompt { get; }

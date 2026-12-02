@@ -28,8 +28,7 @@ namespace InterviewSimulator.Valutazione
             _promptSistema = promptSistema;
             _maxToken = maxToken;
             // Come per il valutatore, leggo la versione del prompt per il registro di controllo.
-            var m = Regex.Match(promptSistema, @"^<!--\s*versione:\s*([^\s]+)\s*-->");
-            VersionePrompt = m.Success ? m.Groups[1].Value : "sconosciuta";
+            VersionePrompt = Versioni.Da(promptSistema);
         }
 
         public string VersionePrompt { get; }

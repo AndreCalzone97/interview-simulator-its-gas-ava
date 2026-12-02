@@ -1,7 +1,8 @@
 // Profilo.cs
 // In questo file descrivo il profilo dello studente raccolto nella configurazione iniziale: corso, forma grammaticale,
 // dati del CV (confermati da lui), paure e obiettivo. Il profilo si salva e si riusa nei colloqui successivi.
-// Ho tenuto nome e iniziale del cognome solo per il nome del file e per l'elenco dei profili: non li mando mai al modello AI.
+// Ho tenuto nome e iniziale del cognome solo per il nome del file e per l'elenco dei profili: i messaggi al modello AI non li
+// contengono, e dal testo del CV li tolgo prima dell'invio (vedi AnonimizzatoreCv).
 
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,8 @@ namespace InterviewSimulator.Valutazione.Modelli
         public static readonly IReadOnlyList<string> FormeValide = new[] { "maschile", "femminile", "neutra" };
         public static readonly IReadOnlyList<string> LivelliValidi = new[] { "base", "intermedio", "avanzato" };
 
+        // Codice casuale del profilo: distingue due studenti con stesso nome, iniziale e corso.
+        public string Id { get; set; } = "";
         // Solo per l'archivio dei profili (nome del file ed elenco): non entrano nei messaggi al modello.
         public string Nome { get; set; } = "";
         public string InizialeCognome { get; set; } = "";

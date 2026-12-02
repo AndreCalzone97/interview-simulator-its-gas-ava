@@ -12,6 +12,8 @@ namespace InterviewSimulator.Valutazione
     public static class ValidatoreProfilo
     {
         public const int MaxTestoLibero = 300;
+        public const int MaxNome = 40;
+        public const int MaxCampoBreve = 80;
 
         public static List<string> Verifica(Profilo p, ConfigValutazione config)
         {
@@ -35,6 +37,12 @@ namespace InterviewSimulator.Valutazione
                 errori.Add($"I testi liberi possono avere al massimo {MaxTestoLibero} caratteri.");
             if (string.IsNullOrWhiteSpace(p.Nome) || string.IsNullOrWhiteSpace(p.InizialeCognome))
                 errori.Add("Scrivi il nome e l'iniziale del cognome: servono solo per ritrovare il profilo.");
+            // Chiedo solo l'iniziale: il cognome intero sarebbe un dato personale in più che non serve.
+            else if (p.InizialeCognome.Trim().Length != 1 || !char.IsLetter(p.InizialeCognome.Trim()[0]))
+                errori.Add("Del cognome basta l'iniziale (una lettera).");
+            if ((p.Nome?.Length ?? 0) > MaxNome) errori.Add($"Il nome può avere al massimo {MaxNome} caratteri.");
+            if ((p.ColloquioReale?.Azienda?.Length ?? 0) > MaxCampoBreve || (p.ColloquioReale?.Ruolo?.Length ?? 0) > MaxCampoBreve)
+                errori.Add($"Azienda e ruolo del colloquio vero possono avere al massimo {MaxCampoBreve} caratteri.");
             return errori;
         }
     }

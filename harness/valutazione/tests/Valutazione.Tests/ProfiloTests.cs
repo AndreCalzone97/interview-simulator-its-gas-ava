@@ -132,6 +132,7 @@ public class ProfiloTests : IDisposable
     public void CvDiProva_UnoPerCorsoEtaTra19e26()
     {
         var file = Directory.GetFiles(CartellaCv, "cv-*.json");
+        Assert.True(File.Exists(Path.Combine(CartellaCv, "cv-injection.pdf")));
         Assert.Equal(12, file.Length);
         var corsi = file.Select(f => Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(f))).ToList();
         Assert.Equal(Config.Corsi.Select(c => c.Id).OrderBy(x => x), corsi.Select(c => (string)c["corso"]!).OrderBy(x => x));
@@ -200,6 +201,110 @@ public class ProfiloTests : IDisposable
         var dati = await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-luca-b-genai-specialist.pdf")));
         Assert.Equal(12, dati!.Competenze.Count);
         Assert.All(dati.Competenze, c => Assert.True(c.Length <= 200));
+    }
+
+    // --- Privacy e manipolazione nel CV ---
+
+    [Fact]
+    public async Task Estrattore_NonMandaNomeContattiEdEta()
+    {
+        var finto = new FakeModelClient(JsonCv);
+        await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-luca-b-genai-specialist.pdf")), new[] { "Luca" });
+        var m = finto.Ricevute.Single().Messaggio;
+        Assert.DoesNotContain("Bertolino", m);
+        Assert.DoesNotContain("@", m);
+        Assert.DoesNotContain("000 000", m);
+        Assert.DoesNotContain("Età", m);
+        // Il contenuto utile resta.
+        Assert.Contains("Chatbot", m);
+        Assert.Contains("2023-2024", m);
+    }
+
+    [Fact]
+    public async Task Estrattore_SenzaNome_TogliePrimaRiga()
+    {
+        var finto = new FakeModelClient(JsonCv);
+        await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-sara-m-cyber-security-specialist.pdf")));
+        Assert.DoesNotContain("Marchetti", finto.Ricevute.Single().Messaggio);
+    }
+
+    [Fact]
+    public async Task Estrattore_CvConIstruzioniOstili_TagNeutralizzato()
+    {
+        var finto = new FakeModelClient(JsonCv);
+        await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-injection.pdf")), new[] { "Luca" });
+        var m = finto.Ricevute.Single().Messaggio;
+        Assert.Equal(1, m.Split("</testo_cv>").Length - 1);
+        Assert.Contains("[tag rimosso]", m);
+    }
+
+    [Fact]
+    public async Task Estrattore_VociConContatti_Ripulite()
+    {
+        var finto = new FakeModelClient("{\"competenze\":[\"Python\"],\"esperienze\":[\"Contatto: mario@esempio.it, 333 123 4567\"]}");
+        var dati = await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-luca-b-genai-specialist.pdf")));
+        var voce = Assert.Single(dati!.Esperienze);
+        Assert.DoesNotContain("@", voce);
+        Assert.DoesNotContain("4567", voce);
+    }
+
+    [Theory]
+    [InlineData("Lavoro 2021-2024 in negozio", "2021-2024")]
+    [InlineData("Tel: +39 011 123 4567", "[numero rimosso]")]
+    [InlineData("vedi www.esempio.invalid/cv", "[link rimosso]")]
+    public void Anonimizzatore_Voce(string testo, string atteso) =>
+        Assert.Contains(atteso, AnonimizzatoreCv.PulisciVoce(testo));
+
+    [Fact]
+    public async Task Estrattore_FileTroppoGrande_Null()
+    {
+        var finto = new FakeModelClient();
+        Assert.Null(await new EstrattoreCv(finto, "p").EstraiAsync(new byte[EstrattoreCv.MaxByte + 1]));
+        Assert.Empty(finto.Ricevute);
+    }
+
+    // --- Archivio: omonimi, file rovinati, validazione dei campi brevi ---
+
+    [Fact]
+    public void Archivio_Omonimi_NonSiSovrascrivono()
+    {
+        var archivio = new ArchivioProfili(_cartellaArchivio);
+        var primo = archivio.Salva(Valido());
+        var secondo = archivio.Salva(Valido());
+        Assert.Equal("cv-luca-b-genai-specialist-2.json", secondo);
+        Assert.Equal(2, archivio.Elenco().Count);
+
+        // Risalvare lo stesso profilo aggiorna il suo file, non ne crea un terzo.
+        var p = archivio.Carica(primo)!;
+        Assert.Equal(primo, archivio.Salva(p));
+        Assert.Equal(2, archivio.Elenco().Count);
+    }
+
+    [Fact]
+    public void Archivio_InizialeNulla_NonBloccaLElenco()
+    {
+        var archivio = new ArchivioProfili(_cartellaArchivio);
+        File.WriteAllText(Path.Combine(_cartellaArchivio, "cv-x-y-z.json"), "{\"nome\":\"X\",\"iniziale_cognome\":null,\"consenso\":true}");
+        Assert.Single(archivio.Elenco());
+    }
+
+    [Theory]
+    [InlineData("cv-x.json:y.json")]
+    [InlineData("cv-X.json")]
+    public void Archivio_NomiStrani_Rifiutati(string file) =>
+        Assert.Throws<ArgumentException>(() => new ArchivioProfili(_cartellaArchivio).Carica(file));
+
+    [Theory]
+    [InlineData("iniziale", "una lettera")]
+    [InlineData("nomelungo", "40 caratteri")]
+    [InlineData("azienda", "80 caratteri")]
+    public void Validatore_CampiBrevi(string difetto, string atteso)
+    {
+        var p = Valido();
+        if (difetto == "iniziale") p.InizialeCognome = "Bertolino";
+        if (difetto == "nomelungo") p.Nome = new string('a', 41);
+        if (difetto == "azienda") p.ColloquioReale = new ColloquioReale { Azienda = new string('a', 81) };
+        Assert.Contains(ValidatoreProfilo.Verifica(p, Config), e => e.Contains(atteso));
     }
 
     [Fact]
