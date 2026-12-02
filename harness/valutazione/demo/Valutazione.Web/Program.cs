@@ -77,6 +77,7 @@ app.MapGet("/api/config", () => Results.Ok(new
     modalita = ai.ConAi ? "gemini" : "prova",
     modello = ai.ConAi ? config.Modello.Modelli.FirstOrDefault() : "domande e valutazioni di prova",
     voceAi = ai.Voce != null,
+    criteri = config.Rubrica.Criteri.Select(c => new { c.Id, c.Nome }),
     corsi = config.Corsi.Select(c => new { c.Id, c.Nome, c.Famiglia, c.Posizione }),
     maxPuntiForza = config.Opzioni.MaxPuntiForza,
     puntiForza = config.Corsi.Select(c => c.Famiglia).Distinct().ToDictionary(f => f, f => config.Opzioni.PuntiForzaPer(f)),
@@ -118,6 +119,7 @@ app.MapPost("/api/trascrivi", async (HttpRequest req, string? colloquio, Cancell
     if (colloquio != null && colloqui.TryGetValue(colloquio, out var cc))
     {
         termini.AddRange(new[] { cc.Corso.Nome, cc.Corso.Posizione });
+        if (Recruiter.Glossario.TryGetValue(cc.Corso.Famiglia, out var glossario)) termini.AddRange(glossario);
         if (cc.Profilo.Cv != null) termini.AddRange(cc.Profilo.Cv.Competenze);
     }
     var testo = await stato.Trascrittore.TrascriviAsync(ms.ToArray(), termini, ct);

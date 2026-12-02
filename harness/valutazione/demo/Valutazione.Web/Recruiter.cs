@@ -26,6 +26,15 @@ public class Recruiter
         new("chiusura", "motivazionale", "chiedi quali obiettivi ha per i prossimi anni e cosa cerca in un'azienda")
     };
 
+    // Termini tecnici tipici di ogni famiglia di corsi: aiutano la trascrizione a scriverli giusti (es. "RAG", non "LLM").
+    public static readonly IReadOnlyDictionary<string, string[]> Glossario = new Dictionary<string, string[]>
+    {
+        ["dati_ai"] = new[] { "RAG", "LLM", "prompt", "dataset", "machine learning", "deep learning", "Python", "pandas", "Power BI", "SQL", "embedding", "fine-tuning", "accuracy", "recall", "dashboard" },
+        ["sviluppo"] = new[] { "frontend", "backend", "full stack", "JavaScript", "TypeScript", "React", "Node.js", "API", "REST", "database", "Git", "GitHub", "deploy", "framework", "debug" },
+        ["cloud_cyber"] = new[] { "cloud", "AWS", "Azure", "Docker", "Kubernetes", "Linux", "firewall", "SIEM", "SOC", "phishing", "malware", "Nmap", "Wireshark", "Terraform", "deploy" },
+        ["digitale_3d"] = new[] { "Unity", "Blender", "low poly", "rendering", "texture", "shader", "VR", "AR", "digital twin", "SEO", "Google Analytics", "Canva", "storyboard", "motion" }
+    };
+
     public static IReadOnlyList<Fase> Piano(int domande) => domande switch
     {
         <= 4 => new[] { Tutte[0], Tutte[1], Tutte[2], Tutte[4] },
@@ -60,11 +69,13 @@ public class Recruiter
 
         try
         {
-            var testo = await _client.InviaAsync(new RichiestaModello { Sistema = _prompt, Messaggio = Messaggio(p, corso, puntiForza, storia, fase), MaxToken = 300 }, ct);
+            var testo = await _client.InviaAsync(new RichiestaModello { Sistema = _prompt, Messaggio = Messaggio(p, corso, puntiForza, storia, fase), MaxToken = 800 }, ct);
             var domanda = (string?)EstrattoreJson.PrimoOggetto(testo)?["domanda"];
-            // Tengo la domanda solo se ha una lunghezza ragionevole; altrimenti uso quella di riserva.
-            if (!string.IsNullOrWhiteSpace(domanda) && domanda.Length is > 10 and < 500)
-                return TestoSicuro.Neutralizza(domanda.Trim());
+            // Tengo la domanda solo se ha una lunghezza ragionevole e finisce come una frase completa (?, . o !):
+            // una domanda tagliata a metà ("così iniziamo a conoscer") metterebbe a disagio lo studente.
+            domanda = domanda?.Trim();
+            if (!string.IsNullOrWhiteSpace(domanda) && domanda!.Length is > 10 and < 500 && "?.!".IndexOf(domanda[domanda.Length - 1]) >= 0)
+                return TestoSicuro.Neutralizza(domanda);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception) { /* modello non disponibile o risposta strana: vado avanti con la domanda di riserva */ }
