@@ -241,7 +241,7 @@ public class ProfiloTests : IDisposable
     [Fact]
     public async Task Estrattore_VociConContatti_Ripulite()
     {
-        var finto = new FakeModelClient("{\"competenze\":[\"Python\"],\"esperienze\":[\"Contatto: mario@esempio.it, 333 123 4567\"]}");
+        var finto = new FakeModelClient("{\"competenze\":[\"Python\"],\"esperienze\":[\"Contatto: mario@esempio.invalid, 333 123 4567\"]}");
         var dati = await new EstrattoreCv(finto, "p").EstraiAsync(File.ReadAllBytes(Path.Combine(CartellaCv, "cv-luca-b-genai-specialist.pdf")));
         var voce = Assert.Single(dati!.Esperienze);
         Assert.DoesNotContain("@", voce);

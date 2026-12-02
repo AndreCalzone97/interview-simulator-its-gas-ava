@@ -30,4 +30,4 @@ Fonte del design: `docs/lavoro/design-ruolo-c.md`. Se il design e questa skill d
 ## Interfacce
 - Dal Ruolo A: trascrizione dei turni (`id`, `fase`, `tipo_domanda`, `domanda`, `risposta`). Finché il formato non è fissato, passa da un adattatore.
 - Dal Ruolo B: ogni domanda ha un `tipo_domanda` (motivazionale, su_di_se, tecnica) che decide i criteri applicabili.
-- Verso AVA/Unity: `report.schema.json` + riepilogo testuale esportabile.
+- Verso AVA/Unity: classe `Report` della libreria (via `SessioneValutazione`) + riepilogo in TXT, Word e PDF. Il formato dei messaggi durante il colloquio (ed eventuale schema JSON) è ancora da decidere con ruoli A, B e AVA.

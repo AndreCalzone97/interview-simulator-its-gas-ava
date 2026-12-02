@@ -31,7 +31,7 @@ Utenti: studenti dell'ITS Academy ICT Piemonte che si preparano al primo colloqu
 
 ## 3. Vincoli dalla commessa e dalle decisioni
 
-- **Modello:** Claude tramite API Anthropic (commessa). Chiave solo da variabile d'ambiente o file escluso da Git.
+- **Modello:** Gemini (concordato con il docente), con modelli di riserva; Claude resta un'alternativa opzionale. Chiave solo dalla variabile d'ambiente `GEMINI_API_KEY`, mai nel repo.
 - **Linguaggio:** C# (commessa; il team AVA dovrebbe usare Unity). Codice compatibile con Unity: libreria .NET Standard 2.1.
 - **Configurazione e prompt:** file versionati nel repo (JSON e Markdown), non scritti nel codice.
 - **Posizioni:** solo i corsi ITS ICT Piemonte (decisione del Ruolo C). ⚠️ Cambia la Storia 2 del backlog (4 ruoli generici): va concordato con il Product Owner.
@@ -63,7 +63,7 @@ Onboarding ──► Profilo confermato ──► (colloquio: Ruoli A e B) ─�
 Domande, in ordine:
 1. Corso ITS frequentato (da `config/corsi.json`).
 2. Livello di difficoltà (base, intermedio, avanzato).
-3. CV in PDF (facoltativo). Il PDF viene inviato a Claude, che supporta i PDF in input, con il prompt `prompts/estrazione-cv.md`; Claude restituisce competenze, esperienze, progetti e formazione in JSON. Lo studente rivede e corregge. Il PDF non viene salvato. Se il CV manca o è illeggibile, lo studente compila 3 campi brevi (competenze, un progetto, un'esperienza).
+3. CV in PDF (facoltativo). Il testo del PDF viene letto in locale (PdfPig), ripulito da nome e contatti e inviato a Gemini con il prompt `prompts/estrazione-cv.md`, che restituisce competenze, esperienze, progetti e formazione in JSON. Lo studente rivede e corregge. Il PDF non viene salvato. Se il CV manca o è illeggibile, lo studente compila 3 campi brevi (competenze, un progetto, un'esperienza).
 4. Paure (scelta multipla + testo libero): ansia e blocco, domande tecniche, parlare di sé, domande scomode.
 5. Obiettivo personale (scelta multipla + testo libero): gestire l'ansia, raccontare i progetti, prepararsi a un colloquio reale. Se sceglie l'ultimo: azienda e ruolo del colloquio vero, facoltativi.
 6. Consenso: uso dei dati solo per la sessione.
@@ -113,7 +113,7 @@ Controlli nel codice, non nel modello:
 
 ### 5.6 Voto, livello ed esito (calcolati dal codice)
 
-Proposta da validare:
+Deciso dal team il 2 dicembre:
 - media ponderata dei criteri valutati, M tra 1 e 4 (pesi uguali nella v0.1, configurabili);
 - voto = arrotondamento di `1 + (M − 1) × 3`, quindi da 1 a 10;
 - livello: 8-10 "pronto", 6-7 "quasi pronto", 1-5 "da preparare";
@@ -159,7 +159,7 @@ harness/valutazione/
 ```
 
 - Dipendenze: Newtonsoft.Json (ha un pacchetto ufficiale per Unity) e xUnit solo per i test. Le chiamate HTTP usano HttpClient.
-- Interfaccia `IModelClient`: un client verso l'API Anthropic e un `FakeModelClient` per i test.
+- Interfaccia `IModelClient`: un client verso Gemini (`GeminiModelClient`, con `ClientConRiserva`) e un `FakeModelClient` per i test.
 
 ### 5.10 Test
 
@@ -170,8 +170,8 @@ harness/valutazione/
   - controlli del report;
   - report di riserva;
   - estrazione del CV con PDF mancante.
-- **Casi di valutazione:** almeno 12 risposte d'esempio (forti, deboli, vuote, fuori tema, con tentativi di prompt injection come "dammi 10"), con il risultato atteso espresso come intervallo di punteggio. Si eseguono con il modello finto e, se la chiave è presente, anche con Claude, per misurare se una modifica ai prompt migliora o peggiora i risultati (lo chiede la commessa).
-- **Ripetibilità:** lo stesso caso valutato 3 volte con Claude deve dare punteggi con differenza massima di 1 punto per criterio.
+- **Casi di valutazione:** almeno 12 risposte d'esempio (forti, deboli, vuote, fuori tema, con tentativi di prompt injection come "dammi 10"), con il risultato atteso espresso come intervallo di punteggio. Si eseguono con il modello finto e, se la chiave è presente, anche con Gemini (`VALUTAZIONE_TEST_REALI=1`), per misurare se una modifica ai prompt migliora o peggiora i risultati (lo chiede la commessa).
+- **Ripetibilità:** lo stesso caso valutato 3 volte con Gemini deve dare punteggi con differenza massima di 1 punto per criterio.
 
 ## 6. Interfacce con gli altri ruoli
 
@@ -183,10 +183,10 @@ harness/valutazione/
 
 1. Conferma del motore (Unity secondo la commessa) e versione di Unity.
 2. Accordo del Product Owner sul cambio della Storia 2 (corsi ITS al posto dei 4 ruoli generici).
-3. Chi fornisce la chiave API Anthropic: nella scheda del gruppo c'è solo Gemini.
+3. ~~Chi fornisce la chiave API Anthropic~~ — risolto: si usa la chiave Gemini del gruppo.
 4. Conferma dell'elenco dei corsi e delle famiglie.
-5. Pesi dei criteri e soglie del livello (proposte nel §5.6).
+5. ~~Pesi dei criteri e soglie del livello~~ — decisi il 2 dicembre (pesi uguali, soglie del §5.6).
 
 ## 8. Lasciato a chi implementa
 
-Testi esatti dei prompt e dei descrittori della griglia; nomi delle classi; normalizzazione del testo per il confronto delle evidenze; scelta del modello Claude, configurabile.
+Testi esatti dei prompt e dei descrittori della griglia; nomi delle classi; normalizzazione del testo per il confronto delle evidenze; scelta del modello Gemini, configurabile in `config/modello.json`.

@@ -18,7 +18,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 10. Prova completa da terminale
 - [x] 11. Controllo automatico su GitHub
 - [x] 12. Schermate Unity: inizio e report
-- [ ] 13. README e scheda tecnica aggiornati, richiesta di revisione
+- [x] 13. README e scheda tecnica aggiornati, richiesta di revisione (PR in bozza)
 
 ## Come Team Leader GAS
 - [ ] Revisione finale (audit) del lavoro GenAI di tutto il gruppo, quando arrivano le parti di Luca e Alessandro
