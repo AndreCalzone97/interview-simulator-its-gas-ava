@@ -71,7 +71,7 @@ public class CaricatoreConfigTests
 
         Assert.Equal("gemini", modello.Provider);
         Assert.Equal(new[] { "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest" }, modello.Modelli.ToArray());
-        Assert.Equal(60, modello.TimeoutSecondi);
+        Assert.Equal(30, modello.TimeoutSecondi);
     }
 
     [Fact]
