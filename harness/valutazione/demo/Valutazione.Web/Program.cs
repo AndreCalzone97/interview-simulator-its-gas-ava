@@ -4,10 +4,13 @@
 // valutazione, report e riepilogo da salvare. Con GEMINI_API_KEY usa Gemini; senza chiave usa domande e valutazioni
 // di prova, così la demo funziona anche offline. È una bozza: domande e interazioni arriveranno dall'harness (ruoli A e B).
 //
-// Avvio:  dotnet run --project harness/valutazione/demo/Valutazione.Web    poi apri http://localhost:5080
+// Avvio:  dotnet run --project harness/valutazione/demo/Valutazione.Web    (oppure il pacchetto Windows: InterviewSimulator.exe)
+// La chiave Gemini si può dare con la variabile GEMINI_API_KEY oppure incollarla nella pagina: resta solo in memoria.
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -17,10 +20,15 @@ using InterviewSimulator.Valutazione.Modello;
 using Valutazione.Demo;
 using Valutazione.Web;
 
-const string Indirizzo = "http://localhost:5080";
+// Uso la porta 5080; se è occupata (per esempio il simulatore è già aperto) provo le successive.
+var porta = Enumerable.Range(5080, 11).FirstOrDefault(PortaLibera);
+if (porta == 0) { Console.WriteLine("Nessuna porta libera tra 5080 e 5090: chiudi le altre finestre del simulatore e riprova."); return; }
+var Indirizzo = $"http://localhost:{porta}";
 var baseDir = AppContext.BaseDirectory;
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = baseDir, WebRootPath = Path.Combine(baseDir, "wwwroot") });
 builder.WebHost.UseUrls(Indirizzo);
+// Rispondo solo a "localhost": una pagina esterna che prova a chiamare il simulatore con un altro nome viene rifiutata.
+builder.Configuration["AllowedHosts"] = "localhost";
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
@@ -34,11 +42,21 @@ var promptValutatore = Leggi("prompts", "valutatore.md");
 var promptReport = Leggi("prompts", "report.md");
 var font = FontPdf.DaCartella(Path.Combine(baseDir, "fonts"));
 
-// Scelgo il modello: Gemini se c'è la chiave (e non l'ho disattivato), altrimenti il modello di prova.
-var chiave = Environment.GetEnvironmentVariable(FabbricaClient.VariabileChiaveGemini);
-var conAi = !string.IsNullOrWhiteSpace(chiave) && Environment.GetEnvironmentVariable("VALUTAZIONE_SENZA_AI") != "1";
-IModelClient client = conAi ? FabbricaClient.DaConfig(config.Modello) : new ModelloDemo();
-var recruiter = new Recruiter(conAi ? client : null, Leggi("domande-bozza.md"));
+// Lo stato dell'AI si può cambiare mentre il programma è aperto (chiave incollata nella pagina):
+// lo tengo in un unico oggetto che sostituisco tutto insieme, così nessuna richiesta vede metà vecchio e metà nuovo.
+var promptDomande = Leggi("domande-bozza.md");
+var http = new HttpClient();
+StatoAi CreaStato(string? chiave)
+{
+    if (string.IsNullOrWhiteSpace(chiave) || Environment.GetEnvironmentVariable("VALUTAZIONE_SENZA_AI") == "1")
+        return new StatoAi(false, new ModelloDemo(), new Recruiter(null, promptDomande), null, null);
+    var client = FabbricaClient.DaConfig(config.Modello, _ => chiave, http);
+    return new StatoAi(true, client, new Recruiter(client, promptDomande),
+        new TrascrittoreGemini(http, chiave!, config.Modello.Modelli),
+        config.Modello.ModelliVoce.Count > 0 ? new VoceGemini(http, chiave!, config.Modello.ModelliVoce, config.Modello.Voce) : null);
+}
+var ai = CreaStato(Environment.GetEnvironmentVariable(FabbricaClient.VariabileChiaveGemini));
+var cacheVoce = new ConcurrentDictionary<string, byte[]>();
 
 var paure = new[] { ("ansia_blocco", "Bloccarmi per l'ansia"), ("domande_tecniche", "Le domande tecniche"), ("parlare_di_se", "Parlare di me"), ("domande_scomode", "Le domande scomode") };
 var obiettivi = new[] { ("gestire_ansia", "Gestire l'ansia"), ("raccontare_progetti", "Raccontare bene i miei progetti"), ("colloquio_reale", "Prepararmi a un colloquio vero") };
@@ -49,14 +67,16 @@ var cvTest = Directory.GetFiles(Path.Combine(baseDir, "cv-test"), "cv-*.json").O
 var profiliDemo = JsonDocument.Parse(Leggi("profili-demo.json")).RootElement.GetProperty("profili").Clone();
 
 var colloqui = new ConcurrentDictionary<string, Colloquio>();
-var cartellaOut = Path.Combine(Directory.GetCurrentDirectory(), "out");
-Directory.CreateDirectory(cartellaOut);
+// Il registro di controllo va nella cartella dati dell'utente (es. %LOCALAPPDATA%\InterviewSimulator), non nella cartella
+// del progetto: Documenti e OneDrive possono essere protetti da Windows e bloccare la scrittura.
+var cartellaOut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InterviewSimulator");
 var bloccoAudit = new object();
 
 app.MapGet("/api/config", () => Results.Ok(new
 {
-    modalita = conAi ? "gemini" : "prova",
-    modello = conAi ? config.Modello.Modelli.FirstOrDefault() : "domande e valutazioni di prova",
+    modalita = ai.ConAi ? "gemini" : "prova",
+    modello = ai.ConAi ? config.Modello.Modelli.FirstOrDefault() : "domande e valutazioni di prova",
+    voceAi = ai.Voce != null,
     corsi = config.Corsi.Select(c => new { c.Id, c.Nome, c.Famiglia, c.Posizione }),
     maxPuntiForza = config.Opzioni.MaxPuntiForza,
     puntiForza = config.Corsi.Select(c => c.Famiglia).Distinct().ToDictionary(f => f, f => config.Opzioni.PuntiForzaPer(f)),
@@ -72,6 +92,52 @@ app.MapGet("/api/config", () => Results.Ok(new
     profiliDemo
 }));
 
+// La chiave incollata nella pagina: la tengo solo in memoria finché il programma è aperto, non la scrivo da nessuna parte.
+app.MapPost("/api/chiave", (ChiaveInput input) =>
+{
+    var chiave = (input.Chiave ?? "").Trim();
+    if (chiave.Length < 20 || chiave.Length > 200 || chiave.Any(char.IsWhiteSpace))
+        return Results.BadRequest(new { errori = new[] { "La chiave non sembra valida: copiala di nuovo da Google AI Studio." } });
+    ai = CreaStato(chiave);
+    cacheVoce.Clear();
+    return Results.Ok(new { modalita = "gemini" });
+});
+app.MapDelete("/api/chiave", () => { ai = CreaStato(null); cacheVoce.Clear(); return Results.Ok(new { modalita = "prova" }); });
+
+// Dettatura per tutti i browser: la pagina registra la voce, la converte in WAV e me la manda; la fa trascrivere a Gemini.
+app.MapPost("/api/trascrivi", async (HttpRequest req, string? colloquio, CancellationToken ct) =>
+{
+    var stato = ai;
+    // Accetto solo audio WAV dichiarato: un altro sito aperto nel browser non può mandare richieste così senza permesso.
+    if (!string.Equals(req.ContentType, "audio/wav", StringComparison.OrdinalIgnoreCase)) return Results.StatusCode(415);
+    if (stato.Trascrittore is null) return Results.Json(new { errore = "La dettatura con l'AI richiede la chiave Gemini." }, statusCode: 409);
+    using var ms = new MemoryStream();
+    await req.Body.CopyToAsync(ms, ct);
+    // Passo come aiuto i termini del corso e del CV: così "Docker", "RAG" o "dataset" vengono scritti giusti.
+    var termini = new List<string>();
+    if (colloquio != null && colloqui.TryGetValue(colloquio, out var cc))
+    {
+        termini.AddRange(new[] { cc.Corso.Nome, cc.Corso.Posizione });
+        if (cc.Profilo.Cv != null) termini.AddRange(cc.Profilo.Cv.Competenze);
+    }
+    var testo = await stato.Trascrittore.TrascriviAsync(ms.ToArray(), termini, ct);
+    return testo is null ? Results.Json(new { errore = "Non sono riuscito a trascrivere l'audio: riprova o scrivi la risposta." }, statusCode: 502) : Results.Ok(new { testo });
+});
+
+// Voce del recruiter con Gemini: 204 vuol dire "usa la voce del browser". Tengo in memoria le frasi già lette.
+app.MapPost("/api/voce", async (VoceInput input, CancellationToken ct) =>
+{
+    var stato = ai;
+    var testo = (input.Testo ?? "").Trim();
+    if (stato.Voce is null || testo.Length == 0) return Results.NoContent();
+    if (!cacheVoce.TryGetValue(testo, out var wav))
+    {
+        wav = await stato.Voce.LeggiAsync(testo, ct) ?? Array.Empty<byte>();
+        cacheVoce[testo] = wav;
+    }
+    return wav.Length == 0 ? Results.NoContent() : Results.File(wav, "audio/wav");
+});
+
 app.MapGet("/api/cv-test/{file}", (string file) => cvTest.TryGetValue(file, out var cv) ? Results.Ok(cv) : Results.NotFound());
 
 app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =>
@@ -84,7 +150,7 @@ app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =
     var c = new Colloquio(profilo, corso, Recruiter.Piano(Math.Clamp(input.Domande, 4, 6)),
         config.Opzioni.PuntiForzaPer(corso.Famiglia).Where(o => profilo.PuntiForza.Contains(o.Id)).Select(o => o.Etichetta).ToList());
     colloqui[c.Id] = c;
-    var domanda = await recruiter.ProssimaAsync(profilo, corso, c.PuntiForza, c.Turni, c.Piano[0], ct);
+    var domanda = await ai.Recruiter.ProssimaAsync(profilo, corso, c.PuntiForza, c.Turni, c.Piano[0], ct);
     c.DomandaCorrente = domanda;
     return Results.Ok(new { id = c.Id, saluto = $"Ciao {profilo.Nome}, piacere. Iniziamo con calma.", domanda, indice = 1, totale = c.Piano.Count, fase = c.Piano[0].Nome });
 });
@@ -98,7 +164,7 @@ app.MapPost("/api/colloquio/{id}/risposta", async (string id, RispostaInput inpu
     if (c.Turni.Count == c.Piano.Count) return Results.Ok(new { fine = true });
 
     var fase = c.Piano[c.Turni.Count];
-    c.DomandaCorrente = await recruiter.ProssimaAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, fase, ct);
+    c.DomandaCorrente = await ai.Recruiter.ProssimaAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, fase, ct);
     return Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = c.Turni.Count + 1, totale = c.Piano.Count, fase = fase.Nome });
 });
 
@@ -107,11 +173,24 @@ app.MapPost("/api/colloquio/{id}/concludi", async (string id, CancellationToken 
     if (!colloqui.TryGetValue(id, out var c)) return Results.NotFound();
     if (c.Risultato is null)
     {
-        // Il registro va in out/audit.jsonl; scrivo in memoria e poi aggiungo al file, così più colloqui non si mescolano.
-        var sw = new StringWriter();
-        var sessione = new SessioneValutazione(client, config, promptValutatore, promptReport, new RegistroAudit(sw));
-        c.Risultato = await sessione.ConcludiAsync(c.Profilo, c.Turni, ct);
-        lock (bloccoAudit) File.AppendAllText(Path.Combine(cartellaOut, "audit.jsonl"), sw.ToString(), Encoding.UTF8);
+        try
+        {
+            var sw = new StringWriter();
+            var sessione = new SessioneValutazione(ai.Client, config, promptValutatore, promptReport, new RegistroAudit(sw));
+            c.Risultato = await sessione.ConcludiAsync(c.Profilo, c.Turni, ct);
+            // Il registro non deve mai bloccare il report: se Windows impedisce di scrivere, lo segnalo e vado avanti.
+            try
+            {
+                Directory.CreateDirectory(cartellaOut);
+                lock (bloccoAudit) File.AppendAllText(Path.Combine(cartellaOut, "audit.jsonl"), sw.ToString(), Encoding.UTF8);
+            }
+            catch (Exception e) { Console.WriteLine("Registro di controllo non salvato: " + e.GetType().Name); }
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            Console.WriteLine("Report non preparato: " + e.GetType().Name);
+            return Results.Json(new { errore = "Non sono riuscito a preparare il report. Riprova tra un momento." }, statusCode: 500);
+        }
     }
     var r = c.Risultato;
     return Results.Ok(new
@@ -138,12 +217,20 @@ app.MapGet("/api/colloquio/{id}/riepilogo.{formato}", (string id, string formato
 });
 
 Console.WriteLine($"Interview Simulator (bozza) pronto su {Indirizzo}");
-Console.WriteLine(conAi ? $"Modello: Gemini ({string.Join(", ", config.Modello.Modelli)})" : "Modalità di prova: nessuna chiave Gemini, domande e valutazioni di esempio.");
+Console.WriteLine(ai.ConAi ? $"Modello: Gemini ({string.Join(", ", config.Modello.Modelli)})" : "Modalità di prova: puoi incollare la chiave Gemini direttamente nella pagina.");
+Console.WriteLine($"Registro di controllo: {cartellaOut}");
 Console.WriteLine("Per chiudere: Ctrl+C");
 // Provo ad aprire il browser da solo (su PC); se non riesco, basta aprire l'indirizzo a mano.
 if (Environment.GetEnvironmentVariable("VALUTAZIONE_NON_APRIRE") != "1")
     try { Process.Start(new ProcessStartInfo(Indirizzo) { UseShellExecute = true }); } catch { }
 app.Run();
+
+// Una porta è libera se riesco ad aprirla io per un istante.
+static bool PortaLibera(int p)
+{
+    try { var l = new TcpListener(IPAddress.Loopback, p); l.Start(); l.Stop(); return true; }
+    catch (SocketException) { return false; }
+}
 
 // --- Tipi di supporto ---
 
@@ -168,6 +255,22 @@ namespace Valutazione.Web
     }
 
     public class RispostaInput { public string? Testo { get; set; } }
+    public class ChiaveInput { public string? Chiave { get; set; } }
+    public class VoceInput { public string? Testo { get; set; } }
+
+    /// <summary>Cosa usa il simulatore in questo momento: AI vera o modalità di prova.</summary>
+    public class StatoAi
+    {
+        public bool ConAi { get; }
+        public IModelClient Client { get; }
+        public Recruiter Recruiter { get; }
+        public TrascrittoreGemini? Trascrittore { get; }
+        public VoceGemini? Voce { get; }
+        public StatoAi(bool conAi, IModelClient client, Recruiter recruiter, TrascrittoreGemini? trascrittore, VoceGemini? voce)
+        {
+            ConAi = conAi; Client = client; Recruiter = recruiter; Trascrittore = trascrittore; Voce = voce;
+        }
+    }
 
     /// <summary>Quello che la pagina invia alla partenza: lo trasformo nel Profilo della libreria.</summary>
     public class ProfiloInput

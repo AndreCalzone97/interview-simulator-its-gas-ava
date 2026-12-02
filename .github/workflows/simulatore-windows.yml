@@ -1,0 +1,48 @@
+# Pacchetto Windows del simulatore web (bozza).
+# A ogni push che tocca harness/valutazione preparo uno zip con InterviewSimulator.exe: si scarica dalla pagina
+# "Actions" di GitHub, si estrae e si avvia con un doppio clic, senza installare .NET e senza PowerShell.
+# Nessuna chiave qui: la chiave Gemini si incolla nella pagina del simulatore e resta solo in memoria sul PC.
+name: Pacchetto Windows simulatore
+
+on:
+  push:
+    paths:
+      - "harness/valutazione/**"
+      - ".github/workflows/simulatore-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pacchetto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Test
+        run: dotnet test harness/valutazione
+      - name: Pubblicazione per Windows (un solo eseguibile, .NET incluso)
+        run: >
+          dotnet publish harness/valutazione/demo/Valutazione.Web -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:DebugType=none -o pacchetto/InterviewSimulator
+      - name: Istruzioni nello zip
+        run: |
+          cat > pacchetto/InterviewSimulator/LEGGIMI.txt <<'TXT'
+          Interview Simulator - simulatore di colloquio (bozza, dati di prova inventati)
+
+          1. Estrai tutta la cartella (non avviare il programma dall'interno dello zip).
+          2. Doppio clic su InterviewSimulator.exe. Se Windows mostra "PC protetto da Windows":
+             "Ulteriori informazioni" -> "Esegui comunque".
+          3. Si apre il browser su http://localhost:5080 (se non si apre, aprilo tu a quell'indirizzo).
+          4. Per usare Gemini incolla la tua chiave nella pagina (resta solo in memoria). Senza chiave: modalità di prova.
+          5. Per chiudere: chiudi la finestra nera.
+          TXT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InterviewSimulator-Windows
+          path: pacchetto/InterviewSimulator
+          retention-days: 14
