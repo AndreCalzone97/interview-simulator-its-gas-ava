@@ -65,6 +65,11 @@ namespace InterviewSimulator.Valutazione
                 {
                     throw;
                 }
+                catch (ModelloNonDisponibileException)
+                {
+                    // Tutti i modelli sono già stati provati: non ritento, uso subito il report di riserva.
+                    break;
+                }
                 catch (Exception)
                 {
                     // Errore di rete o JSON strano: non blocco il simulatore, passo al tentativo successivo o alla riserva.

@@ -49,7 +49,8 @@ In entrambi i file c'è la stessa regola di sicurezza: quello che scrive lo stud
 ## Collegamento con l'AI
 
 - Gemini, tramite l'indirizzo compatibile OpenAI: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`.
-- Modelli in ordine: `gemini-3.5-flash-lite`, poi `gemini-flash-lite-latest` se il primo è occupato.
+- Modelli in ordine: `gemini-3.5-flash-lite`, poi `gemini-3.1-flash-lite` (quota separata) e `gemini-flash-lite-latest`. Si passa al successivo solo se il modello non risponde (quota, servizio occupato, tempo scaduto dopo 30 s); con chiave sbagliata (400/401/403) ci si ferma subito. Se tutti i modelli falliscono, il valutatore non ritenta (risparmia quota) e il report usa la versione di riserva.
+- Le risposte arrivano fuori dal thread principale di Unity: il team AVA deve tornare sul thread principale prima di aggiornare la scena.
 - La chiave si legge dalla variabile d'ambiente `GEMINI_API_KEY`. Non va mai scritta nei file del progetto.
 
 ## Dati di prova inventati

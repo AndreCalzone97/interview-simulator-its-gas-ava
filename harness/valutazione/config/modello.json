@@ -1,7 +1,1 @@
-{
-  "nota": "Modelli in ordine di preferenza: se il primo è occupato si usa il successivo. La chiave NON va qui: si legge dalla variabile d'ambiente GEMINI_API_KEY.",
-  "provider": "gemini",
-  "modelli": ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"],
-  "max_token": 2048,
-  "timeout_secondi": 60
-}
+{"provider":"gemini","modelli":["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-flash-lite-latest"],"max_token":2048,"timeout_secondi":30}

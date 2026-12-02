@@ -74,6 +74,13 @@ namespace InterviewSimulator.Valutazione
                     // Se è stato l'utente o Unity ad annullare, rispetto la richiesta e non riprovo.
                     throw;
                 }
+                catch (ModelloNonDisponibileException ex)
+                {
+                    // Qui il client con riserva ha già provato tutti i modelli (quota, servizio giù, chiave): ritentare
+                    // sprecherebbe quota e farebbe aspettare lo studente il doppio. Mi fermo subito.
+                    ultimoProblema = "modello non disponibile (" + (ex.CodiceHttp == 0 ? "nessuna risposta" : "HTTP " + ex.CodiceHttp) + ")";
+                    break;
+                }
                 catch (Exception ex)
                 {
                     // Un errore di rete o del servizio non deve bloccare il simulatore: lo annoto e passo al tentativo successivo.
