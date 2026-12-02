@@ -54,6 +54,9 @@ namespace InterviewSimulator.Valutazione.Modelli
         public List<string> Modelli { get; set; } = new List<string>();
         public int MaxToken { get; set; } = 2048;
         public int TimeoutSecondi { get; set; } = 60;
+        // Modelli e voce per leggere le domande ad alta voce (facoltativi: senza, la pagina usa la voce del browser).
+        public List<string> ModelliVoce { get; set; } = new List<string>();
+        public string Voce { get; set; } = "Kore";
     }
 
     /// <summary>Una scelta proposta nella configurazione iniziale (id stabile + testo da mostrare).</summary>
