@@ -24,7 +24,7 @@ public class CaricatoreConfigTests
     {
         var rubrica = CaricatoreConfig.Carica(CartellaConfig).Rubrica;
 
-        Assert.Equal("0.1.0", rubrica.Versione);
+        Assert.Equal("0.1.1", rubrica.Versione);
         Assert.Equal(5, rubrica.Criteri.Count);
         Assert.All(rubrica.Criteri, c => Assert.Equal(1.0, c.Peso));
         Assert.All(rubrica.Criteri, c => Assert.Equal(new[] { 1, 2, 3, 4 }, c.Descrittori.Keys.OrderBy(k => k).ToArray()));
@@ -36,6 +36,17 @@ public class CaricatoreConfigTests
         var tecnico = CaricatoreConfig.Carica(CartellaConfig).Rubrica.Criteri.Single(c => c.Id == "ragionamento_tecnico");
 
         Assert.Equal(new[] { "cloud_cyber", "dati_ai", "digitale_3d", "sviluppo" }, tecnico.DescrittoriPerFamiglia.Keys.OrderBy(k => k).ToArray());
+        Assert.All(tecnico.DescrittoriPerFamiglia.Values, livelli => Assert.Equal(new[] { 1, 2, 3, 4 }, livelli.Keys.OrderBy(k => k).ToArray()));
+    }
+
+    [Fact]
+    public void Carica_LivelliBassiHannoUnPassoUtile()
+    {
+        var rubrica = CaricatoreConfig.Carica(CartellaConfig).Rubrica;
+        var bassi = rubrica.Criteri.SelectMany(c => new[] { c.Descrittori[1], c.Descrittori[2] }
+            .Concat(c.DescrittoriPerFamiglia.Values.SelectMany(f => new[] { f[1], f[2] })));
+
+        Assert.All(bassi, testo => Assert.Contains("Passo utile:", testo));
     }
 
     [Theory]

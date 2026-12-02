@@ -1,14 +1,17 @@
 {
-  "versione": "0.1.0",
+  "versione": "0.1.1",
   "changelog": [
-    "0.1.0 - prima versione: 5 criteri con lo stesso peso, metro dello studente ITS al primo colloquio (2 dicembre 2026)"
+    "0.1.0 - prima versione: 5 criteri con lo stesso peso, metro dello studente ITS al primo colloquio (2 dicembre 2026)",
+    "0.1.1 - livelli bassi della parte tecnica con un passo utile; descrittori riferiti alla risposta, non alla persona (2 dicembre 2026)"
   ],
   "metro": "Il riferimento è uno studente ITS al primo colloquio o stage: obiettivo ma non severo. Il livello 3 è una buona risposta da junior, non da esperto. I livelli bassi dicono cosa fare per salire.",
   "criteri": [
     {
       "id": "chiarezza_struttura",
       "nome": "Chiarezza e struttura",
-      "si_applica_a": ["tutte"],
+      "si_applica_a": [
+        "tutte"
+      ],
       "peso": 1.0,
       "descrittori": {
         "1": "La risposta è difficile da seguire: manca un filo. Passo utile: dire prima il punto principale, poi un esempio.",
@@ -20,7 +23,9 @@
     {
       "id": "pertinenza",
       "nome": "Pertinenza",
-      "si_applica_a": ["tutte"],
+      "si_applica_a": [
+        "tutte"
+      ],
       "peso": 1.0,
       "descrittori": {
         "1": "Non risponde alla domanda. Passo utile: ripetere a sé la domanda prima di rispondere.",
@@ -32,7 +37,9 @@
     {
       "id": "motivazione_interesse",
       "nome": "Motivazione e interesse",
-      "si_applica_a": ["motivazionale"],
+      "si_applica_a": [
+        "motivazionale"
+      ],
       "peso": 1.0,
       "descrittori": {
         "1": "Non spiega perché vuole questo ruolo. Passo utile: collegare il corso ITS a cosa ti piace fare.",
@@ -44,10 +51,12 @@
     {
       "id": "consapevolezza_se",
       "nome": "Consapevolezza di sé",
-      "si_applica_a": ["su_di_se"],
+      "si_applica_a": [
+        "su_di_se"
+      ],
       "peso": 1.0,
       "descrittori": {
-        "1": "Non riesce a parlare di sé, dei propri punti forti o limiti. Passo utile: preparare un punto forte con un esempio.",
+        "1": "La risposta non parla di punti forti o limiti. Passo utile: preparare un punto forte con un esempio.",
         "2": "Ne parla in modo vago o con frasi fatte. Passo utile: sostituire gli aggettivi con un fatto accaduto.",
         "3": "Riconosce un punto forte e un limite, con esempi.",
         "4": "Riconosce punti forti e limiti e racconta cosa ha imparato o sta facendo per migliorare."
@@ -56,36 +65,38 @@
     {
       "id": "ragionamento_tecnico",
       "nome": "Ragionamento tecnico",
-      "si_applica_a": ["tecnica"],
+      "si_applica_a": [
+        "tecnica"
+      ],
       "peso": 1.0,
       "descrittori": {
-        "1": "Non riesce a spiegare il concetto o la scelta. Passo utile: partire da un progetto fatto al corso.",
+        "1": "La risposta non spiega il concetto o la scelta. Passo utile: partire da un progetto fatto al corso.",
         "2": "Conosce i termini ma spiega poco il perché. Passo utile: dire perché hai scelto uno strumento invece di un altro.",
         "3": "Spiega concetti e scelte con il lessico corretto, al livello di un junior.",
         "4": "Spiega bene, motiva le scelte e accenna a pro e contro o a come verificherebbe il risultato."
       },
       "descrittori_per_famiglia": {
         "sviluppo": {
-          "1": "Non sa descrivere come ha costruito un'applicazione o una pagina.",
-          "2": "Cita linguaggi e framework ma non spiega come li ha usati.",
+          "1": "La risposta non descrive come è stata costruita un'applicazione o una pagina. Passo utile: raccontare un progetto del corso, dall'idea al risultato.",
+          "2": "La risposta cita linguaggi e framework ma non dice come sono stati usati. Passo utile: per ogni strumento, dire in una frase a cosa è servito.",
           "3": "Spiega come ha costruito qualcosa: struttura, strumenti, un problema risolto.",
           "4": "Spiega struttura e scelte, come ha provato il codice e cosa migliorerebbe."
         },
         "cloud_cyber": {
-          "1": "Non sa spiegare un servizio cloud o un concetto di sicurezza base.",
-          "2": "Cita servizi o strumenti senza dire a cosa servono.",
+          "1": "La risposta non spiega un servizio cloud o un concetto di sicurezza di base. Passo utile: partire da un laboratorio del corso e dire cosa avete configurato.",
+          "2": "La risposta cita servizi o strumenti senza dire a cosa servono. Passo utile: per ogni strumento, dire in una frase a cosa è servito.",
           "3": "Spiega a cosa serve un servizio o una misura di sicurezza e quando usarla.",
           "4": "Spiega e motiva le scelte pensando a costi, rischi o affidabilità."
         },
         "dati_ai": {
-          "1": "Non sa descrivere come ha lavorato con dati o modelli.",
-          "2": "Cita strumenti (Python, SQL, modelli) senza spiegare il percorso.",
+          "1": "La risposta non descrive come si è lavorato con dati o modelli. Passo utile: raccontare un esercizio del corso in tre passi: dati, lavoro, risultato.",
+          "2": "La risposta cita strumenti (Python, SQL, modelli) senza spiegare il percorso. Passo utile: dire come hai controllato che il risultato fosse giusto.",
           "3": "Spiega i passi: dati di partenza, cosa ha fatto, come ha controllato il risultato.",
           "4": "Spiega i passi, i limiti dei dati o del modello e come li ha gestiti."
         },
         "digitale_3d": {
-          "1": "Non sa descrivere il proprio processo di lavoro creativo o tecnico.",
-          "2": "Cita software (Blender, Unity, strumenti social) senza spiegare il processo.",
+          "1": "La risposta non descrive il processo di lavoro, creativo o tecnico. Passo utile: raccontare un progetto del corso dall'obiettivo al risultato.",
+          "2": "La risposta cita software (Blender, Unity, strumenti social) senza spiegare il processo. Passo utile: dire quali passaggi hai fatto e perché.",
           "3": "Spiega il processo: obiettivo, strumenti, passaggi principali.",
           "4": "Spiega il processo, le scelte fatte per il pubblico o le prestazioni e cosa cambierebbe."
         }

@@ -8,9 +8,9 @@ description: Regole del sistema di valutazione di Interview Simulator (profilo c
 Fonte del design: `docs/lavoro/design-ruolo-c.md`. Se il design e questa skill divergono, vale il design: segnala la differenza.
 
 ## Vincoli della commessa
-- Modello: Claude via API Anthropic. Codice: C# compatibile Unity (.NET Standard 2.1).
+- Modello: Gemini (principale, con modello di riserva), Claude opzionale. Codice: C# compatibile Unity (.NET Standard 2.1).
 - Prompt, griglia e configurazioni stanno in file versionati (JSON/Markdown), mai scritti nel codice.
-- La chiave API arriva solo da variabile d'ambiente o file escluso da Git.
+- La chiave arriva solo dalla variabile d'ambiente `GEMINI_API_KEY`, mai dai file.
 
 ## Regole che non si rompono
 1. **Nessun punteggio senza evidenza.** Ogni punteggio cita una frase copiata dalla risposta; il codice verifica che compaia davvero (dopo normalizzazione di spazi e maiuscole). Se non compare, il punteggio è scartato.
