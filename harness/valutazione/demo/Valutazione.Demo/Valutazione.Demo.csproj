@@ -15,6 +15,7 @@
     <None Include="../../config/**" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prompts/**" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
     <None Include="colloquio-esempio.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fonts/*.ttf" LinkBase="fonts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -31,6 +31,7 @@
     <None Include="../../prompts/**" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../cv/**" LinkBase="cv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../casi/**" LinkBase="casi" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fonts/*.ttf" LinkBase="fonts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

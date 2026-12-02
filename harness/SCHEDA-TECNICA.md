@@ -100,7 +100,7 @@ Limiti noti: un testo manipolatorio scritto bene può ancora convincere il model
 
 - **Domande:** 6 per colloquio (tra 4 e 6), da confermare con il team GenAI. Il voto richiede almeno 3 risposte valutate.
 - **Report:** si legge nella piattaforma, scritto come se parlasse il recruiter.
-- **Riepilogo da scaricare:** TXT e Word (.docx). Il PDF è facoltativo: da Word si ottiene con "Salva come PDF".
+- **Riepilogo da scaricare:** TXT, Word (.docx) e PDF, tutti dallo stesso contenuto (`Riepilogo.Blocchi`). Word senza librerie esterne (`EsportaDocx`); PDF con PdfPig e il font libero Carlito per gli accenti (`EsportaPdf`, cartella `valutazione/fonts/`).
 
 ## Come provarlo
 
@@ -111,7 +111,7 @@ dotnet test harness/valutazione
 dotnet run --project harness/valutazione/demo/Valutazione.Demo
 ```
 
-Senza opzioni la demo usa un modello finto (nessuna chiave). Con `-- --reale` usa Gemini e legge la chiave da `GEMINI_API_KEY`. I file finiscono in `out/`: `riepilogo.txt`, `report.json`, `audit.jsonl`.
+Senza opzioni la demo usa un modello finto (nessuna chiave). Con `-- --reale` usa Gemini e legge la chiave da `GEMINI_API_KEY`. I file finiscono in `out/`: `riepilogo.txt`, `riepilogo.docx`, `riepilogo.pdf`, `report.json`, `audit.jsonl`.
 
 ## Istruzioni per chi lavora con Claude Code
 

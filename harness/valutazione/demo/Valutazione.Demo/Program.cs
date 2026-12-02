@@ -1,6 +1,6 @@
 // Program.cs
 // In questo file c'è la prova completa da terminale: carico un colloquio di esempio, lo valuto, calcolo il voto,
-// genero il report e salvo riepilogo e registro di controllo nella cartella out/.
+// genero il report e salvo riepilogo (TXT, Word, PDF), report e registro di controllo nella cartella out/.
 // Senza opzioni uso un modello finto (niente chiave, niente quota). Con --reale uso Gemini: la chiave si legge
 // dalla variabile d'ambiente GEMINI_API_KEY e non viene mai stampata.
 //
@@ -71,6 +71,10 @@ using (var scrittore = new StreamWriter(percorsoAudit, append: false, Encoding.U
 
     File.WriteAllText(Path.Combine(cartellaOut, "riepilogo.txt"), risultato.Riepilogo, Encoding.UTF8);
     File.WriteAllText(Path.Combine(cartellaOut, "report.json"), JsonConvert.SerializeObject(risultato.Report, Formatting.Indented), Encoding.UTF8);
+    // Lo stesso riepilogo anche in Word e PDF: il contenuto viene dagli stessi blocchi del testo.
+    var blocchi = Riepilogo.Blocchi(turni, risultato.Valutazioni, risultato.Report);
+    File.WriteAllBytes(Path.Combine(cartellaOut, "riepilogo.docx"), EsportaDocx.Crea(blocchi));
+    File.WriteAllBytes(Path.Combine(cartellaOut, "riepilogo.pdf"), EsportaPdf.Crea(blocchi, FontPdf.DaCartella(Path.Combine(baseDir, "fonts"))));
 
     Console.WriteLine();
     foreach (var v in risultato.Valutazioni)
@@ -82,5 +86,5 @@ using (var scrittore = new StreamWriter(percorsoAudit, append: false, Encoding.U
 }
 
 Console.WriteLine();
-Console.WriteLine($"File salvati in {cartellaOut}: riepilogo.txt, report.json, audit.jsonl");
+Console.WriteLine($"File salvati in {cartellaOut}: riepilogo.txt, riepilogo.docx, riepilogo.pdf, report.json, audit.jsonl");
 return 0;
