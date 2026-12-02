@@ -1,3 +1,8 @@
+// Valutazioni.cs
+// In questo file descrivo i dati che passano tra le parti della valutazione:
+// il turno del colloquio, il giudizio su ogni criterio e l'esito finale.
+// Li tengo in un file separato perché li usano il valutatore, il calcolo del voto, il report e il registro di controllo.
+
 using System.Collections.Generic;
 
 namespace InterviewSimulator.Valutazione.Modelli
@@ -13,6 +18,7 @@ namespace InterviewSimulator.Valutazione.Modelli
         public string Risposta { get; set; } = "";
     }
 
+    // Uso un elenco di stati (enum) invece di un testo libero: così non posso sbagliare a scriverli e il compilatore mi aiuta.
     public enum StatoValutazione
     {
         /// <summary>Valutato dal modello, con almeno un punteggio da controllare.</summary>
@@ -27,7 +33,7 @@ namespace InterviewSimulator.Valutazione.Modelli
     public class PunteggioCriterio
     {
         public string Criterio { get; set; } = "";
-        /// <summary>Da 1 a 4; null se scartato (per esempio evidenza non trovata).</summary>
+        // Uso un numero "che può mancare" (int?) perché un punteggio scartato deve restare visibile, ma senza valore.
         public int? Punteggio { get; set; }
         public string? Evidenza { get; set; }
         public string Motivazione { get; set; } = "";
@@ -46,6 +52,7 @@ namespace InterviewSimulator.Valutazione.Modelli
     /// <summary>Il risultato finale calcolato dal codice.</summary>
     public class EsitoVoto
     {
+        // Voto e livello possono mancare: succede quando ci sono meno di 3 risposte valutate (report parziale).
         public int? Voto { get; set; }
         public string? Livello { get; set; }
         public double? Media { get; set; }

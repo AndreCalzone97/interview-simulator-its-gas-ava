@@ -23,4 +23,5 @@ Solo due documenti, in `harness/`: `README.md` (semplice, lo legge anche il clie
 - Chiavi API solo in variabili d'ambiente o secret store, mai nel repo. Nessun dato personale reale: CV e risposte di prova sono inventati.
 - **Chi fa cosa:** Gemini è il modello AI *dentro* il simulatore (valuta, scrive il report, legge il CV; `GEMINI_API_KEY`). Claude Code è lo strumento con cui sviluppiamo (codice, architettura, documenti); nel simulatore Claude resta solo un'alternativa opzionale.
 - Prima di dire "fatto": test eseguiti e risultato mostrato.
+- **Commenti nei file C#:** ogni file e ogni sezione principale hanno un commento in prima persona, tono accademico ma semplice e breve: cosa fa la parte e perché ho scelto quella funzione, chiamata o ciclo (es. "Uso un ciclo qui perché…"). Niente commenti su ogni riga ovvia.
 - Regole della valutazione: skill `valutazione-colloquio`. Documentazione: skill `readme-interview-simulator`.

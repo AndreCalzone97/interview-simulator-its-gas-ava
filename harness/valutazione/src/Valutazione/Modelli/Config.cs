@@ -1,3 +1,8 @@
+// Config.cs
+// In questo file descrivo la forma dei dati di configurazione: corsi, criteri di valutazione e modello AI.
+// Ho scelto classi semplici (non "record") perché Unity le gestisce senza componenti aggiuntivi.
+// I valori veri non stanno qui ma nei file JSON della cartella config/, così si possono cambiare senza toccare il codice.
+
 using System.Collections.Generic;
 using System.Linq;
 
@@ -8,6 +13,7 @@ namespace InterviewSimulator.Valutazione.Modelli
     {
         public string Id { get; set; } = "";
         public string Nome { get; set; } = "";
+        // Uso la "famiglia" per raggruppare corsi simili: mi serve per scegliere le domande e i descrittori tecnici giusti.
         public string Famiglia { get; set; } = "";
         public string Posizione { get; set; } = "";
     }
@@ -17,20 +23,25 @@ namespace InterviewSimulator.Valutazione.Modelli
     {
         public string Id { get; set; } = "";
         public string Nome { get; set; } = "";
+        // Indico a quali tipi di domanda si applica il criterio: "tutte" oppure un tipo preciso (es. "tecnica").
         public List<string> SiApplicaA { get; set; } = new List<string>();
         public double Peso { get; set; } = 1.0;
+        // Uso un dizionario livello -> testo perché ogni livello (1-4) ha la sua descrizione.
         public Dictionary<int, string> Descrittori { get; set; } = new Dictionary<int, string>();
+        // Solo per il criterio tecnico: descrizioni diverse per ogni famiglia di corsi.
         public Dictionary<string, Dictionary<int, string>> DescrittoriPerFamiglia { get; set; } = new Dictionary<string, Dictionary<int, string>>();
     }
 
     /// <summary>La griglia di valutazione versionata.</summary>
     public class Rubrica
     {
+        // Tengo la versione perché ogni voto nel registro di controllo deve dire con quale griglia è stato dato.
         public string Versione { get; set; } = "";
         public string Metro { get; set; } = "";
         public List<Criterio> Criteri { get; set; } = new List<Criterio>();
 
         /// <summary>Criteri che valgono per un tipo di domanda ("motivazionale", "su_di_se", "tecnica"), nell'ordine della griglia.</summary>
+        // Uso un filtro (Where) invece di un ciclo scritto a mano: è più breve e mantiene l'ordine della griglia.
         public IEnumerable<Criterio> ApplicabiliA(string tipoDomanda) =>
             Criteri.Where(c => c.SiApplicaA.Contains("tutte") || c.SiApplicaA.Contains(tipoDomanda));
     }
@@ -39,6 +50,7 @@ namespace InterviewSimulator.Valutazione.Modelli
     public class ConfigModello
     {
         public string Provider { get; set; } = "";
+        // Tengo una lista di modelli in ordine: se il primo è occupato, il programma passa al successivo.
         public List<string> Modelli { get; set; } = new List<string>();
         public int MaxToken { get; set; } = 2048;
         public int TimeoutSecondi { get; set; } = 60;
