@@ -200,18 +200,21 @@
   // lo studente lo rilegge e lo corregge prima di inviarlo.
   const Riconoscimento = window.SpeechRecognition || window.webkitSpeechRecognition;
   let ascolto = null;
-  if (!Riconoscimento) { $("microfono").disabled = true; $("microfono").title = "La dettatura funziona in Chrome o Edge"; }
+  // Brave ha la funzione ma spegne il servizio di Google che la fa funzionare: lì propongo la dettatura di Windows (Win+H).
+  const suBrave = !!navigator.brave;
+  const consiglioVoce = "Per dettare qui usa la dettatura di Windows: clic nel riquadro e premi Win+H. Oppure apri il simulatore in Edge o Chrome.";
+  if (!Riconoscimento || suBrave) { $("microfono").disabled = true; $("microfono").title = consiglioVoce; if (suBrave) $("suggerimento").textContent = "Per dettare: clic nel riquadro e Win+H"; }
   $("microfono").addEventListener("click", () => ascolto ? fermaDettatura() : avviaDettatura());
   function avviaDettatura() {
     ascolto = new Riconoscimento(); ascolto.lang = "it-IT"; ascolto.continuous = true; ascolto.interimResults = true;
     const base = $("risposta").value ? $("risposta").value.trimEnd() + " " : "";
     ascolto.onresult = (e) => { let t = ""; for (const r of e.results) t += r[0].transcript; $("risposta").value = base + t; };
-    ascolto.onerror = () => { $("suggerimento").textContent = "Il microfono non è disponibile: controlla i permessi del browser."; };
+    ascolto.onerror = (e) => { $("suggerimento").textContent = e.error === "network" ? consiglioVoce : "Il microfono non è disponibile: controlla i permessi del browser, oppure usa Win+H."; };
     ascolto.onend = () => { ascolto = null; $("microfono").setAttribute("aria-pressed", "false"); };
     ascolto.start(); $("microfono").setAttribute("aria-pressed", "true");
     $("suggerimento").textContent = "Ti sto ascoltando… premi di nuovo il microfono per fermare.";
   }
-  function fermaDettatura() { if (ascolto) { ascolto.stop(); ascolto = null; } $("microfono").setAttribute("aria-pressed", "false"); $("suggerimento").textContent = "Invio per inviare · Maiusc+Invio per andare a capo"; }
+  function fermaDettatura() { if (ascolto) { ascolto.stop(); ascolto = null; } $("microfono").setAttribute("aria-pressed", "false"); $("suggerimento").textContent = suBrave ? "Per dettare: clic nel riquadro e Win+H" : "Invio per inviare · Maiusc+Invio per andare a capo"; }
 
   // --- Risultato ---
   async function concludi() {
