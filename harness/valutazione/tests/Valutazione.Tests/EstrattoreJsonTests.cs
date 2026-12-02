@@ -1,3 +1,6 @@
+// EstrattoreJsonTests.cs
+// In questo file verifico che il JSON venga recuperato anche quando il modello aggiunge testo o blocchi di codice.
+
 using InterviewSimulator.Valutazione;
 
 namespace Valutazione.Tests;

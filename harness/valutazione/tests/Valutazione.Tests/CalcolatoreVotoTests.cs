@@ -1,3 +1,7 @@
+// CalcolatoreVotoTests.cs
+// In questo file verifico il calcolo del voto con valori esatti, compresi i casi "a metà" (6,5 -> 7)
+// e i casi con poche risposte, dove il voto non va dato.
+
 using InterviewSimulator.Valutazione;
 using InterviewSimulator.Valutazione.Modelli;
 

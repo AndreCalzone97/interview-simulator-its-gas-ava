@@ -55,6 +55,10 @@ Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di person
 
 La parte GenAI fornisce a Unity il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
 
+Nota per chi integra in Unity: le chiamate al modello sono asincrone e, quando finiscono, il codice può riprendere fuori dal thread principale di Unity. Prima di aggiornare la grafica bisogna tornare al thread principale (per esempio con un dispatcher o una coroutine).
+
+Gli errori del modello o della rete non bloccano il simulatore: nel caso peggiore una risposta risulta "non valutata" e il report viene costruito dai soli dati.
+
 ## Come provarlo (previsto)
 
 ```bash

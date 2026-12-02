@@ -13,7 +13,14 @@ namespace InterviewSimulator.Valutazione
     {
         // Limito la lunghezza: un report troppo lungo non viene letto, soprattutto da uno studente agitato dopo il colloquio.
         public const int LunghezzaMassima = 3000;
-        private static readonly Regex VotoNelTesto = new Regex(@"(\d{1,2})\s*/\s*10\b", RegexOptions.Compiled);
+
+        // Riconosco sia "7/10" sia "7 su 10"; il (?<!\d) evita di leggere "110/10" come 10.
+        private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        // Per il livello cerco solo le forme esplicite: "livello X" oppure "quasi pronto/a". Non cerco "pronto" da solo,
+        // perché frasi come "non sei ancora pronto" o "sei pronta a migliorare" non indicano un livello.
+        private static readonly Regex LivelloEsplicito = new Regex(@"livello\s*[:""]?\s*(quasi\s+pront[oaie]|da\s+preparare|pront[oaie])\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex QuasiPronto = new Regex(@"\bquasi\s+pront[oaie]\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static List<string> Verifica(Report r, IReadOnlyList<Turno> turni, EsitoVoto esito)
         {
@@ -29,7 +36,7 @@ namespace InterviewSimulator.Valutazione
             foreach (var p in r.PuntiForza.Concat(r.Miglioramenti))
                 if (!ids.Contains(p.TurnoId)) errori.Add($"Il punto cita il turno {p.TurnoId}, che non esiste.");
 
-            // Il voto scritto nel testo (es. "7/10") deve essere quello calcolato dal codice.
+            // Il voto scritto nel testo (es. "7/10" o "7 su 10") deve essere quello calcolato dal codice.
             var testi = TuttiITesti(r).ToList();
             foreach (Match m in VotoNelTesto.Matches(string.Join("\n", testi)))
                 if (esito.Voto is null || int.Parse(m.Groups[1].Value) != esito.Voto)
@@ -55,13 +62,17 @@ namespace InterviewSimulator.Valutazione
             foreach (var s in r.ProssimiPassi) yield return s;
         }
 
-        // Cerco i nomi dei livelli. Tolgo prima "quasi pronto", altrimenti vi troverei anche "pronto".
+        // Riporto ogni forma trovata al nome ufficiale del livello ("quasi pronta" -> "quasi pronto").
         private static IEnumerable<string> LivelliCitati(string frase)
         {
-            var t = frase.ToLowerInvariant();
-            if (t.Contains("quasi pronto")) yield return "quasi pronto";
-            if (t.Contains("da preparare")) yield return "da preparare";
-            if (Regex.IsMatch(t.Replace("quasi pronto", ""), @"\bpront[oa]\b")) yield return "pronto";
+            var trovati = new HashSet<string>();
+            if (QuasiPronto.IsMatch(frase)) trovati.Add("quasi pronto");
+            foreach (Match m in LivelloEsplicito.Matches(frase))
+            {
+                var t = m.Groups[1].Value.ToLowerInvariant();
+                trovati.Add(t.StartsWith("quasi") ? "quasi pronto" : t.StartsWith("da") ? "da preparare" : "pronto");
+            }
+            return trovati;
         }
     }
 }

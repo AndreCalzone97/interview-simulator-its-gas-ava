@@ -60,5 +60,9 @@ namespace InterviewSimulator.Valutazione
         // Un punteggio è valido solo se non è "non valutabile", sta tra 1 e 4 e appartiene a un criterio della griglia.
         private static bool PunteggioValido(PunteggioCriterio p, IDictionary<string, decimal> pesi) =>
             !p.NonValutabile && p.Punteggio is int v && v >= 1 && v <= 4 && pesi.ContainsKey(p.Criterio);
+
+        // Stessa regola, usata anche dal report di riserva: così voto e report contano gli stessi punteggi.
+        internal static bool PunteggioValido(PunteggioCriterio p, Rubrica rubrica) =>
+            !p.NonValutabile && p.Punteggio is int v && v >= 1 && v <= 4 && rubrica.Criteri.Any(c => c.Id == p.Criterio);
     }
 }

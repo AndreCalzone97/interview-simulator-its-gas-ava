@@ -1,3 +1,7 @@
+// VerificaEvidenzeTests.cs
+// In questo file verifico che una prova venga accettata solo se è fatta di parole intere dette davvero dallo studente,
+// anche quando apostrofi, virgolette o accenti sono scritti in modi diversi.
+
 using InterviewSimulator.Valutazione;
 
 namespace Valutazione.Tests;

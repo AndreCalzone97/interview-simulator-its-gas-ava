@@ -1,3 +1,7 @@
+// ReportTests.cs
+// In questo file verifico i controlli sul report, il generatore (con il finto modello), il report di riserva e il riepilogo.
+// Ho tenuto insieme questi test perché lavorano sugli stessi dati di esempio.
+
 using InterviewSimulator.Valutazione;
 using InterviewSimulator.Valutazione.Modelli;
 using InterviewSimulator.Valutazione.Modello;

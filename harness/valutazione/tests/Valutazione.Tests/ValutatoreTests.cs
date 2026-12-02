@@ -1,3 +1,7 @@
+// ValutatoreTests.cs
+// In questo file verifico il valutatore con il finto modello: cosa tiene, cosa scarta, quando riprova
+// e come protegge la valutazione dai tentativi di manipolazione.
+
 using InterviewSimulator.Valutazione;
 using InterviewSimulator.Valutazione.Modelli;
 using InterviewSimulator.Valutazione.Modello;

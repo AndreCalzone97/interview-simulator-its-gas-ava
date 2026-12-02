@@ -1,3 +1,7 @@
+// CaricatoreConfigTests.cs
+// In questo file verifico che i file di configurazione vengano letti bene: 12 corsi, 5 criteri con 4 livelli,
+// un "passo utile" nei livelli bassi e il modello Gemini con quello di riserva.
+
 using InterviewSimulator.Valutazione;
 using InterviewSimulator.Valutazione.Modelli;
 

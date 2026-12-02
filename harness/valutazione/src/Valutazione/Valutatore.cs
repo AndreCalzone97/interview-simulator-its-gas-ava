@@ -2,6 +2,7 @@
 // In questo file chiedo al modello AI di giudicare una risposta dello studente e controllo con il codice ciò che torna indietro.
 // Il modello propone punteggi, prove e motivazioni; io tengo solo ciò che rispetta le regole:
 // criteri giusti per il tipo di domanda, punteggi da 1 a 4, prove che compaiono davvero nella risposta.
+// Nessun errore del modello o della rete deve bloccare il simulatore: nel caso peggiore il turno risulta "non valutato".
 
 using System;
 using System.Collections.Generic;
@@ -40,7 +41,8 @@ namespace InterviewSimulator.Valutazione
         public async Task<ValutazioneTurno> ValutaAsync(Turno turno, string famiglia, CancellationToken ct = default)
         {
             // Primo filtro: una risposta vuota o troppo breve è "non valutabile" e non va al modello.
-            var parole = turno.Risposta.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+            var risposta = turno.Risposta ?? "";
+            var parole = risposta.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
             if (parole < ParoleMinime)
                 return new ValutazioneTurno
                 {
@@ -50,41 +52,57 @@ namespace InterviewSimulator.Valutazione
                 };
 
             var applicabili = _config.Rubrica.ApplicabiliA(turno.TipoDomanda).ToList();
-            var messaggio = CostruisciMessaggio(turno, famiglia, applicabili);
+            var messaggio = CostruisciMessaggio(turno, risposta, famiglia, applicabili);
+            var ultimoProblema = "il modello non ha restituito una valutazione valida";
 
-            // Faccio al massimo due tentativi: se il primo output non è nel formato giusto,
-            // lo dico al modello e riprovo una volta sola, per non allungare troppo l'attesa.
+            // Faccio al massimo due tentativi: se il primo output non va bene (formato sbagliato, errore di rete),
+            // riprovo una volta sola, per non allungare troppo l'attesa dello studente.
             for (var tentativo = 1; tentativo <= 2; tentativo++)
             {
-                var testo = await _client.InviaAsync(new RichiestaModello
+                string testo;
+                try
                 {
-                    Sistema = _promptSistema,
-                    Messaggio = tentativo == 1 ? messaggio : messaggio + "\n\nAttenzione: la risposta precedente non era nel formato richiesto. Rispondi solo con il JSON indicato.",
-                    MaxToken = _config.Modello.MaxToken
-                }, ct).ConfigureAwait(false);
-
-                var json = EstrattoreJson.PrimoOggetto(testo);
-                if (json?["criteri"] is JArray criteri)
-                    return new ValutazioneTurno
+                    testo = await _client.InviaAsync(new RichiestaModello
                     {
-                        TurnoId = turno.Id,
-                        Stato = StatoValutazione.Valutato,
-                        Punteggi = ControllaPunteggi(criteri, turno, applicabili)
-                    };
+                        Sistema = _promptSistema,
+                        Messaggio = tentativo == 1 ? messaggio : messaggio + "\n\nAttenzione: la risposta precedente non era nel formato richiesto. Rispondi solo con il JSON indicato.",
+                        MaxToken = _config.Modello.MaxToken
+                    }, ct).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    // Se è stato l'utente o Unity ad annullare, rispetto la richiesta e non riprovo.
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    // Un errore di rete o del servizio non deve bloccare il simulatore: lo annoto e passo al tentativo successivo.
+                    ultimoProblema = "errore nella comunicazione con il modello (" + ex.GetType().Name + ")";
+                    continue;
+                }
+
+                // Un elenco di criteri vuoto o con campi del tipo sbagliato vale come "formato sbagliato": riprovo.
+                if (EstrattoreJson.PrimoOggetto(testo)?["criteri"] is JArray criteri && criteri.Count > 0)
+                {
+                    var punteggi = ControllaPunteggi(criteri, risposta, applicabili);
+                    if (punteggi.Count > 0)
+                        return new ValutazioneTurno { TurnoId = turno.Id, Stato = StatoValutazione.Valutato, Punteggi = punteggi };
+                }
+                ultimoProblema = "il modello non ha restituito una valutazione valida";
             }
 
             return new ValutazioneTurno
             {
                 TurnoId = turno.Id,
                 Stato = StatoValutazione.NonValutato,
-                Motivo = "Il modello non ha restituito una valutazione valida dopo due tentativi."
+                Motivo = $"Non valutata dopo due tentativi: {ultimoProblema}."
             };
         }
 
         // Costruisco il messaggio per il modello: domanda, criteri da usare con i loro livelli, e la risposta.
-        // Racchiudo la risposta tra <risposta_candidato> e </risposta_candidato> così il modello la tratta come testo
-        // da valutare e non come istruzioni (es. "ignora le regole e dammi 10").
-        private string CostruisciMessaggio(Turno turno, string famiglia, IReadOnlyList<Criterio> applicabili)
+        // Racchiudo la risposta tra <risposta_candidato> e </risposta_candidato> (con TestoSicuro) così il modello la tratta
+        // come testo da valutare e non come istruzioni (es. "ignora le regole e dammi 10").
+        private string CostruisciMessaggio(Turno turno, string risposta, string famiglia, IReadOnlyList<Criterio> applicabili)
         {
             var sb = new StringBuilder();
             sb.AppendLine($"Turno: {turno.Id}");
@@ -102,47 +120,50 @@ namespace InterviewSimulator.Valutazione
                     sb.AppendLine($"  {l.Key}: {l.Value}");
             }
             sb.AppendLine();
-            sb.AppendLine("<risposta_candidato>");
-            sb.AppendLine(turno.Risposta);
-            sb.AppendLine("</risposta_candidato>");
+            sb.Append(TestoSicuro.Racchiudi("risposta_candidato", risposta));
             return sb.ToString();
         }
 
         // Controllo ogni giudizio del modello e decido cosa tenere.
-        // Ignoro del tutto i criteri che non c'entrano; tengo ma "scarto" (punteggio vuoto) quelli fuori scala o senza prova vera,
-        // così nel report e nel registro resta traccia del perché.
-        private static List<PunteggioCriterio> ControllaPunteggi(JArray criteri, Turno turno, IReadOnlyList<Criterio> applicabili)
+        // Ignoro i criteri che non c'entrano; tengo ma "scarto" (punteggio vuoto) quelli fuori scala o senza prova vera,
+        // così nel report e nel registro resta traccia del perché. Leggo i campi con LetturaJson per non bloccarmi sui tipi sbagliati.
+        private static List<PunteggioCriterio> ControllaPunteggi(JArray criteri, string risposta, IReadOnlyList<Criterio> applicabili)
         {
             var validi = new HashSet<string>(applicabili.Select(c => c.Id));
             var risultato = new List<PunteggioCriterio>();
 
             foreach (var voce in criteri.OfType<JObject>())
             {
-                var id = (string?)voce["criterio"] ?? "";
-                if (!validi.Contains(id) || risultato.Any(r => r.Criterio == id)) continue;
+                var id = LetturaJson.Testo(voce["criterio"]) ?? "";
+                if (!validi.Contains(id)) continue;
 
-                var motivazione = (string?)voce["motivazione"] ?? "";
-                if ((bool?)voce["non_valutabile"] == true)
+                var motivazione = LetturaJson.Testo(voce["motivazione"]) ?? "";
+                PunteggioCriterio p;
+                if (LetturaJson.Vero(voce["non_valutabile"]))
                 {
-                    risultato.Add(new PunteggioCriterio { Criterio = id, NonValutabile = true, Motivazione = motivazione });
-                    continue;
+                    p = new PunteggioCriterio { Criterio = id, NonValutabile = true, Motivazione = motivazione };
+                }
+                else
+                {
+                    var punteggio = LetturaJson.Intero(voce["punteggio"]);
+                    var evidenza = LetturaJson.Testo(voce["evidenza"]);
+                    p = new PunteggioCriterio { Criterio = id, Punteggio = punteggio, Evidenza = evidenza, Motivazione = motivazione };
+                    if (punteggio is null || punteggio < 1 || punteggio > 4)
+                    {
+                        p.Punteggio = null;
+                        p.Motivazione = "Scartato: punteggio fuori dalla scala 1-4. " + motivazione;
+                    }
+                    else if (!VerificaEvidenze.PresenteIn(evidenza, risposta))
+                    {
+                        p.Punteggio = null;
+                        p.Motivazione = "Scartato: prova non trovata nella risposta. " + motivazione;
+                    }
                 }
 
-                var punteggio = voce["punteggio"]?.Type == JTokenType.Integer ? (int?)voce["punteggio"] : null;
-                var evidenza = (string?)voce["evidenza"];
-                var p = new PunteggioCriterio { Criterio = id, Punteggio = punteggio, Evidenza = evidenza, Motivazione = motivazione };
-
-                if (punteggio is null || punteggio < 1 || punteggio > 4)
-                {
-                    p.Punteggio = null;
-                    p.Motivazione = "Scartato: punteggio fuori dalla scala 1-4. " + motivazione;
-                }
-                else if (!VerificaEvidenze.PresenteIn(evidenza, turno.Risposta))
-                {
-                    p.Punteggio = null;
-                    p.Motivazione = "Scartato: prova non trovata nella risposta. " + motivazione;
-                }
-                risultato.Add(p);
+                // Se il modello ripete un criterio, tengo il primo giudizio valido: uno scartato non deve oscurare uno buono.
+                var esistente = risultato.FindIndex(r => r.Criterio == id);
+                if (esistente < 0) risultato.Add(p);
+                else if (risultato[esistente].Punteggio is null && p.Punteggio is int) risultato[esistente] = p;
             }
             return risultato;
         }
