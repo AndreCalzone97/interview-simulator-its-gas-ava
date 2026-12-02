@@ -10,7 +10,7 @@
 
 **Aggiornamento 2 dicembre:** modello principale **Gemini** (ok del docente), Claude resta opzionale dietro la stessa interfaccia. Esecuzione: revisione a ogni task, leggera.
 
-**Spec:** `docs/superpowers/specs/2026-12-01-ruolo-c-valutazione-design.md`
+**Spec:** `docs/lavoro/design-ruolo-c.md`
 
 ## Global Constraints
 
@@ -18,7 +18,7 @@
 - Tutto sotto `harness/valutazione/` tranne `README.md`, `TASKS.md`, `.github/workflows/`.
 - Libreria: `<TargetFramework>netstandard2.1</TargetFramework>`, `<LangVersion>9</LangVersion>`, `<Nullable>enable</Nullable>`, dipendenze `Newtonsoft.Json` 13.0.3 e `UglyToad.PdfPig` (solo per leggere il testo dei CV). Niente `System.Text.Json`, niente `record` (servono shim in Unity): classi semplici.
 - Modello: **Gemini** tramite l'endpoint compatibile OpenAI `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, header `Authorization: Bearer <chiave>`, `response_format: {"type":"json_object"}`. `config/modello.json`: `{"provider": "gemini", "modelli": ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"], "max_token": 2048, "timeout_secondi": 60}`; su 429, 503 o timeout si passa al modello successivo della lista. Chiave solo da variabile d'ambiente `GEMINI_API_KEY` (in cloud: valore segnaposto `proxy-injected`, la chiave vera la mette il proxy). Claude (`ANTHROPIC_API_KEY`) è un client alternativo opzionale. Nessuna chiave nel repo.
-- Criteri (id esatti): `chiarezza_struttura`, `pertinenza` (tutte le risposte), `motivazione_interesse` (tipo `motivazionale`), `consapevolezza_se` (tipo `su_di_se`), `ragionamento_tecnico` (tipo `tecnica`). Scala 1-4, pesi uguali (1.0) nella v0.1.
+- Criteri (id esatti): `chiarezza_struttura`, `pertinenza` (tutte le risposte), `motivazione_interesse` (tipo `motivazionale`), `consapevolezza_se` (tipo `su_di_se`), `ragionamento_tecnico` (tipo `tecnica`). Scala 1-4, pesi uguali (1.0) — confermato dal team il 2 dicembre. Tono del report: incoraggiante e onesto.
 - Voto: `M` = media ponderata dei punteggi validi; `voto = (int)Math.Round(1 + (M − 1) × 3, MidpointRounding.AwayFromZero)`; livello 8-10 `pronto`, 6-7 `quasi pronto`, 1-5 `da preparare`. Con meno di 3 turni valutati: `Voto = null`, `Parziale = true`.
 - Report: almeno 3 `PuntiForza` e 3 `Miglioramenti`, ognuno con `TurnoId` esistente; testo totale massimo 3000 caratteri (scelta di implementazione); voto e livello nei testi identici a quelli calcolati.
 - Risposta "troppo breve": meno di 5 parole dopo trim → `NonValutabile` senza chiamare il modello (scelta di implementazione).

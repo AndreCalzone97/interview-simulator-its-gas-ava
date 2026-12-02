@@ -32,7 +32,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 - Voto = 1 + (media − 1) × 3, arrotondato, da 1 a 10. Livello: 8-10 *pronto*, 6-7 *quasi pronto*, 1-5 *da preparare*.
 - Con meno di 3 risposte valutate non c'è voto, solo un report parziale.
 
-*Pesi e soglie sono una proposta da confermare.*
+Pesi uguali per tutti i criteri e soglie come sopra: deciso dal team il 2 dicembre. Il report ha un tono incoraggiante e onesto: prima i punti di forza, poi cosa migliorare con consigli pratici.
 
 ## Collegamento con l'AI
 
@@ -69,4 +69,3 @@ dotnet run --project harness/valutazione/demo/Valutazione.Demo
 
 - Conferma di Unity e di come la demo verrà avviata (eseguibile o altro), con il team AVA.
 - Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B).
-- Pesi dei criteri e soglie del voto.

@@ -5,7 +5,7 @@ description: Regole del sistema di valutazione di Interview Simulator (profilo c
 
 # Valutazione del colloquio — regole fisse
 
-Fonte del design: `docs/superpowers/specs/2026-12-01-ruolo-c-valutazione-design.md` (branch `docs/KAN-34-design-valutazione`). Se il design e questa skill divergono, vale il design: segnala la differenza.
+Fonte del design: `docs/lavoro/design-ruolo-c.md`. Se il design e questa skill divergono, vale il design: segnala la differenza.
 
 ## Vincoli della commessa
 - Modello: Claude via API Anthropic. Codice: C# compatibile Unity (.NET Standard 2.1).
