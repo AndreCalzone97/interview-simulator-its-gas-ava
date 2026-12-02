@@ -26,7 +26,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/prompts/` | istruzioni per l'AI: valutatore, report, lettura del CV |
 | `valutazione/src/` | il codice |
 | `valutazione/tests/` | test e casi di prova |
-| `valutazione/demo/` | un colloquio di prova da terminale (`Valutazione.Demo`) e il simulatore web da provare sul PC (`Valutazione.Web`) |
+| `valutazione/demo/` | un colloquio di prova da terminale (`Valutazione.Demo`), il simulatore web da provare sul PC (`Valutazione.Web`) e lo script di avvio per Windows |
 | `valutazione/unity/` | base delle schermate Unity (inizio e report), da completare con il team AVA |
 | `valutazione/fonts/` | font Carlito per il PDF, con licenza |
 
@@ -42,6 +42,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `Riepilogo`, `EsportaDocx`, `EsportaPdf` | riepilogo in testo, Word e PDF |
 | `RegistroAudit` | una riga JSON per ogni risposta valutata e una per il report |
 | `GeminiModelClient`, `ClientConRiserva`, `FabbricaClient` | collegamento a Gemini con i modelli di riserva |
+| `TrascrittoreGemini`, `VoceGemini` | risposta detta → testo, e domande lette con la voce di Gemini |
 
 ## Come si calcola il voto
 
@@ -153,15 +154,28 @@ Senza opzioni la demo da terminale usa un modello finto (nessuna chiave). Con `-
 
 ## Simulatore web (bozza da provare sul PC)
 
-Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto il percorso prima di avere le schermate Unity: preparazione, colloquio con il recruiter, risultato. Si avvia con un comando e si apre nel browser su `http://localhost:5080`.
+Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto il percorso prima di avere le schermate Unity: preparazione, colloquio con il recruiter, risultato. Si apre nel browser su `http://localhost:5080` (se la porta è occupata usa la successiva, fino a 5090).
 
-- **Preparazione:** si parte da un profilo demo pronto (3 profili, `profili-demo.json`), da uno dei 12 CV di test (si legge per intero prima di usarlo) o senza CV (tre righe facoltative). Poi nome e iniziale, corso, anno (primo o secondo), forma grammaticale, preparazione, fino a 3 punti di forza proposti in base al corso (`config/opzioni-profilo.json`), paure, obiettivo e numero di domande (4, 5 o 6).
-- **Colloquio:** il recruiter fa una domanda alla volta, adatta al profilo; si risponde scrivendo o dettando (riconoscimento vocale di Chrome ed Edge) e si può far leggere la domanda ad alta voce.
-- **Risultato:** voto, livello, cosa funziona, cosa migliorare (ognuno legato alla sua domanda), domande e risposte, riepilogo da salvare in PDF, Word o testo. Il registro di controllo va in `out/audit.jsonl`.
-- **Con la chiave Gemini** domande, valutazioni e report li prepara l'AI; **senza chiave** parte in modalità di prova con domande e punteggi di esempio (indicata in alto e nel risultato).
-- **Le domande sono una bozza** (`Recruiter.cs` e prompt `domande-bozza.md` 0.1.1): piano fisso di fasi (accoglienza, motivazione, tecnica, approfondimento, su di sé, chiusura) con domande di riserva se l'AI non risponde. Vanno sostituite dall'harness dei ruoli A e B. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
-- **Un colloquio completo usa circa 13 chiamate a Gemini** (6 domande, 6 valutazioni, 1 report).
-- Provato con un percorso completo nel browser (computer e telefono, tema chiaro e scuro) in modalità di prova, e con una chiamata vera a Gemini per la prima domanda. L'ufficio sullo sfondo è un segnaposto disegnato, da sostituire con la scena Unity.
+**Tre modi di avviarla, dal più semplice:**
+1. **Pacchetto Windows** (nessuna installazione, niente PowerShell): a ogni push GitHub prepara lo zip `InterviewSimulator-Windows` (pagina *Actions* → ultima esecuzione di "Pacchetto Windows simulatore" → *Artifacts*). Si estrae e si avvia `InterviewSimulator.exe`; Windows può mostrare "PC protetto": *Ulteriori informazioni* → *Esegui comunque*. Lo zip resta disponibile 14 giorni. Non l'ho ancora provato su un PC Windows.
+2. **Script** `valutazione/demo/Avvia-Simulatore.cmd` (doppio clic): controlla Git e .NET 8 (e propone di installarli), aggiorna il branch e avvia.
+3. **A mano:** `dotnet run --project harness/valutazione/demo/Valutazione.Web`.
+
+**Gemini:** la chiave si incolla nella pagina (pulsante in alto a destra "collega Gemini") e resta solo in memoria finché il programma è aperto; in alternativa si usa la variabile `GEMINI_API_KEY`. Senza chiave parte la modalità di prova, con domande e punteggi di esempio (indicata in alto e nel risultato).
+
+- **Preparazione in 4 passi:** partenza (profilo demo pronto, uno dei 12 CV di test da leggere, oppure senza CV con tre righe facoltative), chi sei (nome e iniziale, corso, anno, preparazione, forma grammaticale), cosa porti (fino a 3 punti di forza proposti in base al corso, `config/opzioni-profilo.json`, e le preoccupazioni), obiettivo (con numero di domande: 4, 5 o 6) e consenso. Un profilo demo compila tutto e porta al riepilogo; il consenso va sempre spuntato a mano.
+- **Colloquio:** una domanda alla volta, adatta al profilo e collegata alla risposta precedente. Si risponde scrivendo o dettando:
+  - **con Gemini** la pagina registra la voce, la converte in WAV e la fa trascrivere (`TrascrittoreGemini`): funziona in Brave, Firefox, Chrome ed Edge e scrive bene i termini tecnici inglesi (alla trascrizione passo il nome del corso, un glossario per famiglia di corsi e le competenze del CV);
+  - **senza Gemini** usa la dettatura del browser dove c'è (Chrome, Edge); altrimenti la pagina suggerisce Win+H (dettatura di Windows).
+
+  Le domande si possono far leggere ad alta voce: con Gemini uso la sua voce (`VoceGemini`, modelli in `modello.json` → `modelli_voce`); se non è disponibile, la voce del browser più naturale, con i termini inglesi letti da una voce inglese. **La voce di Gemini non l'ho potuta provare da qui** (l'ambiente cloud non raggiunge quell'indirizzo): va verificata sul PC; se non funziona, la pagina passa da sola alla voce del browser.
+- **Risultato:** voto, livello, media per criterio (su 4), cosa funziona e cosa migliorare (ognuno legato alla sua domanda), il prossimo passo, domande e risposte, riepilogo da scaricare in PDF, Word o testo. Se il report non riesce compare "Riprova", senza perdere il colloquio.
+- **Registro di controllo** in `%LOCALAPPDATA%\InterviewSimulator\audit.jsonl` (non nella cartella del progetto, che Windows può proteggere): se non si riesce a scrivere, il report viene mostrato lo stesso.
+- **Sicurezza locale:** il programma risponde solo a `localhost`, accetta la dettatura solo come audio WAV e una risposta alla volta per colloquio (un doppio invio non crea due turni).
+- **Le domande sono una bozza** (`Recruiter.cs` e prompt `domande-bozza.md` 0.2.0: italiano con i termini tecnici in inglese, frasi facili da leggere ad alta voce, nessun saluto). Vanno sostituite dall'harness dei ruoli A e B. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
+- **Chiamate a Gemini per colloquio:** circa 9 con 4 domande, 13 con 6, più una per ogni risposta dettata.
+- **Grafica:** pannelli di vetro sopra un ufficio low-poly (giorno o sera secondo il tema del sistema), generato come SVG statico da `strumenti/genera_scena.py` (circa 22 KB): segnaposto della scena Unity. Recruiter low-poly che si illumina quando parla. Font Manrope incluso.
+- **Provato:** percorso completo nel browser (Chromium, computer e telefono, tema chiaro e scuro) in modalità di prova; colloquio vero con Gemini con la chiave inserita dalla pagina e una risposta dettata (da un file audio sintetico). **Non provato:** Firefox e Brave reali, la voce di Gemini, il pacchetto `.exe` su Windows.
 
 ## Istruzioni per chi lavora con Claude Code
 

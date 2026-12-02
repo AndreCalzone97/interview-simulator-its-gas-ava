@@ -56,7 +56,7 @@ Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno p
 | Profilo iniziale, CV e profili salvati | pronta e provata con test automatici |
 | Riepilogo in testo, Word e PDF | pronto |
 | Prova completa da terminale | pronta |
-| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | bozza pronta; le domande del recruiter sono provvisorie |
+| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | bozza pronta, anche come programma Windows senza installazione; le domande del recruiter sono provvisorie |
 | Controllo automatico dei test su GitHub | attivo |
 | Schermate Unity (inizio e report) | base pronta, da completare e provare con il team AVA |
 | Conversazione e regole generali dell'AI | a cura di altri membri del gruppo GenAI |
@@ -76,7 +76,7 @@ dotnet run --project harness/valutazione/demo/Valutazione.Demo
 
 La seconda riga simula un colloquio di esempio e salva il riepilogo nella cartella `out/`.
 
-Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato, su Windows basta un doppio clic su `harness/valutazione/demo/Avvia-Simulatore.cmd`. In alternativa:
+Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe`, oppure si fa doppio clic su `harness/valutazione/demo/Avvia-Simulatore.cmd`. La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
 
 ```bash
 dotnet run --project harness/valutazione/demo/Valutazione.Web
