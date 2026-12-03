@@ -158,7 +158,7 @@ app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =
     colloqui[c.Id] = c;
     var domanda = await ai.Recruiter.ProssimaAsync(profilo, corso, c.PuntiForza, c.Turni, c.Piano[0], ct);
     c.DomandaCorrente = domanda;
-    return Results.Ok(new { id = c.Id, saluto = $"Ciao {profilo.Nome}, piacere. Iniziamo con calma.", domanda, indice = 1, totale = c.Piano.Count, fase = c.Piano[0].Nome });
+    return Results.Ok(new { id = c.Id, saluto = $"Ciao {profilo.Nome}, piacere di conoscerti. Iniziamo con calma.", domanda, indice = 1, totale = c.Piano.Count, fase = c.Piano[0].Nome });
 });
 
 app.MapPost("/api/colloquio/{id}/risposta", async (string id, RispostaInput input, CancellationToken ct) =>

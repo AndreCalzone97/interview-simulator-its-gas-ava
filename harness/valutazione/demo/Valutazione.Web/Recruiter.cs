@@ -74,12 +74,21 @@ public class Recruiter
             // Tengo la domanda solo se ha una lunghezza ragionevole e finisce come una frase completa (?, . o !):
             // una domanda tagliata a metà ("così iniziamo a conoscer") metterebbe a disagio lo studente.
             domanda = domanda?.Trim();
+            // Il saluto lo fa la pagina con il nome: se il modello apre con "Benvenuto!" o "Ciao", lo tolgo.
+            if (domanda != null) domanda = SenzaSaluto(domanda);
             if (!string.IsNullOrWhiteSpace(domanda) && domanda!.Length is > 10 and < 500 && "?.!".IndexOf(domanda[domanda.Length - 1]) >= 0)
                 return TestoSicuro.Neutralizza(domanda);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception) { /* modello non disponibile o risposta strana: vado avanti con la domanda di riserva */ }
         return riserva;
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex Saluto = new(@"^\s*(benvenut[oaei]|ciao|salve|buongiorno|buonasera)\b[^.!?]{0,40}[.!,]\s*", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    internal static string SenzaSaluto(string domanda)
+    {
+        var d = Saluto.Replace(domanda, "").Trim();
+        return d.Length > 10 ? char.ToUpperInvariant(d[0]) + d[1..] : domanda;
     }
 
     // Il messaggio contiene il profilo SENZA nome e iniziale, e le risposte precedenti dentro il recinto.
@@ -94,13 +103,19 @@ public class Recruiter
         if (p.Cv != null)
             sb.AppendLine(TestoSicuro.Racchiudi("testo_studente",
                 $"CV - competenze: {string.Join("; ", p.Cv.Competenze)}\nprogetti: {string.Join("; ", p.Cv.Progetti)}\nesperienze: {string.Join("; ", p.Cv.Esperienze)}\nformazione: {string.Join("; ", p.Cv.Formazione)}"));
-        // Passo solo le ultime due risposte, accorciate: bastano per collegarsi e costano meno quota.
-        foreach (var t in storia.TakeLast(2))
+        // Passo tutte le risposte già date (al massimo 6, accorciate): così il recruiter sa cosa lo studente ha già
+        // raccontato e non lo richiede. L'ultima la lascio più lunga perché è quella a cui collegarsi.
+        // Sono poche centinaia di parole in più: con un modello "lite" il tempo di risposta cambia di poco.
+        var ultime = storia.TakeLast(6).ToList();
+        for (int i = 0; i < ultime.Count; i++)
         {
-            sb.AppendLine($"Domanda fatta: {TestoSicuro.Neutralizza(t.Domanda)}");
-            sb.AppendLine(TestoSicuro.Racchiudi("testo_studente", t.Risposta.Length > 600 ? t.Risposta[..600] : t.Risposta));
+            var max = i == ultime.Count - 1 ? 700 : 350;
+            var r = ultime[i].Risposta;
+            sb.AppendLine($"Domanda fatta: {TestoSicuro.Neutralizza(ultime[i].Domanda)}");
+            sb.AppendLine(TestoSicuro.Racchiudi("testo_studente", r.Length > max ? r[..max] : r));
         }
-        if (storia.Count > 0) sb.AppendLine("Domande già fatte (non ripeterle): " + string.Join(" | ", storia.Select(t => TestoSicuro.Neutralizza(t.Domanda))));
+        if (storia.Count > 0)
+            sb.AppendLine("Non ripetere le domande già fatte e non chiedere informazioni che lo studente ha già dato nelle risposte qui sopra; se puoi, approfondisci un dettaglio concreto dell'ultima risposta.");
         return sb.ToString();
     }
 }

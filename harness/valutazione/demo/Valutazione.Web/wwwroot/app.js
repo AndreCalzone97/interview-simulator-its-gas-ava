@@ -44,6 +44,10 @@
     $("scollega").hidden = !ai;
     aggiornaVoceEMic();
   }
+  function chiudiPannelloAi() { $("pannelloAi").hidden = true; $("statoAi").setAttribute("aria-expanded", "false"); }
+  // Il pannello si chiude anche con Esc o con un clic fuori, come un normale menu a comparsa.
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pannelloAi").hidden) { chiudiPannelloAi(); $("statoAi").focus(); } });
+  document.addEventListener("click", (e) => { if (!$("pannelloAi").hidden && !$("pannelloAi").contains(e.target) && !$("statoAi").contains(e.target)) chiudiPannelloAi(); });
   $("statoAi").addEventListener("click", () => { const p = $("pannelloAi"); p.hidden = !p.hidden; $("statoAi").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) $("chiave").focus(); });
   $("formChiave").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -54,6 +58,9 @@
       stato.config = await api("GET", "/api/config");
       esito.textContent = "Collegato: da ora domande, valutazioni, dettatura e voce usano Gemini."; esito.className = "esito ok";
       mostraStatoAi();
+      // Dopo il collegamento chiudo il pannello da solo: lo stato resta visibile nel pulsante in alto
+      // e il pannello non copre più la pagina (prima restava sopra il report).
+      setTimeout(chiudiPannelloAi, 1500);
     } catch (err) { esito.textContent = err.dati?.errori?.[0] ?? "Non sono riuscito a collegare la chiave."; esito.className = "esito no"; }
   });
   $("scollega").addEventListener("click", async () => {
@@ -266,7 +273,8 @@
       $("composer").hidden = false; $("fineColloquio").hidden = true;
       vaiA("colloquio");
       messaggio("da-recruiter", r.saluto);
-      nuovaDomanda(r.domanda, r.indice, r.totale);
+      // Il saluto con il nome lo legge anche la voce, insieme alla prima domanda.
+      nuovaDomanda(r.domanda, r.indice, r.totale, r.saluto);
     } catch (e) {
       mostraErrori("Prima di iniziare, sistema questi punti:", e.dati?.errori ?? ["Il simulatore non risponde: controlla che la finestra del programma sia ancora aperta."]);
     } finally { b.disabled = false; b.firstChild.textContent = "Inizia il colloquio"; }
@@ -280,12 +288,12 @@
     return li;
   }
 
-  function nuovaDomanda(testo, indice, totale) {
+  function nuovaDomanda(testo, indice, totale, saluto) {
     stato.indice = indice;
     messaggio("da-recruiter", testo);
     $("contatore").textContent = `Domanda ${indice} di ${totale}`;
     $("pallini").replaceChildren(...Array.from({ length: totale }, (_, i) => crea("i", i + 1 < indice ? "fatto" : i + 1 === indice ? "ora" : "")));
-    leggi(testo);
+    leggi(saluto ? `${saluto} ${testo}` : testo);
     $("risposta").focus();
   }
 
