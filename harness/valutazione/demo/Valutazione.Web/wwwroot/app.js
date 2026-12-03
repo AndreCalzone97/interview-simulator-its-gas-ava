@@ -74,7 +74,7 @@
     c.paure.forEach(p => $("paure").append(chip("paura", p.id, p.etichetta)));
     c.obiettivi.forEach(o => { const l = crea("label"); const i = crea("input"); i.type = "radio"; i.name = "obiettivo"; i.value = o.id; l.append(i, crea("span", null, o.etichetta)); $("obiettivi").append(l); });
     c.cvTest.forEach(cv => $("cvTest").append(new Option(`${cv.nome} · ${nomeCorso(cv.corso)} · ${cv.eta} anni`, cv.file)));
-    $("cvTest").addEventListener("change", () => { stato.cvFile = $("cvTest").value; anteprima(stato.cvFile); });
+    $("cvTest").addEventListener("change", () => { stato.cvFile = $("cvTest").value; anteprima(stato.cvFile, true); });
     c.profiliDemo.forEach(p => {
       const b = crea("button", "profilo-demo"); b.type = "button"; b.setAttribute("aria-pressed", "false");
       b.append(crea("strong", null, `${p.nome} ${p.iniziale}.`), crea("span", null, `${nomeCorso(p.corso_id)} · ${p.anno}° anno`));
@@ -83,9 +83,11 @@
     });
     document.querySelectorAll('input[name="partenza"]').forEach(i => i.addEventListener("change", cambiaPartenza));
     document.querySelectorAll("#passi button").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.vai); if (n < stato.passo || passoValido(stato.passo, true)) mostraPasso(n); }));
-    $("avanti").addEventListener("click", () => { if (passoValido(stato.passo, true)) mostraPasso(stato.passo + 1); });
-    $("indietro").addEventListener("click", () => mostraPasso(stato.passo - 1));
+    // Con un profilo demo i passi 2 e 3 sono già compilati: dal passo 1 vado dritto al riepilogo e ritorno.
+    $("avanti").addEventListener("click", () => { if (passoValido(stato.passo, true)) mostraPasso(modoDemo() && stato.passo === 1 ? 4 : stato.passo + 1); });
+    $("indietro").addEventListener("click", () => mostraPasso(modoDemo() && stato.passo === 4 ? 1 : stato.passo - 1));
     $("inizia").addEventListener("click", inizia);
+    $("obiettivi").addEventListener("change", disegnaRiepilogo); $("obiettivoLibero").addEventListener("input", disegnaRiepilogo);
     disegnaPuntiForza([]);
     mostraPasso(1);
   }
@@ -93,8 +95,16 @@
   const nomeCorso = (id) => stato.config.corsi.find(c => c.id === id)?.nome ?? id;
   const etichetta = (lista, id) => lista.find(x => x.id === id)?.etichetta ?? id;
 
+  const modoDemo = () => scelto("partenza") === "demo" && !!stato.demo;
   function mostraPasso(n) {
     stato.passo = Math.max(1, Math.min(4, n));
+    if (modoDemo() && (stato.passo === 2 || stato.passo === 3)) stato.passo = 4;
+    const demo = modoDemo();
+    document.querySelectorAll("#passi li").forEach((li, i) => { li.hidden = demo && (i === 1 || i === 2); });
+    $("nomePasso4").textContent = demo ? "Riepilogo" : "Obiettivo";
+    $("lead").textContent = demo ? "Il profilo è già compilato: controlla la scheda qui sotto e inizia quando vuoi." : "Quattro passi brevi. Servono al recruiter per fare domande adatte a te e al report per darti consigli utili.";
+    $("titoloPasso4").textContent = demo ? `Ecco il profilo di ${stato.demo.nome}` : "Il tuo obiettivo";
+    document.querySelectorAll(".solo-manuale").forEach(x => { x.hidden = demo; });
     document.querySelectorAll(".passo").forEach(p => { p.hidden = Number(p.dataset.passo) !== stato.passo; });
     document.querySelectorAll("#passi li").forEach((li, i) => { li.classList.toggle("ora", i + 1 === stato.passo); li.classList.toggle("fatto", i + 1 < stato.passo); });
     $("indietro").hidden = stato.passo === 1;
@@ -155,8 +165,10 @@
 
   function cambiaPartenza() {
     const p = scelto("partenza");
+    // Cambiando partenza il profilo demo non vale più: lo tolgo, così ricompaiono i passi da compilare.
+    if (p !== "demo" && stato.demo) { stato.demo = null; document.querySelectorAll(".profilo-demo").forEach(b => b.setAttribute("aria-pressed", "false")); }
     ["demo", "cv", "nessuno"].forEach(x => { $("p-" + x).hidden = x !== p; });
-    if (p === "cv") { stato.cvFile = $("cvTest").value || stato.config.cvTest[0]?.file; $("cvTest").value = stato.cvFile; anteprima(stato.cvFile); }
+    if (p === "cv") { stato.cvFile = $("cvTest").value || stato.config.cvTest[0]?.file; $("cvTest").value = stato.cvFile; anteprima(stato.cvFile, true); }
     else if (p === "demo") { stato.cvFile = stato.demo?.cv ?? null; stato.cvFile ? anteprima(stato.cvFile) : ($("anteprimaCv").hidden = true); }
     else { stato.cvFile = null; $("anteprimaCv").hidden = true; }
   }
@@ -173,12 +185,20 @@
     mostraPasso(4);
   }
 
-  async function anteprima(file) {
+  // Mostro il CV scelto; con un CV di test (compila = true) riporto anche nome, iniziale e corso nel passo 2,
+  // così lo studente completa solo quello che il CV non dice (anno, preparazione, forma).
+  async function anteprima(file, compila) {
     const box = $("anteprimaCv");
-    if (!file) { box.hidden = true; return; }
+    if (!file) { box.hidden = true; stato.cvDati = null; return; }
     let cv;
     try { cv = await api("GET", "/api/cv-test/" + encodeURIComponent(file)); }
     catch { box.replaceChildren(crea("p", "nota", "Non riesco a mostrare questo CV: scegline un altro.")); box.hidden = false; return; }
+    stato.cvDati = cv;
+    if (compila) {
+      $("nome").value = cv.nome; $("iniziale").value = (cv.cognome ?? "").slice(0, 1);
+      if (stato.config.corsi.some(c => c.id === cv.corso)) { $("corso").value = cv.corso; disegnaPuntiForza([]); }
+    }
+    if (stato.passo === 4) disegnaRiepilogo();
     const testa = crea("header"); testa.append(crea("h3", null, `${cv.nome} ${cv.cognome}`), crea("span", "nota", `${cv.eta} anni · ${nomeCorso(cv.corso)}`));
     const dl = crea("dl");
     [["Formazione", cv.formazione], ["Esperienze", cv.esperienze], ["Progetti", cv.progetti]].forEach(([t, voci]) => {
@@ -188,17 +208,41 @@
     box.replaceChildren(testa, crea("p", "nota", cv.nota), dl); box.hidden = false;
   }
 
+  // Scheda del profilo: tutto quello che il recruiter saprà, in una schermata. Per i profili demo è la schermata
+  // principale (niente moduli da compilare); per gli altri è il controllo finale prima di partire.
   function disegnaRiepilogo() {
-    const c = stato.config; const p = scelto("partenza");
-    const forze = [...document.querySelectorAll('input[name="forza"]:checked')].map(i => i.closest("label").textContent.trim());
-    const paure = [...document.querySelectorAll('input[name="paura"]:checked')].map(i => etichetta(c.paure, i.value));
-    const righe = [
-      ["Partenza", p === "demo" ? "Profilo demo" : p === "cv" ? "CV di test" : "Senza CV"],
-      ["Chi", `${$("nome").value} ${$("iniziale").value}. · ${nomeCorso($("corso").value) || "corso da scegliere"}${scelto("anno") ? ` · ${scelto("anno")}° anno` : ""}`],
-      ["Punti di forza", forze.join(", ") || "nessuno indicato"],
-      ["Preoccupazioni", paure.join(", ") || "nessuna indicata"]];
-    $("riepilogo").replaceChildren(...righe.flatMap(([t, v]) => [crea("dt", null, t), crea("dd", null, v)]));
+    const c = stato.config; const cv = stato.cvFile ? stato.cvDati : null;
+    const testi = (nome) => [...document.querySelectorAll(`input[name="${nome}"]:checked`)].map(i => i.closest("label").textContent.trim());
+    const forme = { maschile: "al maschile", femminile: "al femminile", neutra: "in forma neutra" };
+    const livelli = { base: "preparazione base", intermedio: "preparazione intermedia", avanzato: "preparazione avanzata" };
+    const nome = `${$("nome").value} ${$("iniziale").value}.`.trim();
+    const testa = crea("header", "sp-testa");
+    testa.append(crea("span", "sp-iniziali", (($("nome").value[0] ?? "") + ($("iniziale").value[0] ?? "")).toUpperCase() || "?"));
+    const chi = crea("div");
+    chi.append(crea("strong", "sp-nome", nome.length > 1 ? nome : "Nome da indicare"),
+      crea("span", "sp-corso", [nomeCorso($("corso").value) || "corso da scegliere", scelto("anno") ? `${scelto("anno")}° anno` : null].filter(Boolean).join(" · ")),
+      crea("span", "sp-dettagli", [livelli[scelto("livello")], scelto("forma") ? `mi rivolgo ${forme[scelto("forma")]}` : null].filter(Boolean).join(" · ")));
+    testa.append(chi);
+    const blocco = (titolo, contenuto) => { const d = crea("div", "sp-blocco"); d.append(crea("h3", null, titolo), contenuto); return d; };
+    const pillole = (lista, vuoto) => { const u = crea("ul", "sp-pillole"); (lista.length ? lista : [vuoto]).forEach(x => u.append(crea("li", lista.length ? null : "vuoto", x))); return u; };
+    const corpo = crea("div", "sp-corpo");
+    if (cv) {
+      const u = crea("ul", "sp-cv");
+      [cv.formazione?.[0], cv.progetti?.[0], cv.esperienze?.[0]].filter(Boolean).forEach(x => u.append(crea("li", null, x)));
+      if (cv.competenze?.length) u.append(crea("li", null, "Competenze: " + cv.competenze.slice(0, 6).join(", ")));
+      corpo.append(blocco("Dal CV", u));
+    } else if (scelto("partenza") === "nessuno") {
+      const righe = [["Competenze", $("competenze").value], ["Progetto", $("progetto").value], ["Esperienza", $("esperienza").value]].filter(([, v]) => v.trim());
+      const u = crea("ul", "sp-cv"); righe.forEach(([t, v]) => u.append(crea("li", null, `${t}: ${v}`)));
+      if (righe.length) corpo.append(blocco("Di te", u));
+    }
+    corpo.append(blocco("Punti di forza", pillole(testi("forza"), "nessuno indicato")));
+    corpo.append(blocco("Cosa ti preoccupa", pillole([...testi("paura"), $("pauraLibera").value.trim()].filter(Boolean), "nessuna preoccupazione indicata")));
+    const ob = scelto("obiettivo") ? etichetta(c.obiettivi, scelto("obiettivo")) : null;
+    corpo.append(blocco("Obiettivo", crea("p", null, [ob, $("obiettivoLibero").value.trim()].filter(Boolean).join(" · ") || "da scegliere qui sopra")));
+    $("riepilogo").replaceChildren(testa, corpo);
   }
+
 
   async function inizia() {
     if (!$("consenso").checked) { mostraErrori("Prima di iniziare:", ["Per iniziare serve il tuo consenso: spunta la casella qui sopra."]); $("consenso").focus(); return; }
@@ -305,37 +349,43 @@
   if ("speechSynthesis" in window) { caricaVoci(); speechSynthesis.addEventListener?.("voiceschanged", caricaVoci); }
   function miglioreVoce(lingua) {
     const candidate = voci.filter(v => v.lang?.toLowerCase().startsWith(lingua));
-    // Il recruiter disegnato è un uomo: preferisco una voce maschile, così aspetto e voce coincidono.
-    // I nomi sono quelli delle voci di Windows, macOS e Chrome; se nel sistema non c'è una voce maschile, uso la più naturale.
+    // Il recruiter ha una sola voce, maschile: nel browser accetto solo voci maschili (nomi delle voci di Windows,
+    // macOS e Chrome). Se non ce n'è una, restituisco null e la domanda resta solo scritta: meglio di una voce che cambia.
     const maschile = /(diego|cosimo|giuseppe|benigno|calimero|gianni|rinaldo|lorenzo|luca|paolo|guy|david|mark|christopher|eric|ryan|daniel|alex|fred|andrew|brian|male)/i;
     const femminile = /(elsa|isabella|alice|federica|paola|elena|fiamma|imelda|irma|palmira|pierina|google italiano|zira|aria|jenny|samantha|susan|hazel|libby|sonia|female)/i;
     const punti = (v) => (maschile.test(v.name) ? 8 : 0) - (femminile.test(v.name) ? 4 : 0) + (/(natural|neural|online)/i.test(v.name) ? 4 : 0) + (v.localService ? 0 : 1);
-    return candidate.sort((a, b) => punti(b) - punti(a))[0] ?? null;
+    return candidate.filter(v => maschile.test(v.name) && !femminile.test(v.name)).sort((a, b) => punti(b) - punti(a))[0] ?? null;
   }
   let audioCorrente = null;
   // Il ritratto "parla" sia nella chat sia nel report.
   const parla = (si) => document.querySelectorAll(".ritratto").forEach(r => r.classList.toggle("parla", si));
-  function zitto() { if ("speechSynthesis" in window) speechSynthesis.cancel(); if (audioCorrente) { audioCorrente.pause(); audioCorrente = null; } parla(false); }
+  // Ogni lettura ha un numero: se nel frattempo ne è partita un'altra (o lo studente ha inviato la risposta),
+  // l'audio arrivato in ritardo non parte. Prima poteva sovrapporsi alla domanda successiva, con due voci insieme.
+  let turnoVoce = 0;
+  function zitto() { turnoVoce++; if ("speechSynthesis" in window) speechSynthesis.cancel(); if (audioCorrente) { audioCorrente.pause(); audioCorrente = null; } parla(false); }
   async function leggi(testo) {
-    zitto();
+    zitto(); const mio = turnoVoce;
     if (!$("leggiVoce").checked) return;
     if (stato.config.voceAi) {
       try {
         const r = await fetch("/api/voce", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testo }) });
+        if (mio !== turnoVoce) return;
         if (r.status === 200) {
-          const url = URL.createObjectURL(await r.blob());
+          const dati = await r.blob(); if (mio !== turnoVoce) return;
+          const url = URL.createObjectURL(dati);
           const a = audioCorrente = new Audio(url);
           a.onplay = () => parla(true);
           a.onended = a.onpause = () => { parla(false); URL.revokeObjectURL(url); };
           await a.play(); return;
         }
-      } catch { /* passo alla voce del browser */ }
+      } catch { /* provo la voce del browser, se è maschile */ }
     }
-    leggiConBrowser(testo);
+    if (mio === turnoVoce) leggiConBrowser(testo);
   }
   function leggiConBrowser(testo) {
     if (!("speechSynthesis" in window)) return;
     const it = miglioreVoce("it"), en = miglioreVoce("en");
+    if (!it) { suggerisci("Voce non disponibile su questo PC: leggi la domanda qui sopra."); return; }
     const pezzi = []; let ultimo = 0;
     for (const m of testo.matchAll(reInglese)) { if (m.index > ultimo) pezzi.push([testo.slice(ultimo, m.index), "it"]); pezzi.push([m[0], "en"]); ultimo = m.index + m[0].length; }
     if (ultimo < testo.length) pezzi.push([testo.slice(ultimo), "it"]);
@@ -362,7 +412,7 @@
     modoDettatura = ai && puoRegistrare ? "gemini" : (Riconoscimento && !suBrave ? "browser" : "nessuno");
     $("microfono").title = "Detta la risposta";
     $("infoVoce").textContent = (ai ? "Dettatura con Gemini: funziona in ogni browser e scrive bene i termini inglesi. " : modoDettatura === "browser" ? "Dettatura del browser (Chrome/Edge). Con Gemini è più precisa sui termini inglesi. " : (suWindows ? "Dettatura: clic nella risposta e Win+H, oppure collega Gemini in alto. " : "Dettatura: collega Gemini in alto, oppure scrivi la risposta. "))
-      + (stato.config?.voceAi ? "Voce del recruiter: Gemini." : "Voce del recruiter: quella del browser.");
+      + (stato.config?.voceAi || miglioreVoce("it") ? "" : "Per sentire il recruiter collega Gemini: su questo PC non c'è una voce adatta.");
   }
 
   $("microfono").addEventListener("click", () => {
@@ -480,7 +530,11 @@
     // Il commento finale è la prima cosa del report e il recruiter lo legge ad alta voce, con il voto davanti
     // (il voto lo aggiungo io: nel testo del modello non c'è, così non rischio due numeri diversi).
     $("sintesi").textContent = report.sintesi ?? ""; $("boxSintesi").hidden = !report.sintesi;
-    stato.parlato = report.sintesi ? (report.voto != null ? `Hai ottenuto ${report.voto} su 10, livello ${report.livello}. ` : "") + report.sintesi : "";
+    // Al parlato aggiungo il nome (resta sul PC: all'AI non arriva) e, in chiusura, l'incoraggiamento.
+    $("incoraggiamento").textContent = report.incoraggiamento ?? ""; $("incoraggiamento").hidden = !report.incoraggiamento;
+    const nome = $("nome").value.trim();
+    const apertura = report.voto != null ? `${nome ? nome + ", hai" : "Hai"} ottenuto ${report.voto} su 10, livello ${report.livello}. ` : (nome ? nome + ". " : "");
+    stato.parlato = report.sintesi ? [apertura + report.sintesi, report.incoraggiamento].filter(Boolean).join(" ") : "";
     const avviso = report.parziale ? "Le risposte valutate erano poche: per questo non c'è un voto, solo qualche indicazione."
       : stato.config.modalita !== "gemini" ? "Modalità di prova: domande, punteggi e report sono di esempio. Collega Gemini in alto per un riscontro vero."
       : report.diRiserva ? "Questo riscontro è più breve del solito: l'AI non era disponibile, quindi è stato preparato dai punteggi." : "";

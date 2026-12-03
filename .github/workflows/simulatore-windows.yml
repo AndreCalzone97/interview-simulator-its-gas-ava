@@ -28,7 +28,7 @@ jobs:
       - name: Pubblicazione per Windows (un solo eseguibile, .NET incluso)
         run: >
           dotnet publish harness/valutazione/demo/Valutazione.Web -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:DebugType=none -o pacchetto/InterviewSimulator
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o pacchetto/InterviewSimulator
       - name: Istruzioni nello zip
         run: |
           cat > pacchetto/InterviewSimulator/LEGGIMI.txt <<'TXT'

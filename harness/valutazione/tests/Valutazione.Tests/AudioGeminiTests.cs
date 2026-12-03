@@ -145,6 +145,33 @@ public class AudioGeminiTests
     }
 
     [Fact]
+    public void Pulisci_ScaricaForteDopoLaVoce_Tolta()
+    {
+        // Rumore "bianco" forte quanto la voce, attaccato alla fine: lo riconosco perché cambia segno di continuo.
+        var rnd = new Random(1);
+        var voce = Pcm((Tono, 1000));
+        var rumore = new short[F / 2];
+        for (int i = 0; i < rumore.Length; i++) rumore[i] = (short)rnd.Next(-7000, 7000);
+        var b = new byte[rumore.Length * 2]; Buffer.BlockCopy(rumore, 0, b, 0, b.Length);
+        var pulito = VoceGemini.PulisciPcm(voce.Concat(b).ToArray(), F);
+        Assert.InRange(Ms(pulito), 1000, 1320);
+    }
+
+    [Fact]
+    public async Task Voce_TroppeRichieste_AspettaERiprovaLoStessoModello()
+    {
+        int n = 0;
+        var pcm = Pcm((Tono, 300));
+        var g = new Gestore((_, _) => ++n == 1
+            ? new HttpResponseMessage((System.Net.HttpStatusCode)429) { Headers = { RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMilliseconds(10)) } }
+            : Json(new JObject { ["candidates"] = new JArray { new JObject { ["content"] = new JObject { ["parts"] = new JArray {
+                new JObject { ["inlineData"] = new JObject { ["mimeType"] = "audio/L16;rate=24000", ["data"] = Convert.ToBase64String(pcm) } } } } } } }.ToString()));
+        var wav = await new VoceGemini(new HttpClient(g), "k", new[] { "tts1", "tts2" }).LeggiAsync("Domanda?");
+        Assert.NotNull(wav);
+        Assert.All(g.Viste, v => Assert.EndsWith("/tts1:generateContent", v.R.RequestUri!.ToString()));
+    }
+
+    [Fact]
     public void Voce_DiBaseMaschile_Charon()
     {
         var g = new Gestore((_, _) => Json("{\"candidates\":[]}"));

@@ -1,5 +1,5 @@
-Manrope
-Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Roboto
+Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 Il testo completo della licenza è in harness/valutazione/fonts/OFL.txt.

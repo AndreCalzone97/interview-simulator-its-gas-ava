@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interview Simulator — prova del colloquio</title>
-<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -57,12 +57,12 @@
   <section class="stage" id="config" aria-labelledby="t-config">
     <div class="vetro config">
       <h1 id="t-config">Prepara il tuo colloquio</h1>
-      <p class="lead">Quattro passi brevi. Servono al recruiter per fare domande adatte a te e al report per darti consigli utili.</p>
+      <p class="lead" id="lead">Quattro passi brevi. Servono al recruiter per fare domande adatte a te e al report per darti consigli utili.</p>
       <ol class="passi" id="passi">
         <li><button type="button" data-vai="1">Partenza</button></li>
         <li><button type="button" data-vai="2">Chi sei</button></li>
         <li><button type="button" data-vai="3">Cosa porti</button></li>
-        <li><button type="button" data-vai="4">Obiettivo</button></li>
+        <li><button type="button" data-vai="4" id="nomePasso4">Obiettivo</button></li>
       </ol>
 
       <div class="passo" data-passo="1">
@@ -122,10 +122,12 @@
       </div>
 
       <div class="passo" data-passo="4" hidden>
-        <h2 tabindex="-1">Il tuo obiettivo</h2>
-        <div class="segmenti obiettivi" role="radiogroup" aria-label="Obiettivo" id="obiettivi"></div>
+        <h2 tabindex="-1" id="titoloPasso4">Il tuo obiettivo</h2>
+        <!-- Con un profilo demo questi campi sono già decisi: li nascondo e resta solo la scheda del profilo. -->
+        <div class="solo-manuale"><div class="segmenti obiettivi" role="radiogroup" aria-label="Obiettivo" id="obiettivi"></div></div>
+        <section class="scheda-profilo" id="riepilogo" aria-label="Riepilogo del profilo"></section>
         <div class="griglia2">
-          <label class="campo"><span>In parole tue (facoltativo)</span><input id="obiettivoLibero" maxlength="300"></label>
+          <label class="campo solo-manuale"><span>In parole tue (facoltativo)</span><input id="obiettivoLibero" maxlength="300"></label>
           <div class="campo"><span id="l-durata">Quante domande?</span>
             <div class="segmenti" role="radiogroup" aria-labelledby="l-durata">
               <label><input type="radio" name="durata" value="4" checked><span>4 · breve</span></label>
@@ -133,7 +135,6 @@
               <label><input type="radio" name="durata" value="6"><span>6 · completo</span></label>
             </div></div>
         </div>
-        <dl class="riepilogo" id="riepilogo"></dl>
         <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento: le mie risposte vengono usate (e, con Gemini collegato, inviate a Google) solo per preparare il mio riscontro.</span></label>
       </div>
 
@@ -246,6 +247,7 @@
         </div>
         <section class="obiettivo" id="boxObiettivo"><h2>Il tuo obiettivo</h2><p id="collegamento"></p></section>
         <section class="obiettivo" id="boxPassi"><h2>Il prossimo passo</h2><ul id="prossimiPassi"></ul></section>
+        <p class="incoraggiamento" id="incoraggiamento" hidden></p>
         <details class="domande"><summary>Rileggi domande e risposte</summary><ol id="elencoDomande"></ol></details>
         <div class="azioni">
           <a class="secondario" id="dl-pdf" download><svg class="ico"><use href="#i-scarica"/></svg>Scarica il riepilogo (PDF)</a>

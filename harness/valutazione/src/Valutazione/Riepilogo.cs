@@ -38,6 +38,8 @@ namespace InterviewSimulator.Valutazione
             Sezione(b, "Punti di forza", report.PuntiForza);
             Sezione(b, "Passi per migliorare", report.Miglioramenti);
 
+            if (report.Incoraggiamento.Length > 0) b.Add(new Blocco(TipoBlocco.Paragrafo, report.Incoraggiamento));
+
             b.Add(new Blocco(TipoBlocco.Sezione, "Domande e risposte"));
             var n = 0;
             foreach (var t in turni)

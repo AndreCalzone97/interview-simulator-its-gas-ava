@@ -227,6 +227,34 @@ public class ReportTests
         Assert.Equal("Racconti bene i progetti e lavori con ordine.", r.Sintesi);
     }
 
+    [Theory]
+    [InlineData("maschile", 8, "Bravo")]
+    [InlineData("femminile", 7, "Brava")]
+    [InlineData("neutra", 7, "Ben fatto")]
+    [InlineData("femminile", 4, "sicura")]
+    public void Incoraggiamento_DiRiserva_NellaFormaGiusta(string forma, int voto, string atteso)
+    {
+        var esito = new EsitoVoto { Voto = voto, Livello = voto >= 8 ? "pronto" : voto >= 6 ? "quasi pronto" : "da preparare", RisposteValutate = 4 };
+        var frase = ReportRiserva.Incoraggiamento(esito, forma);
+        Assert.Contains(atteso, frase);
+        Assert.DoesNotContain("pront", frase);
+        Assert.InRange(frase.Length, 20, ControlliReport.LunghezzaMassimaIncoraggiamento);
+    }
+
+    [Fact]
+    public async Task Incoraggiamento_DalModello_SeCitaIlVotoUsoQuelloDiRiserva()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var json = JObject.Parse(OutputModello(3));
+        json["incoraggiamento"] = "Con un 7/10 sei sulla buona strada!";
+        var r = await new GeneratoreReport(new FakeModelClient(json.ToString()), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.DoesNotContain("/10", r.Incoraggiamento);
+        Assert.False(string.IsNullOrWhiteSpace(r.Incoraggiamento));
+        json["incoraggiamento"] = "Brava, hai idee chiare: continua ad allenarti sugli esempi tecnici.";
+        r = await new GeneratoreReport(new FakeModelClient(json.ToString()), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.Equal("Brava, hai idee chiare: continua ad allenarti sugli esempi tecnici.", r.Incoraggiamento);
+    }
+
     [Fact]
     public void Sintesi_TroppoLunga_Errore()
     {

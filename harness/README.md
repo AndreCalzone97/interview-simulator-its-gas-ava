@@ -27,7 +27,7 @@ flowchart LR
 
 ## Cosa vede lo studente alla fine
 
-- Un **commento finale** di due o tre frasi su com'è andato il colloquio, letto ad alta voce dal recruiter.
+- Un **commento finale** di due o tre frasi su com'è andato il colloquio e una **frase di incoraggiamento**, letti ad alta voce dal recruiter.
 - Un **voto da 1 a 10** e un livello: *pronto*, *quasi pronto* o *da preparare*.
 - Per ogni criterio, **da 1 a 5 stelle** (anche mezze).
 - Almeno **3 punti di forza** e **3 passi per migliorare**, con consigli pratici. Ognuno è legato a una sua risposta.

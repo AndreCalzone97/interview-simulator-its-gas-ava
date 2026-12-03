@@ -30,6 +30,8 @@ namespace InterviewSimulator.Valutazione.Modelli
         public string FraseVoto { get; set; } = "";
         // Un commento complessivo di una o due frasi su com'è andato il colloquio: la prima cosa che lo studente legge.
         public string Sintesi { get; set; } = "";
+        // L'ultima frase del report: un incoraggiamento sincero e costruttivo, né severo né troppo generoso.
+        public string Incoraggiamento { get; set; } = "";
         public List<GiudizioCriterio> GiudiziCriteri { get; set; } = new List<GiudizioCriterio>();
         public List<PuntoReport> PuntiForza { get; set; } = new List<PuntoReport>();
         public List<PuntoReport> Miglioramenti { get; set; } = new List<PuntoReport>();

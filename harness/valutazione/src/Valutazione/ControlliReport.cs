@@ -15,6 +15,7 @@ namespace InterviewSimulator.Valutazione
         public const int LunghezzaMassima = 3000;
         // La sintesi è il commento che il recruiter legge ad alta voce: due o tre frasi (3-4 righe), non un secondo report.
         public const int LunghezzaMassimaSintesi = 480;
+        public const int LunghezzaMassimaIncoraggiamento = 240;
 
         // Riconosco sia "7/10" sia "7 su 10"; il (?<!\d) evita di leggere "110/10" come 10.
         private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su|out\s+of)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -63,6 +64,9 @@ namespace InterviewSimulator.Valutazione
             if (r.Sintesi.Length > LunghezzaMassimaSintesi)
                 errori.Add($"La sintesi è troppo lunga (oltre {LunghezzaMassimaSintesi} caratteri): servono due o tre frasi.");
 
+            if (r.Incoraggiamento.Length > LunghezzaMassimaIncoraggiamento)
+                errori.Add($"L'incoraggiamento finale è troppo lungo (oltre {LunghezzaMassimaIncoraggiamento} caratteri): basta una frase.");
+
             if (testi.Sum(t => t.Length) > LunghezzaMassima)
                 errori.Add($"Il report è troppo lungo (oltre {LunghezzaMassima} caratteri).");
 
@@ -78,6 +82,7 @@ namespace InterviewSimulator.Valutazione
             foreach (var s in r.ProssimiPassi) yield return s;
             // La sintesi va per ultima: la frase del voto deve restare la prima (la controllo a parte).
             yield return r.Sintesi;
+            yield return r.Incoraggiamento;
         }
 
         // Riporto ogni forma trovata al nome ufficiale del livello ("quasi pronta" -> "quasi pronto").

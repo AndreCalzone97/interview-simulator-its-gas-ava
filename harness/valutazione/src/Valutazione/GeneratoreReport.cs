@@ -38,7 +38,7 @@ namespace InterviewSimulator.Valutazione
         {
             // Senza nessuna risposta valutata non c'è nulla da far scrivere al modello: uso subito il report di riserva.
             if (esito.RisposteValutate == 0)
-                return ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica);
+                return ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica, profilo.Forma);
 
             var messaggio = CostruisciMessaggio(profilo, turni, valutazioni, esito, rubrica);
             for (var tentativo = 1; tentativo <= 2; tentativo++)
@@ -60,8 +60,13 @@ namespace InterviewSimulator.Valutazione
                     // La sintesi viene letta ad alta voce subito dopo "Hai ottenuto N su 10, livello …": tolgo un eventuale
                     // saluto iniziale e, se ripete voto o livello o manca, uso quella calcolata dai punteggi (meglio semplice che doppia).
                     report.Sintesi = SenzaSaluto(report.Sintesi);
+                    var riserva = ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica, profilo.Forma);
                     if (report.Sintesi.Length == 0 || CitaVotoOLivello(report.Sintesi))
-                        report.Sintesi = ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica).Sintesi;
+                        report.Sintesi = riserva.Sintesi;
+                    // Stessa regola per l'incoraggiamento finale, che viene letto anch'esso ad alta voce.
+                    report.Incoraggiamento = SenzaSaluto(report.Incoraggiamento);
+                    if (report.Incoraggiamento.Length == 0 || CitaVotoOLivello(report.Incoraggiamento))
+                        report.Incoraggiamento = riserva.Incoraggiamento;
                     if (ControlliReport.Verifica(report, turni, esito).Count == 0)
                         return report;
                 }
@@ -79,7 +84,7 @@ namespace InterviewSimulator.Valutazione
                     // Errore di rete o JSON strano: non blocco il simulatore, passo al tentativo successivo o alla riserva.
                 }
             }
-            return ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica);
+            return ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica, profilo.Forma);
         }
 
         private static readonly Regex Saluto = new Regex(@"^\s*(ciao|salve|buongiorno|buonasera)\b[^,.!]{0,30}[,.!]\s*", RegexOptions.IgnoreCase);
@@ -135,6 +140,7 @@ namespace InterviewSimulator.Valutazione
             Parziale = esito.Parziale,
             FraseVoto = LetturaJson.Testo(j["frase_voto"]) ?? "",
             Sintesi = LetturaJson.Testo(j["sintesi"])?.Trim() ?? "",
+            Incoraggiamento = LetturaJson.Testo(j["incoraggiamento"])?.Trim() ?? "",
             CollegamentoObiettivo = LetturaJson.Testo(j["collegamento_obiettivo"]) ?? "",
             GiudiziCriteri = (j["giudizi_criteri"] as JArray)?.OfType<JObject>()
                 .Select(g => new GiudizioCriterio { Criterio = LetturaJson.Testo(g["criterio"]) ?? "", Giudizio = LetturaJson.Testo(g["giudizio"]) ?? "" }).ToList()

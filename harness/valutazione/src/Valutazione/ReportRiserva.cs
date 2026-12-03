@@ -16,7 +16,7 @@ namespace InterviewSimulator.Valutazione
         private const int MaxTesto = 200;
         private static readonly Regex VotiNelTesto = new Regex(@"\d+\s*(?:/|su)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static Report Costruisci(IReadOnlyList<Turno> turni, IReadOnlyList<ValutazioneTurno> valutazioni, EsitoVoto esito, Rubrica rubrica)
+        public static Report Costruisci(IReadOnlyList<Turno> turni, IReadOnlyList<ValutazioneTurno> valutazioni, EsitoVoto esito, Rubrica rubrica, string forma = "neutra")
         {
             var criteri = rubrica.Criteri.ToDictionary(c => c.Id);
             var turniEsistenti = new HashSet<string>(turni.Select(t => t.Id));
@@ -60,6 +60,7 @@ namespace InterviewSimulator.Valutazione
                     Consiglio = ConsiglioPerSalire(criteri[x.P.Criterio], x.P.Punteggio!.Value)
                 }).ToList(),
                 Sintesi = Sintesi(esito, punteggi.Select(x => x.P).ToList(), criteri),
+                Incoraggiamento = Incoraggiamento(esito, forma),
                 ProssimiPassi = { "Ti consiglio di rileggere le tue risposte nel riepilogo e di riprovare le domande più difficili." },
                 Parziale = esito.Parziale,
                 DiRiserva = true
@@ -86,6 +87,20 @@ namespace InterviewSimulator.Valutazione
             return medie.Count > 1 && medie[0].Media > medie[^1].Media
                 ? $"{inizio} Il punto più forte è {medie[0].Nome}; quello su cui lavorare è {medie[^1].Nome}. Nel riepilogo trovi i consigli domanda per domanda."
                 : $"{inizio} Per salire, porta esempi concreti presi dai tuoi progetti e spiega cosa hai fatto tu.";
+        }
+
+        // Incoraggiamento di riserva: una frase per fascia di risultato, nella forma grammaticale scelta dallo studente.
+        // Tono: sincero e costruttivo; evito "pronto/pronta" per non confondermi con i nomi dei livelli.
+        public static string Incoraggiamento(EsitoVoto esito, string forma)
+        {
+            string F(string m, string f, string n) => forma == "maschile" ? m : forma == "femminile" ? f : n;
+            if (esito.Parziale || esito.Voto is null)
+                return "Grazie per averci provato: la prossima volta prenditi qualche secondo in più per ogni risposta e vedrai la differenza.";
+            return esito.Voto >= 8
+                ? F("Bravo, ottimo lavoro: porta la stessa calma e gli stessi esempi al colloquio vero.", "Brava, ottimo lavoro: porta la stessa calma e gli stessi esempi al colloquio vero.", "Ottimo lavoro: porta la stessa calma e gli stessi esempi al colloquio vero.")
+                : esito.Voto >= 6
+                ? F("Bravo, la strada è quella giusta: con qualche esempio in più farai la differenza.", "Brava, la strada è quella giusta: con qualche esempio in più farai la differenza.", "Ben fatto, la strada è quella giusta: con qualche esempio in più farai la differenza.")
+                : F("Non scoraggiarti: ogni prova ti rende più sicuro, e hai già le basi da cui partire.", "Non scoraggiarti: ogni prova ti rende più sicura, e hai già le basi da cui partire.", "Non scoraggiarti: ogni prova aggiunge sicurezza, e hai già le basi da cui partire.");
         }
 
         // Scelgo prima un punto per ciascun criterio non ancora usato; se non bastano, completo con gli altri nell'ordine dato.

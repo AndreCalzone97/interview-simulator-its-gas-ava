@@ -56,6 +56,7 @@ namespace InterviewSimulator.Valutazione.Modello
                 }
             };
 
+            bool riprovato = false;
             foreach (var modello in _modelli)
             {
                 try
@@ -68,19 +69,40 @@ namespace InterviewSimulator.Valutazione.Modello
                     richiesta.Headers.Add("x-goog-api-key", _chiave);
                     using var risposta = await _http.SendAsync(richiesta, ct).ConfigureAwait(false);
                     if ((int)risposta.StatusCode is 401 or 403) return null;
+                    // Troppe richieste al minuto: aspetto un poco e riprovo una volta sola con lo stesso modello,
+                    // così la domanda viene letta con la stessa voce invece di passare a quella del browser.
+                    if ((int)risposta.StatusCode == 429 && !riprovato)
+                    {
+                        riprovato = true;
+                        var attesa = risposta.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(3);
+                        await Task.Delay(attesa > AttesaMassima ? AttesaMassima : attesa, ct).ConfigureAwait(false);
+                        using var secondo = new HttpRequestMessage(HttpMethod.Post, _base + modello + ":generateContent")
+                        { Content = new StringContent(corpo.ToString(Formatting.None), Encoding.UTF8, "application/json") };
+                        secondo.Headers.Add("x-goog-api-key", _chiave);
+                        using var r2 = await _http.SendAsync(secondo, ct).ConfigureAwait(false);
+                        if (r2.IsSuccessStatusCode && await DaRisposta(r2).ConfigureAwait(false) is byte[] wav2) return wav2;
+                        continue;
+                    }
                     if (!risposta.IsSuccessStatusCode) continue;
-                    var dati = JObject.Parse(await risposta.Content.ReadAsStringAsync().ConfigureAwait(false)).SelectToken("candidates[0].content.parts[0].inlineData");
-                    var base64 = (string?)dati?["data"];
-                    if (string.IsNullOrEmpty(base64)) continue;
-                    var frequenza = FrequenzaDa((string?)dati!["mimeType"]);
-                    var pulito = PulisciPcm(Convert.FromBase64String(base64!), frequenza);
-                    if (pulito.Length == 0) continue; // solo silenzio: provo il modello successivo
-                    return ComeWav(pulito, frequenza);
+                    if (await DaRisposta(risposta).ConfigureAwait(false) is byte[] wav) return wav;
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception) { /* provo il modello successivo */ }
             }
             return null;
+        }
+
+        public static readonly TimeSpan AttesaMassima = TimeSpan.FromSeconds(6);
+
+        // Dalla risposta di Gemini prendo l'audio PCM, lo pulisco e lo avvolgo in WAV; null se manca o è solo silenzio.
+        private static async Task<byte[]?> DaRisposta(HttpResponseMessage risposta)
+        {
+            var dati = JObject.Parse(await risposta.Content.ReadAsStringAsync().ConfigureAwait(false)).SelectToken("candidates[0].content.parts[0].inlineData");
+            var base64 = (string?)dati?["data"];
+            if (string.IsNullOrEmpty(base64)) return null;
+            var frequenza = FrequenzaDa((string?)dati!["mimeType"]);
+            var pulito = PulisciPcm(Convert.FromBase64String(base64!), frequenza);
+            return pulito.Length == 0 ? null : ComeWav(pulito, frequenza);
         }
 
         // Il tipo è del tipo "audio/L16;codec=pcm;rate=24000": leggo la frequenza, di base 24000 Hz.
@@ -106,18 +128,26 @@ namespace InterviewSimulator.Valutazione.Modello
             // Misuro il volume a finestre di 10 ms: un singolo campione è troppo "nervoso" per decidere cosa è voce.
             int finestra = Math.Max(1, frequenza / 100);
             int finestre = (n + finestra - 1) / finestra;
+            // Per ogni finestra misuro anche quante volte l'onda passa per lo zero: la voce (vocali) ci passa poche volte,
+            // un fruscio o una scarica moltissime. È il modo più semplice per distinguere "voce" da "rumore" senza librerie.
             var volume = new double[finestre];
+            var incroci = new double[finestre];
             for (int f = 0; f < finestre; f++)
             {
-                double somma = 0; int da = f * finestra, a = Math.Min(n, da + finestra);
-                for (int i = da; i < a; i++) somma += (double)c[i] * c[i];
+                double somma = 0; int zeri = 0, da = f * finestra, a = Math.Min(n, da + finestra);
+                for (int i = da; i < a; i++)
+                {
+                    somma += (double)c[i] * c[i];
+                    if (i > da && (c[i] >= 0) != (c[i - 1] >= 0)) zeri++;
+                }
                 volume[f] = Math.Sqrt(somma / (a - da));
+                incroci[f] = (double)zeri / Math.Max(1, a - da - 1);
             }
             // La soglia dipende anche dal volume tipico della voce: un fruscio può superare la soglia fissa,
             // ma resta molto più debole della voce. Uso il 15% del volume mediano delle finestre "sonore".
             var sonore = volume.Where(v => v > SogliaVoce).OrderBy(v => v).ToList();
             double soglia = sonore.Count == 0 ? SogliaVoce : Math.Max(SogliaVoce, 0.15 * sonore[sonore.Count / 2]);
-            var forte = volume.Select(v => v > soglia).ToArray();
+            var forte = volume.Select((v, f) => v > soglia && incroci[f] < IncrociRumore).ToArray();
 
             // Scorro le finestre dalla fine: tolgo il silenzio finale e, se trovo un pezzo breve (meno di 0,6 s)
             // separato dal resto da una pausa di almeno 0,25 s, lo considero rumore e tolgo anche quello.
@@ -146,6 +176,9 @@ namespace InterviewSimulator.Valutazione.Modello
             Buffer.BlockCopy(c, 0, esito, 0, campioni * 2);
             return esito;
         }
+
+        // Oltre questa frequenza di passaggi per lo zero (sul totale dei campioni) una finestra è rumore e non voce.
+        private const double IncrociRumore = 0.3;
 
         // Sotto questo volume medio (su 32767) una finestra la considero silenzio: circa -44 dB, sopra il fruscio di fondo.
         private const double SogliaVoce = 200;
