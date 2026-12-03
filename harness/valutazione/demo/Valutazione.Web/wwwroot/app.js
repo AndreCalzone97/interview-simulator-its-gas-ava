@@ -1,4 +1,4 @@
-// app.js — bozza del simulatore di colloquio (Ruolo C).
+// app.js — simulatore di colloquio nel browser (Ruolo C).
 // Tre tappe: preparazione (quattro passi), colloquio, risultato. I testi del server e dello studente li inserisco
 // sempre con textContent, mai come HTML. La dettatura registra la voce e la fa trascrivere a Gemini, così funziona
 // in ogni browser; senza chiave uso la dettatura del browser dove c'è, altrimenti suggerisco Win+H.

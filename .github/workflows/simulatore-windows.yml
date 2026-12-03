@@ -1,4 +1,4 @@
-# Pacchetto Windows del simulatore web (bozza).
+# Pacchetto Windows del simulatore web.
 # A ogni push che tocca harness/valutazione preparo uno zip con InterviewSimulator.exe: si scarica dalla pagina
 # "Actions" di GitHub, si estrae e si avvia con un doppio clic, senza installare .NET e senza PowerShell.
 # Nessuna chiave qui: la chiave Gemini si incolla nella pagina del simulatore e resta solo in memoria sul PC.
@@ -32,7 +32,7 @@ jobs:
       - name: Istruzioni nello zip
         run: |
           cat > pacchetto/InterviewSimulator/LEGGIMI.txt <<'TXT'
-          Interview Simulator - simulatore di colloquio (bozza, dati di prova inventati)
+          Interview Simulator - simulatore di colloquio (dati di prova inventati)
 
           1. Estrai tutta la cartella (non avviare il programma dall'interno dello zip).
           2. Doppio clic su InterviewSimulator.exe. Se Windows mostra "PC protetto da Windows":

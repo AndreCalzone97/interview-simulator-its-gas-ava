@@ -1,6 +1,6 @@
 // Recruiter.cs
-// In questo file preparo le domande del recruiter per il simulatore web. È una BOZZA: le domande vere le genererà
-// l'harness dei ruoli A e B. Qui uso un piano fisso di fasi (accoglienza, motivazione, tecnica, approfondimento,
+// In questo file preparo le domande del recruiter per il simulatore web. È una versione di partenza, pensata per essere
+// sostituita dalla parte conversazione (ruoli A e B) senza toccare la valutazione. Qui uso un piano fisso di fasi (accoglienza, motivazione, tecnica, approfondimento,
 // su di sé, chiusura) e chiedo a Gemini di scrivere la domanda adatta al profilo; senza AI uso domande già scritte.
 // Ho tenuto il piano nel codice perché è semplice da leggere e da sostituire quando arriva il lavoro dei colleghi.
 

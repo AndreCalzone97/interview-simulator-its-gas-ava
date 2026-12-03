@@ -9,3 +9,12 @@ secrets*
 # Output generati
 harness/valutazione/out/
 /out/
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# File locali di editor e strumenti
+.vs/
+.vscode/
+*.user
+node_modules/

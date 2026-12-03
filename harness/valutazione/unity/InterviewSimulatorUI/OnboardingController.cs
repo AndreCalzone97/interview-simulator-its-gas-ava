@@ -2,8 +2,8 @@
 // In questo file collego la schermata iniziale (Onboarding.uxml) alla libreria di valutazione: elenco dei profili
 // salvati, dati dello studente, lettura del CV, paure e obiettivo, consensi. Alla fine controllo il profilo con
 // ValidatoreProfilo, lo salvo se lo studente lo chiede e avviso chi gestisce il colloquio con l'evento ProfiloPronto.
-// È una base da completare con il team AVA: la scelta del file PDF dipende dalla piattaforma, quindi la lascio
-// come funzione da collegare (ScegliPdf) invece di legarmi a un plugin preciso.
+// La scelta del file PDF dipende dalla piattaforma (PC, visore, web), quindi la lascio come punto di collegamento
+// per il team AVA (ScegliPdf) invece di legarmi a un plugin preciso.
 
 #nullable enable
 using System;

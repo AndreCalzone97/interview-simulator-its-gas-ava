@@ -23,7 +23,7 @@ function Fine($codice) {
 }
 
 Write-Host ''
-Write-Host '  Interview Simulator - preparazione del simulatore web (bozza)' -ForegroundColor White
+Write-Host '  Interview Simulator - preparazione del simulatore web' -ForegroundColor White
 
 # 1. Programmi necessari --------------------------------------------------------------------------
 Passo '1/4  Controllo i programmi necessari'

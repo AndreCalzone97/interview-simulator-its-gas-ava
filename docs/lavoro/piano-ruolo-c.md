@@ -253,4 +253,4 @@
 
 - [ ] **Step 1:** aggiorna i due documenti con lo stato reale della parte di Andrea (togli "previsto" da ciò che esiste). Tono umile. Nessun altro documento nuovo.
 - [ ] **Step 2:** prova ogni comando citato nella scheda tecnica; segna i non verificabili.
-- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR in bozza verso `main` (la commessa chiede la revisione di un altro membro del gruppo).
+- [ ] **Step 3:** subagente `revisore-valutazione` su tutto il branch → OK; aggiorna TASKS.md; commit e push; PR verso `main` (la commessa chiede la revisione di un altro membro del gruppo).

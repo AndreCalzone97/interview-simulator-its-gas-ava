@@ -27,7 +27,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/src/` | il codice |
 | `valutazione/tests/` | test e casi di prova |
 | `valutazione/demo/` | un colloquio di prova da terminale (`Valutazione.Demo`), il simulatore web da provare sul PC (`Valutazione.Web`) e lo script di avvio per Windows |
-| `valutazione/unity/` | base delle schermate Unity (inizio e report), da completare con il team AVA |
+| `valutazione/unity/` | schermate Unity (inizio e report), pronte da inserire nel progetto del team AVA |
 | `valutazione/fonts/` | font Carlito per il PDF, con licenza |
 
 ## Componenti principali
@@ -95,11 +95,13 @@ Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di person
 
 ## Nota per il team AVA — parte di valutazione e report (Andrea)
 
-La parte GenAI fornisce a Unity il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
+La parte GenAI fornisce al programma del team AVA il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
+
+**Unity o Unreal.** La libreria è in C# compatibile con Unity e si inserisce così com'è. Su Jira le attività del team AVA parlano di Unreal: in quel caso il collegamento passa dal simulatore web, che offre già le stesse funzioni come indirizzi locali (`/api/colloquio`, `/api/colloquio/{id}/risposta`, `/api/colloquio/{id}/concludi`, `/api/colloquio/{id}/riepilogo.pdf`), chiamabili da Unreal con richieste HTTP. La scelta va confermata con il team AVA.
 
 Nota per chi integra in Unity: le chiamate al modello sono asincrone. Se il codice Unity le attende con `await` (senza `ConfigureAwait(false)`), Unity lo riporta da solo sul thread principale e si può aggiornare la grafica subito dopo. Serve attenzione solo se si usano thread propri o `Task.Run`.
 
-**Base delle schermate (da completare con il team AVA).** In `valutazione/unity/InterviewSimulatorUI/` ci sono la schermata iniziale e quella del report in UI Toolkit: `Onboarding.uxml`, `Report.uxml`, gli stili (`Comune.uss`, `Onboarding.uss`, `Report.uss`) e due controller C# (`OnboardingController`, `ReportController`). Le ho controllate solo compilando il C# fuori da Unity: vanno aperte e provate nell'Editor. Per usarle:
+**Schermate Unity, pronte da inserire.** In `valutazione/unity/InterviewSimulatorUI/` ci sono la schermata iniziale e quella del report in UI Toolkit: `Onboarding.uxml`, `Report.uxml`, gli stili (`Comune.uss`, `Onboarding.uss`, `Report.uss`) e due controller C# (`OnboardingController`, `ReportController`). Le ho controllate solo compilando il C# fuori da Unity: vanno aperte e provate nell'Editor. Per usarle:
 
 1. Copiare la cartella in `Assets/UI/` e la libreria (DLL di `Valutazione` con Newtonsoft.Json e PdfPig) in `Assets/Plugins/`.
 2. Copiare `config/`, `prompts/` e `fonts/` in `Assets/StreamingAssets/valutazione/`.
@@ -160,7 +162,7 @@ dotnet run --project harness/valutazione/demo/Valutazione.Web
 
 Senza opzioni la demo da terminale usa un modello finto (nessuna chiave). Con `-- --reale` usa Gemini e legge la chiave da `GEMINI_API_KEY`. I file finiscono in `out/`: `riepilogo.txt`, `riepilogo.docx`, `riepilogo.pdf`, `report.json`, `audit.jsonl`.
 
-## Simulatore web (bozza da provare sul PC)
+## Simulatore web (da provare sul PC)
 
 Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto il percorso prima di avere le schermate Unity: preparazione, colloquio con il recruiter, risultato. Si apre nel browser su `http://localhost:5080` (se la porta è occupata usa la successiva, fino a 5090).
 
@@ -184,9 +186,9 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 - **Risultato:** voto, livello, media per criterio (su 4), cosa funziona e cosa migliorare (ognuno legato alla sua domanda), il prossimo passo, domande e risposte, riepilogo da scaricare in PDF, Word o testo. Se il report non riesce compare "Riprova", senza perdere il colloquio.
 - **Registro di controllo** in `%LOCALAPPDATA%\InterviewSimulator\audit.jsonl` (non nella cartella del progetto, che Windows può proteggere): se non si riesce a scrivere, il report viene mostrato lo stesso.
 - **Sicurezza locale:** il programma risponde solo a `localhost`, accetta la dettatura solo come audio WAV e una risposta alla volta per colloquio (un doppio invio non crea due turni).
-- **Le domande sono una bozza** (`Recruiter.cs` e prompt `domande-bozza.md` 0.3.0: italiano con i termini tecnici in inglese, frasi facili da leggere ad alta voce, nessun saluto; il recruiter riceve tutte le risposte già date, al massimo 6 e accorciate, per non richiedere cose già dette e collegarsi all'ultima risposta. Un "Benvenuto!" scritto dal modello viene tolto: il saluto con il nome lo fa la pagina e lo legge anche la voce). Vanno sostituite dall'harness dei ruoli A e B. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
+- **Domande del recruiter: versione di partenza** (`Recruiter.cs` e prompt `domande-recruiter.md` 0.3.1: italiano con i termini tecnici in inglese, frasi facili da leggere ad alta voce, nessun saluto; il recruiter riceve tutte le risposte già date, al massimo 6 e accorciate, per non richiedere cose già dette e collegarsi all'ultima risposta. Un "Benvenuto!" scritto dal modello viene tolto: il saluto con il nome lo fa la pagina e lo legge anche la voce). Si possono sostituire con quelle della parte conversazione (ruoli A e B) senza toccare la valutazione. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
 - **Chiamate a Gemini per colloquio:** circa 9 con 4 domande, 13 con 6, più una per ogni risposta dettata.
-- **Grafica:** pannelli di vetro sopra un ufficio low-poly (giorno o sera secondo il tema del sistema), generato come SVG statico da `strumenti/genera_scena.py` (circa 41 KB: pavimento a listelli, nuvole e finestre accese in città, orologio, oggetti sulla scrivania, ombre morbide): segnaposto della scena Unity. Recruiter low-poly con viso a facce in tre toni, occhi con iride e riflesso, sopracciglia, orecchie, capelli a facce e giacca con revers; sbatte le palpebre ogni tanto e muove la bocca quando parla (le animazioni si spengono se il sistema chiede meno movimento). Interruttori con traccia ben visibile anche da spenti e segno di spunta da accesi. Font Roboto (licenza OFL, incluso nel programma, circa 70 KB), testi di base a 17 px e note ad almeno 15 px. Controllo con `impeccable detect`: nessun problema segnalato.
+- **Grafica:** pannelli di vetro sopra un ufficio low-poly (giorno o sera secondo il tema del sistema), generato come SVG statico da `strumenti/genera_scena.py` (circa 41 KB: pavimento a listelli, nuvole e finestre accese in città, orologio, oggetti sulla scrivania, ombre morbide): in attesa della scena 3D del team AVA. Recruiter low-poly con viso a facce in tre toni, occhi con iride e riflesso, sopracciglia, orecchie, capelli a facce e giacca con revers; sbatte le palpebre ogni tanto e muove la bocca quando parla (le animazioni si spengono se il sistema chiede meno movimento). Interruttori con traccia ben visibile anche da spenti e segno di spunta da accesi. Font Roboto (licenza OFL, incluso nel programma, circa 70 KB), testi di base a 17 px e note ad almeno 15 px. Controllo con `impeccable detect`: nessun problema segnalato.
 - **Pannello "Collega Gemini":** più piccolo; si chiude da solo dopo il collegamento, con Esc o con un clic fuori, così non copre il report.
 - **Report:** l'incoraggiamento sta subito sotto il commento finale, in alto.
 - **Profili demo:** scelto il profilo si passa subito alla scheda riepilogo (nome, corso, anno, preparazione, estratto del CV, punti di forza, preoccupazioni, obiettivo) e si parte; i passi da compilare compaiono solo per "CV di test" e "Senza CV". Con un CV di test nome, iniziale e corso arrivano dal CV.
@@ -203,7 +205,7 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 
 ## Decisioni ancora aperte
 
-- Conferma di Unity e di come la demo verrà avviata (eseguibile o altro), con il team AVA.
+- Motore del team AVA: Unity (nelle nostre istruzioni) o Unreal (nelle attività Jira di AVA), e come verrà avviata la demo. Cambia il modo di collegarsi, non la valutazione.
 - Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B). Oggi `Turno` ha id, fase, tipo di domanda, domanda e risposta.
 - Le risposte arrivano solo a voce (trascritte) o anche da tastiera? Cambia quanto servono alcune protezioni.
 - Demo del 15 dicembre con o senza chiave Gemini (qualità della voce contro stabilità), vedi *Limite della voce di Gemini*.

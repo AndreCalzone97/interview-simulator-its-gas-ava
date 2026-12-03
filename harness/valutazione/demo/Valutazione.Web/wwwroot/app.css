@@ -1,4 +1,4 @@
-/* Interview Simulator — bozza web.
+/* Interview Simulator — simulatore web.
    Idea: pannelli di vetro sopra un ufficio low-poly (giorno o sera), come l'interfaccia starà sopra la scena Unity.
    Colori: blu del progetto per le azioni, ambra della lampada per voce e attenzione. Un solo movimento d'autore:
    il passaggio tra le tappe (sfocatura che si scioglie); il resto sono piccole risposte ai clic. */
@@ -56,7 +56,7 @@ input, textarea, select, button { font: inherit; color: inherit; caret-color: va
 .barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   padding: 10px max(4vw, 16px); background: var(--vetro); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--vetro-bordo); }
 .marchio { display: flex; align-items: center; gap: 8px; font-size: 17px; }
-.bozza { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--ambra-tenue); color: var(--ambra-testo); }
+.etichetta { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--ambra-tenue); color: var(--ambra-testo); }
 .tappe { display: flex; gap: 4px; list-style: none; margin: 0 auto; padding: 0; }
 .tappe li { font-size: 16px; font-weight: 600; color: var(--testo-2); padding: 6px 12px; border-radius: 99px; transition: background .4s var(--ease), color .4s var(--ease); }
 .tappe li[aria-current="step"] { background: var(--blu); color: var(--su-blu); }

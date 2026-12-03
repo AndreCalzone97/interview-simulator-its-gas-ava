@@ -58,10 +58,11 @@ Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno p
 | Profilo iniziale, CV e profili salvati | pronta e provata con test automatici |
 | Riepilogo in testo, Word e PDF | pronto |
 | Prova completa da terminale | pronta |
-| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | bozza pronta, anche come programma Windows senza installazione; le domande del recruiter sono provvisorie |
+| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione; le domande del recruiter sono una versione di partenza, sostituibile con quelle della parte conversazione |
 | Controllo automatico dei test su GitHub | attivo |
-| Schermate Unity (inizio e report) | base pronta, da completare e provare con il team AVA |
-| Conversazione e regole generali dell'AI | a cura di altri membri del gruppo GenAI |
+| Schermate Unity (inizio e report) | pronte da inserire nel progetto del team AVA |
+| Conversazione e regole generali dell'AI | parte di Luca e Alessandro (gruppo GenAI); una base è già nel simulatore web |
+| Recruiter 3D, ufficio e animazioni | parte del team AVA |
 
 Le cose non ancora fatte o non ancora provate sono scritte nella scheda tecnica.
 

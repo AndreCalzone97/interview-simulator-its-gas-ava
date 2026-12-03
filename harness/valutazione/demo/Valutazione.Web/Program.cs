@@ -2,7 +2,8 @@
 // In questo file c'è il simulatore web da provare sul PC: una piccola app locale che serve la pagina (wwwroot/) e
 // risponde alle sue richieste usando la libreria di valutazione. Flusso: configurazione → domande del recruiter →
 // valutazione, report e riepilogo da salvare. Con GEMINI_API_KEY usa Gemini; senza chiave usa domande e valutazioni
-// di prova, così la demo funziona anche offline. È una bozza: domande e interazioni arriveranno dall'harness (ruoli A e B).
+// di prova, così la demo funziona anche offline. Le domande sono una versione di partenza: si possono sostituire con quelle
+// della parte conversazione (ruoli A e B) senza toccare la valutazione.
 //
 // Avvio:  dotnet run --project harness/valutazione/demo/Valutazione.Web    (oppure il pacchetto Windows: InterviewSimulator.exe)
 // La chiave Gemini si può dare con la variabile GEMINI_API_KEY oppure incollarla nella pagina: resta solo in memoria.
@@ -44,7 +45,7 @@ var font = FontPdf.DaCartella(Path.Combine(baseDir, "fonts"));
 
 // Lo stato dell'AI si può cambiare mentre il programma è aperto (chiave incollata nella pagina):
 // lo tengo in un unico oggetto che sostituisco tutto insieme, così nessuna richiesta vede metà vecchio e metà nuovo.
-var promptDomande = Leggi("domande-bozza.md");
+var promptDomande = Leggi("domande-recruiter.md");
 var http = new HttpClient();
 StatoAi CreaStato(string? chiave)
 {
@@ -239,7 +240,7 @@ app.MapGet("/api/colloquio/{id}/riepilogo.{formato}", (string id, string formato
     };
 });
 
-Console.WriteLine($"Interview Simulator (bozza) pronto su {Indirizzo}");
+Console.WriteLine($"Interview Simulator pronto su {Indirizzo}");
 Console.WriteLine(ai.ConAi ? $"Modello: Gemini ({string.Join(", ", config.Modello.Modelli)})" : "Modalità di prova: puoi incollare la chiave Gemini direttamente nella pagina.");
 Console.WriteLine($"Registro di controllo: {cartellaOut}");
 Console.WriteLine("Per chiudere: Ctrl+C");

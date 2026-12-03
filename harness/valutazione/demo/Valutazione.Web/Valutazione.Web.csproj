@@ -19,7 +19,7 @@
     <None Include="../../prompts/**" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fonts/*.ttf" LinkBase="fonts" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../tests/cv/*.json" LinkBase="cv-test" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="domande-bozza.md;profili-demo.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="domande-recruiter.md;profili-demo.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

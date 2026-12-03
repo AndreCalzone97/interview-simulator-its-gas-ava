@@ -1,6 +1,6 @@
 # Prompt di partenza per i ruoli GenAI — Interview Simulator
 
-Bozza del 1 dicembre 2026, da rivedere con il team. Un prompt per ruolo; ognuno contiene già il contesto del progetto e si incolla da solo in qualsiasi assistente AI. L'assegnazione dei ruoli ai membri va confermata su Jira.
+Versione del 1 dicembre 2026, condivisa con il team. Un prompt per ruolo; ognuno contiene già il contesto del progetto e si incolla da solo in qualsiasi assistente AI. L'assegnazione dei ruoli ai membri va confermata su Jira.
 
 | Ruolo | Ambito | Issue Jira collegate |
 |---|---|---|

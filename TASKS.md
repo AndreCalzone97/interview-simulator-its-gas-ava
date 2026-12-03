@@ -18,9 +18,9 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 10. Prova completa da terminale
 - [x] 11. Controllo automatico su GitHub
 - [x] 12. Schermate Unity: inizio e report
-- [x] 13. README e scheda tecnica aggiornati, richiesta di revisione (PR in bozza)
+- [x] 13. README e scheda tecnica aggiornati, richiesta di revisione (PR aperta verso `main`)
 
-- [x] Simulatore web da provare sul PC (bozza): preparazione, colloquio scritto o a voce, risultato
+- [x] Simulatore web da provare sul PC: preparazione, colloquio scritto o a voce, risultato
 
 ## Come Team Leader GAS
 - [ ] Revisione finale (audit) del lavoro GenAI di tutto il gruppo, quando arrivano le parti di Luca e Alessandro
@@ -28,4 +28,4 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 ## Cosa mi serve dagli altri
 - Ruolo A (harness): formato dei turni del colloquio (id, fase, domanda, risposta).
 - Ruolo B (conversazione): il tipo di ogni domanda (motivazionale, su di sé, tecnica).
-- Team AVA: conferma di Unity e di come si avvia la demo.
+- Team AVA: conferma del motore (Unity o Unreal) e di come si avvia la demo; recruiter, ufficio e animazioni base (parla, ascolta, pensa).

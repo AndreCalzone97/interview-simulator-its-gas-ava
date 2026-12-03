@@ -1,6 +1,6 @@
 # Ruolo C — Profilo candidato, valutazione, audit e report: design
 
-Stato: **bozza da approvare** · 1 dicembre 2026 · Ruolo C (team GenAI, gruppo 8 CyberBulls)
+Stato: **applicato** nel branch `feat/ruolo-c-valutazione` · 1 dicembre 2026, aggiornato il 3 dicembre 2026 · Ruolo C (team GenAI, gruppo 8 CyberBulls)
 
 ## 1. Perché
 
