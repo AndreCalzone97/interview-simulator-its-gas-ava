@@ -57,6 +57,9 @@ namespace InterviewSimulator.Valutazione
 
                     // Ricostruisco il report dai campi del JSON. Voto e livello li prendo dal calcolo, anche se il modello ne scrive altri.
                     var report = DaJson(json, esito);
+                    // Se manca la sintesi, uso quella calcolata dai punteggi: meglio una frase semplice che nessuna.
+                    if (report.Sintesi.Length == 0)
+                        report.Sintesi = ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica).Sintesi;
                     if (ControlliReport.Verifica(report, turni, esito).Count == 0)
                         return report;
                 }
@@ -119,6 +122,7 @@ namespace InterviewSimulator.Valutazione
             Livello = esito.Livello,
             Parziale = esito.Parziale,
             FraseVoto = LetturaJson.Testo(j["frase_voto"]) ?? "",
+            Sintesi = LetturaJson.Testo(j["sintesi"])?.Trim() ?? "",
             CollegamentoObiettivo = LetturaJson.Testo(j["collegamento_obiettivo"]) ?? "",
             GiudiziCriteri = (j["giudizi_criteri"] as JArray)?.OfType<JObject>()
                 .Select(g => new GiudizioCriterio { Criterio = LetturaJson.Testo(g["criterio"]) ?? "", Giudizio = LetturaJson.Testo(g["giudizio"]) ?? "" }).ToList()

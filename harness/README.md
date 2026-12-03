@@ -27,6 +27,7 @@ flowchart LR
 
 ## Cosa vede lo studente alla fine
 
+- Un **commento breve** (una o due frasi) su com'è andato il colloquio.
 - Un **voto da 1 a 10** e un livello: *pronto*, *quasi pronto* o *da preparare*.
 - Almeno **3 punti di forza** e **3 passi per migliorare**, con consigli pratici. Ognuno è legato a una sua risposta.
 - Un collegamento con l'obiettivo e le preoccupazioni indicati all'inizio.

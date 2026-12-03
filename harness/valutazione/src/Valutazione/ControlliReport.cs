@@ -13,6 +13,8 @@ namespace InterviewSimulator.Valutazione
     {
         // Limito la lunghezza: un report troppo lungo non viene letto, soprattutto da uno studente agitato dopo il colloquio.
         public const int LunghezzaMassima = 3000;
+        // La sintesi è un commento al volo: una o due frasi, non un secondo report.
+        public const int LunghezzaMassimaSintesi = 320;
 
         // Riconosco sia "7/10" sia "7 su 10"; il (?<!\d) evita di leggere "110/10" come 10.
         private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su|out\s+of)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -57,6 +59,10 @@ namespace InterviewSimulator.Valutazione
                 if (livello != esito.Livello)
                     errori.Add($"Il report parla di livello \"{livello}\", ma il livello calcolato è \"{esito.Livello ?? "assente"}\".");
 
+            // Se il modello dimentica la sintesi non scarto il report: la scrive il programma (vedi GeneratoreReport).
+            if (r.Sintesi.Length > LunghezzaMassimaSintesi)
+                errori.Add($"La sintesi è troppo lunga (oltre {LunghezzaMassimaSintesi} caratteri): servono una o due frasi.");
+
             if (testi.Sum(t => t.Length) > LunghezzaMassima)
                 errori.Add($"Il report è troppo lungo (oltre {LunghezzaMassima} caratteri).");
 
@@ -70,6 +76,8 @@ namespace InterviewSimulator.Valutazione
             foreach (var g in r.GiudiziCriteri) yield return g.Giudizio;
             foreach (var p in r.PuntiForza.Concat(r.Miglioramenti)) { yield return p.Testo; yield return p.Consiglio; }
             foreach (var s in r.ProssimiPassi) yield return s;
+            // La sintesi va per ultima: la frase del voto deve restare la prima (la controllo a parte).
+            yield return r.Sintesi;
         }
 
         // Riporto ogni forma trovata al nome ufficiale del livello ("quasi pronta" -> "quasi pronto").

@@ -59,6 +59,7 @@ namespace InterviewSimulator.Valutazione
                     Testo = Testo(criteri[x.P.Criterio], x.P),
                     Consiglio = ConsiglioPerSalire(criteri[x.P.Criterio], x.P.Punteggio!.Value)
                 }).ToList(),
+                Sintesi = Sintesi(esito, punteggi.Select(x => x.P).ToList(), criteri),
                 ProssimiPassi = { "Ti consiglio di rileggere le tue risposte nel riepilogo e di riprovare le domande più difficili." },
                 Parziale = esito.Parziale,
                 DiRiserva = true
@@ -68,6 +69,24 @@ namespace InterviewSimulator.Valutazione
         // Il testo di un punto: nome del criterio e motivazione, senza eventuali voti scritti dal modello e accorciato.
         private static string Testo(Criterio c, PunteggioCriterio p) =>
             Accorcia($"{c.Nome}: {VotiNelTesto.Replace(p.Motivazione, "").Trim()}".Trim().TrimEnd(':'));
+
+        // La sintesi di riserva: una frase sul livello e una che indica il criterio più forte e quello su cui lavorare,
+        // calcolati dalle medie. Niente voto in cifre (è già scritto sopra) e forme senza genere grammaticale.
+        private static string Sintesi(EsitoVoto esito, List<PunteggioCriterio> punteggi, Dictionary<string, Criterio> criteri)
+        {
+            if (esito.Parziale || punteggi.Count == 0)
+                return "Le risposte valutate erano poche per un giudizio completo. Riprova con risposte un po' più ricche di esempi.";
+            var medie = punteggi.GroupBy(p => p.Criterio).Select(g => (Nome: criteri[g.Key].Nome.ToLowerInvariant(), Media: g.Average(p => p.Punteggio!.Value))).OrderByDescending(x => x.Media).ToList();
+            var inizio = esito.Livello switch
+            {
+                "pronto" => "Un colloquio solido, con risposte chiare e concrete.",
+                "quasi pronto" => "Hai buone basi e manca poco per un colloquio convincente.",
+                _ => "È un buon punto di partenza per allenarti."
+            };
+            return medie.Count > 1 && medie[0].Media > medie[^1].Media
+                ? $"{inizio} Il punto più forte è {medie[0].Nome}; quello su cui lavorare è {medie[^1].Nome}."
+                : $"{inizio} Continua ad allenarti con esempi concreti.";
+        }
 
         // Scelgo prima un punto per ciascun criterio non ancora usato; se non bastano, completo con gli altri nell'ordine dato.
         private static List<(string Turno, PunteggioCriterio P)> PiuVari(IEnumerable<(string Turno, PunteggioCriterio P)> ordinati, int quanti, HashSet<string> evita)

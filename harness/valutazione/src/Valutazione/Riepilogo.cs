@@ -31,6 +31,7 @@ namespace InterviewSimulator.Valutazione
             b.Add(new Blocco(TipoBlocco.Voto, report.Voto is int v
                 ? $"Voto: {v}/10 ({report.Livello})"
                 : "Colloquio troppo breve per un voto (servono almeno 3 risposte valutate)."));
+            if (report.Sintesi.Length > 0) b.Add(new Blocco(TipoBlocco.Paragrafo, "In sintesi: " + report.Sintesi));
             if (report.FraseVoto.Length > 0) b.Add(new Blocco(TipoBlocco.Paragrafo, report.FraseVoto));
 
             // Elenco prima i punti di forza e poi i passi per migliorare: parto da ciò che funziona, come abbiamo deciso.

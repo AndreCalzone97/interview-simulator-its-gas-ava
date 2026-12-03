@@ -219,6 +219,7 @@
       stato.id = r.id; stato.totale = r.totale;
       $("ruoloRecruiter").textContent = `Colloquio per ${stato.config.corsi.find(x => x.id === corpo.corsoId).posizione}`;
       $("messaggi").replaceChildren();
+      $("composer").hidden = false; $("fineColloquio").hidden = true;
       vaiA("colloquio");
       messaggio("da-recruiter", r.saluto);
       nuovaDomanda(r.domanda, r.indice, r.totale);
@@ -262,7 +263,7 @@
     try {
       const r = await api("POST", `/api/colloquio/${stato.id}/risposta`, { testo, indice: stato.indice });
       attesa.remove();
-      if (r.fine) { messaggio("da-recruiter", "Grazie, abbiamo finito. Ora preparo il tuo riscontro."); await concludi(); }
+      if (r.fine) fineDomande();
       else nuovaDomanda(r.domanda, r.indice, r.totale);
     } catch {
       attesa.remove();
@@ -271,6 +272,19 @@
     }
     finally { $("invia").disabled = false; inviando = false; $("messaggi").removeAttribute("aria-busy"); }
   });
+  // Dopo l'ultima risposta mostro il messaggio di chiusura e il pulsante "Termina il colloquio": lo studente vede
+  // la sua ultima risposta inviata e decide lui quando passare al report (prima si passava subito, ed era brusco).
+  function fineDomande() {
+    const chiusura = "Grazie, abbiamo finito le domande. Quando vuoi, termina il colloquio e preparo il tuo riscontro.";
+    messaggio("da-recruiter", chiusura);
+    $("pallini").querySelectorAll("i").forEach(p => p.className = "fatto");
+    $("contatore").textContent = "Domande completate";
+    $("composer").hidden = true; $("fineColloquio").hidden = false;
+    leggi(chiusura);
+    $("termina").focus();
+  }
+  $("termina").addEventListener("click", () => { $("termina").disabled = true; concludi().finally(() => { $("termina").disabled = false; }); });
+
   // Su computer Invio invia; sul telefono Invio va a capo e si usa il pulsante Invia.
   $("risposta").addEventListener("keydown", (e) => { if (!tocco && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } });
   const suggerimentoBase = () => tocco ? "Rileggi e premi Invia quando hai finito." : "Invio per inviare · Maiusc+Invio per andare a capo";
@@ -457,6 +471,8 @@
     const liv = $("livello"); liv.textContent = report.livello ? report.livello[0].toUpperCase() + report.livello.slice(1) : "";
     liv.hidden = !report.livello; liv.className = "livello " + (report.livello ?? "").replace(" ", "-");
     $("fraseVoto").textContent = report.fraseVoto;
+    // La sintesi è la prima cosa da leggere: una o due frasi su com'è andata.
+    $("sintesi").textContent = report.sintesi ?? ""; $("sintesi").hidden = !report.sintesi;
     const avviso = report.parziale ? "Le risposte valutate erano poche: per questo non c'è un voto, solo qualche indicazione."
       : stato.config.modalita !== "gemini" ? "Modalità di prova: domande, punteggi e report sono di esempio. Collega Gemini in alto per un riscontro vero."
       : report.diRiserva ? "Questo riscontro è più breve del solito: l'AI non era disponibile, quindi è stato preparato dai punteggi." : "";

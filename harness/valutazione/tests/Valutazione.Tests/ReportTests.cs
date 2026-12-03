@@ -6,6 +6,7 @@ using InterviewSimulator.Valutazione;
 using InterviewSimulator.Valutazione.Modelli;
 using InterviewSimulator.Valutazione.Modello;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Valutazione.Tests;
 
@@ -179,5 +180,55 @@ public class ReportTests
         var esito = CalcolatoreVoto.Calcola(Array.Empty<ValutazioneTurno>(), Rubrica);
         var r = ReportRiserva.Costruisci(Turni, new List<ValutazioneTurno>(), esito, Rubrica);
         Assert.Contains("Colloquio troppo breve per un voto", Riepilogo.ComeTesto(Turni, new List<ValutazioneTurno>(), r));
+    }
+
+    // --- Sintesi (commento di una o due frasi) ---
+
+    [Fact]
+    public async Task Sintesi_LettaDalJsonDelModello()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var json = JObject.Parse(OutputModello(3));
+        json["sintesi"] = "Colloquio sereno: racconti bene i progetti, lavora sugli esempi tecnici.";
+        var r = await new GeneratoreReport(new FakeModelClient(json.ToString()), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.False(r.DiRiserva);
+        Assert.Equal("Colloquio sereno: racconti bene i progetti, lavora sugli esempi tecnici.", r.Sintesi);
+    }
+
+    [Fact]
+    public async Task Sintesi_SeIlModelloLaDimentica_LaScriveIlProgramma()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = await new GeneratoreReport(new FakeModelClient(OutputModello(3)), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.False(r.DiRiserva);
+        Assert.False(string.IsNullOrWhiteSpace(r.Sintesi));
+    }
+
+    [Fact]
+    public void Sintesi_TroppoLunga_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = ReportValido(esito); r.Sintesi = new string('a', ControlliReport.LunghezzaMassimaSintesi + 1);
+        Assert.Contains(ControlliReport.Verifica(r, Turni, esito), e => e.Contains("sintesi"));
+    }
+
+    [Fact]
+    public void Sintesi_ConVotoInCifre_Errore()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var r = ReportValido(esito); r.Sintesi = "Un colloquio da 9/10.";
+        Assert.NotEmpty(ControlliReport.Verifica(r, Turni, esito));
+    }
+
+    [Fact]
+    public void Sintesi_DiRiserva_BreveSenzaVotoEPassaIControlli()
+    {
+        var val = Valutazioni(4, 2, 3, 1);
+        var esito = CalcolatoreVoto.Calcola(val, Rubrica);
+        var r = ReportRiserva.Costruisci(Turni, val, esito, Rubrica);
+        Assert.InRange(r.Sintesi.Length, 20, ControlliReport.LunghezzaMassimaSintesi);
+        Assert.DoesNotContain("/10", r.Sintesi);
+        Assert.Empty(ControlliReport.Verifica(r, Turni, esito));
+        Assert.Contains("In sintesi: " + r.Sintesi, Riepilogo.ComeTesto(Turni, val, r));
     }
 }

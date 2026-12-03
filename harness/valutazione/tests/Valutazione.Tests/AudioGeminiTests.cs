@@ -76,7 +76,7 @@ public class AudioGeminiTests
     [Fact]
     public async Task Voce_ChiaveNellIntestazioneNativaERispostaInWav()
     {
-        var pcm = new byte[4800];
+        var pcm = Pcm((Tono, 300));
         var g = new Gestore((_, _) => Json(new JObject { ["candidates"] = new JArray { new JObject { ["content"] = new JObject { ["parts"] = new JArray {
             new JObject { ["inlineData"] = new JObject { ["mimeType"] = "audio/L16;codec=pcm;rate=24000", ["data"] = Convert.ToBase64String(pcm) } } } } } } }.ToString()));
         var v = new VoceGemini(new HttpClient(g), "chiave", new[] { "tts1" });
@@ -85,13 +85,72 @@ public class AudioGeminiTests
 
         Assert.NotNull(wav);
         Assert.Equal("RIFF", Encoding.ASCII.GetString(wav!, 0, 4));
-        Assert.Equal(44 + pcm.Length, wav!.Length);
+        Assert.InRange(wav!.Length, 44 + 2 * 24000 * 300 / 1000, 44 + pcm.Length);
         Assert.Equal(24000, BitConverter.ToInt32(wav, 24));
         var r = g.Viste.Single().R;
         Assert.EndsWith("/tts1:generateContent", r.RequestUri!.ToString());
         Assert.Equal("chiave", r.Headers.GetValues("x-goog-api-key").Single());
         Assert.Null(r.Headers.Authorization);
         Assert.Equal("AUDIO", (string?)JObject.Parse(g.Viste[0].Corpo)["generationConfig"]!["responseModalities"]![0]);
+        // Alla voce arriva solo la domanda: un'istruzione di stile verrebbe letta ad alta voce.
+        Assert.Equal("Raccontami un progetto di machine learning.", (string?)JObject.Parse(g.Viste[0].Corpo).SelectToken("contents[0].parts[0].text"));
+    }
+
+    // --- Pulizia dell'audio ---
+    // Costruisco audio finto a 24 kHz: "voce" = onda forte, "rumore" = onda debole ma sopra la soglia, silenzio = zeri.
+    private const int F = 24000;
+    private const short Tono = 8000, Rumore = 1500, Silenzio = 0;
+
+    private static byte[] Pcm(params (short Ampiezza, int Ms)[] pezzi)
+    {
+        var campioni = new List<short>();
+        foreach (var (amp, ms) in pezzi)
+            for (int i = 0; i < F * ms / 1000; i++) campioni.Add((short)(amp * Math.Sin(i * 2 * Math.PI * 220 / F)));
+        var b = new byte[campioni.Count * 2];
+        Buffer.BlockCopy(campioni.ToArray(), 0, b, 0, b.Length);
+        return b;
+    }
+    private static short[] Campioni(byte[] b) { var c = new short[b.Length / 2]; Buffer.BlockCopy(b, 0, c, 0, b.Length); return c; }
+    private static double Ms(byte[] b) => b.Length / 2 * 1000.0 / F;
+
+    [Fact]
+    public void Pulisci_RumoreBreveDopoUnaPausa_Tolto()
+    {
+        var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 1000), (Silenzio, 400), (Rumore, 120), (Silenzio, 300)), F);
+        Assert.InRange(Ms(pulito), 1000, 1200); // la voce più la coda di 150 ms, senza il rumore
+    }
+
+    [Fact]
+    public void Pulisci_UltimaParolaDopoUnaPausaBreve_Tenuta()
+    {
+        // Una pausa normale tra due parole (150 ms) non deve far tagliare l'ultima parola.
+        var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 800), (Silenzio, 150), (Tono, 200), (Silenzio, 500)), F);
+        Assert.InRange(Ms(pulito), 1150, 1350);
+    }
+
+    [Fact]
+    public void Pulisci_UltimaFraseLunga_Tenuta()
+    {
+        var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 800), (Silenzio, 400), (Tono, 700)), F);
+        Assert.InRange(Ms(pulito), 1850, 1900);
+    }
+
+    [Fact]
+    public void Pulisci_SfumaInizioEFine_NienteClic()
+    {
+        var c = Campioni(VoceGemini.PulisciPcm(Pcm((Tono, 500)), F));
+        Assert.Equal(0, c[0]);
+        Assert.Equal(0, c[^1]);
+        Assert.Contains(c, x => Math.Abs((int)x) > 7000); // in mezzo il volume resta quello originale
+    }
+
+    [Fact]
+    public void Pulisci_SoloSilenzioOByteDispari_NonSiRompe()
+    {
+        Assert.Empty(VoceGemini.PulisciPcm(new byte[4800], F));
+        Assert.Empty(VoceGemini.PulisciPcm(Array.Empty<byte>(), F));
+        var dispari = Pcm((Tono, 300)).Concat(new byte[] { 7 }).ToArray();
+        Assert.Equal(0, VoceGemini.PulisciPcm(dispari, F).Length % 2);
     }
 
     [Fact]

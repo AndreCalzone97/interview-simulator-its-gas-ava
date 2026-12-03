@@ -44,11 +44,11 @@ namespace InterviewSimulator.Valutazione.Modello
             if (string.IsNullOrWhiteSpace(testo)) return null;
             if (testo.Length > MaxCaratteri) testo = testo.Substring(0, MaxCaratteri);
 
-            // Do alla voce un'indicazione di stile: italiano, tono calmo da recruiter, termini inglesi pronunciati all'inglese.
+            // Mando solo il testo della domanda. Prima aggiungevo un'indicazione di stile ("leggi con tono cordiale…"),
+            // ma il modello a volte la leggeva ad alta voce: la lingua la riconosce da solo e la voce "Kore" è già calma.
             var corpo = new JObject
             {
-                ["contents"] = new JArray { new JObject { ["parts"] = new JArray { new JObject { ["text"] =
-                    "Leggi in italiano, con tono cordiale e calmo da recruiter, pronunciando all'inglese le parole inglesi: " + testo } } } },
+                ["contents"] = new JArray { new JObject { ["parts"] = new JArray { new JObject { ["text"] = testo.Trim() } } } },
                 ["generationConfig"] = new JObject
                 {
                     ["responseModalities"] = new JArray { "AUDIO" },
@@ -72,7 +72,10 @@ namespace InterviewSimulator.Valutazione.Modello
                     var dati = JObject.Parse(await risposta.Content.ReadAsStringAsync().ConfigureAwait(false)).SelectToken("candidates[0].content.parts[0].inlineData");
                     var base64 = (string?)dati?["data"];
                     if (string.IsNullOrEmpty(base64)) continue;
-                    return ComeWav(Convert.FromBase64String(base64!), FrequenzaDa((string?)dati!["mimeType"]));
+                    var frequenza = FrequenzaDa((string?)dati!["mimeType"]);
+                    var pulito = PulisciPcm(Convert.FromBase64String(base64!), frequenza);
+                    if (pulito.Length == 0) continue; // solo silenzio: provo il modello successivo
+                    return ComeWav(pulito, frequenza);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception) { /* provo il modello successivo */ }
@@ -86,6 +89,59 @@ namespace InterviewSimulator.Valutazione.Modello
             var m = Regex.Match(mime ?? "", @"rate=(\d+)");
             return m.Success && int.TryParse(m.Groups[1].Value, out var r) && r is > 4000 and < 200000 ? r : 24000;
         }
+
+        /// <summary>
+        /// Pulisce l'audio prima di mandarlo alla pagina: toglie il silenzio finale e un eventuale breve rumore
+        /// che arriva dopo una pausa (il "fruscio" sentito alla fine delle domande), poi sfuma inizio e fine
+        /// per evitare il "clic" quando l'audio parte o si ferma.
+        /// </summary>
+        public static byte[] PulisciPcm(byte[] pcm, int frequenza)
+        {
+            // Lavoro su campioni a 16 bit: se il numero di byte è dispari, l'ultimo byte è un avanzo e lo scarto.
+            int n = pcm.Length / 2;
+            if (n == 0) return Array.Empty<byte>();
+            var c = new short[n];
+            Buffer.BlockCopy(pcm, 0, c, 0, n * 2);
+
+            // Misuro il volume a finestre di 10 ms: un singolo campione è troppo "nervoso" per decidere cosa è voce.
+            int finestra = Math.Max(1, frequenza / 100);
+            int finestre = (n + finestra - 1) / finestra;
+            var forte = new bool[finestre];
+            for (int f = 0; f < finestre; f++)
+            {
+                double somma = 0; int da = f * finestra, a = Math.Min(n, da + finestra);
+                for (int i = da; i < a; i++) somma += (double)c[i] * c[i];
+                forte[f] = Math.Sqrt(somma / (a - da)) > SogliaVoce;
+            }
+
+            // Scorro le finestre dalla fine: tolgo il silenzio finale e, se trovo un pezzo breve (meno di 0,4 s)
+            // separato dal resto da una pausa di almeno 0,25 s, lo considero rumore e tolgo anche quello.
+            int fine = finestre;
+            for (int giro = 0; giro < 3; giro++)
+            {
+                while (fine > 0 && !forte[fine - 1]) fine--;
+                int inizioPezzo = fine;
+                while (inizioPezzo > 0 && forte[inizioPezzo - 1]) inizioPezzo--;
+                int pausa = 0;
+                while (inizioPezzo - pausa > 0 && !forte[inizioPezzo - pausa - 1]) pausa++;
+                bool pezzoBreve = fine - inizioPezzo < 40, pausaLunga = pausa >= 25, restaVoce = inizioPezzo - pausa > 0;
+                if (pezzoBreve && pausaLunga && restaVoce) fine = inizioPezzo; else break;
+            }
+            if (fine == 0) return Array.Empty<byte>();
+
+            // Lascio 150 ms di coda dopo l'ultima voce: senza, l'ultima sillaba suona tagliata.
+            int campioni = Math.Min(n, fine * finestra + frequenza * 15 / 100);
+            int sfumaInizio = Math.Min(campioni, frequenza / 100), sfumaFine = Math.Min(campioni, frequenza * 6 / 100);
+            for (int i = 0; i < sfumaInizio; i++) c[i] = (short)(c[i] * i / sfumaInizio);
+            for (int i = 0; i < sfumaFine; i++) { int k = campioni - 1 - i; c[k] = (short)(c[k] * i / sfumaFine); }
+
+            var esito = new byte[campioni * 2];
+            Buffer.BlockCopy(c, 0, esito, 0, esito.Length);
+            return esito;
+        }
+
+        // Sotto questo volume medio (su 32767) una finestra la considero silenzio: circa -44 dB, sopra il fruscio di fondo.
+        private const double SogliaVoce = 200;
 
         /// <summary>Avvolge audio PCM a 16 bit mono nell'intestazione WAV standard (44 byte).</summary>
         public static byte[] ComeWav(byte[] pcm, int frequenza)
