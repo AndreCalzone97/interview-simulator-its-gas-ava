@@ -13,8 +13,8 @@ namespace InterviewSimulator.Valutazione
     {
         // Limito la lunghezza: un report troppo lungo non viene letto, soprattutto da uno studente agitato dopo il colloquio.
         public const int LunghezzaMassima = 3000;
-        // La sintesi è un commento al volo: una o due frasi, non un secondo report.
-        public const int LunghezzaMassimaSintesi = 320;
+        // La sintesi è il commento che il recruiter legge ad alta voce: due o tre frasi (3-4 righe), non un secondo report.
+        public const int LunghezzaMassimaSintesi = 480;
 
         // Riconosco sia "7/10" sia "7 su 10"; il (?<!\d) evita di leggere "110/10" come 10.
         private static readonly Regex VotoNelTesto = new Regex(@"(?<!\d)(\d{1,2})\s*(?:/|su|out\s+of)\s*10\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -61,7 +61,7 @@ namespace InterviewSimulator.Valutazione
 
             // Se il modello dimentica la sintesi non scarto il report: la scrive il programma (vedi GeneratoreReport).
             if (r.Sintesi.Length > LunghezzaMassimaSintesi)
-                errori.Add($"La sintesi è troppo lunga (oltre {LunghezzaMassimaSintesi} caratteri): servono una o due frasi.");
+                errori.Add($"La sintesi è troppo lunga (oltre {LunghezzaMassimaSintesi} caratteri): servono due o tre frasi.");
 
             if (testi.Sum(t => t.Length) > LunghezzaMassima)
                 errori.Add($"Il report è troppo lungo (oltre {LunghezzaMassima} caratteri).");

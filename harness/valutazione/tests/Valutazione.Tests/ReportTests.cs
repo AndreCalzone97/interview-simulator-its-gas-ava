@@ -204,6 +204,29 @@ public class ReportTests
         Assert.False(string.IsNullOrWhiteSpace(r.Sintesi));
     }
 
+    [Theory]
+    [InlineData("Ciao Luca, il colloquio è andato da preparare, con una valutazione di 5/10: hai mostrato curiosità.")]
+    [InlineData("Il tuo risultato è 6 su 10 e racconti bene i progetti.")]
+    [InlineData("Sei quasi pronto: racconti bene i progetti.")]
+    public async Task Sintesi_CheRipeteVotoOLivello_SostituitaDalProgramma(string sintesi)
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var json = JObject.Parse(OutputModello(3)); json["sintesi"] = sintesi;
+        var r = await new GeneratoreReport(new FakeModelClient(json.ToString()), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.False(r.DiRiserva);
+        Assert.NotEqual(sintesi, r.Sintesi);
+        Assert.DoesNotContain("/10", r.Sintesi);
+    }
+
+    [Fact]
+    public async Task Sintesi_SalutoIniziale_Tolto()
+    {
+        var esito = CalcolatoreVoto.Calcola(Valutazioni(3, 3, 3), Rubrica);
+        var json = JObject.Parse(OutputModello(3)); json["sintesi"] = "Ciao Luca, racconti bene i progetti e lavori con ordine.";
+        var r = await new GeneratoreReport(new FakeModelClient(json.ToString()), "prompt").GeneraAsync(Profilo, Turni, Valutazioni(3, 3, 3), esito, Rubrica);
+        Assert.Equal("Racconti bene i progetti e lavori con ordine.", r.Sintesi);
+    }
+
     [Fact]
     public void Sintesi_TroppoLunga_Errore()
     {

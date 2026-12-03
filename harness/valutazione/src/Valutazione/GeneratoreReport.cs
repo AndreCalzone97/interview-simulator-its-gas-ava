@@ -57,8 +57,10 @@ namespace InterviewSimulator.Valutazione
 
                     // Ricostruisco il report dai campi del JSON. Voto e livello li prendo dal calcolo, anche se il modello ne scrive altri.
                     var report = DaJson(json, esito);
-                    // Se manca la sintesi, uso quella calcolata dai punteggi: meglio una frase semplice che nessuna.
-                    if (report.Sintesi.Length == 0)
+                    // La sintesi viene letta ad alta voce subito dopo "Hai ottenuto N su 10, livello …": tolgo un eventuale
+                    // saluto iniziale e, se ripete voto o livello o manca, uso quella calcolata dai punteggi (meglio semplice che doppia).
+                    report.Sintesi = SenzaSaluto(report.Sintesi);
+                    if (report.Sintesi.Length == 0 || CitaVotoOLivello(report.Sintesi))
                         report.Sintesi = ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica).Sintesi;
                     if (ControlliReport.Verifica(report, turni, esito).Count == 0)
                         return report;
@@ -79,6 +81,16 @@ namespace InterviewSimulator.Valutazione
             }
             return ReportRiserva.Costruisci(turni, valutazioni, esito, rubrica);
         }
+
+        private static readonly Regex Saluto = new Regex(@"^\s*(ciao|salve|buongiorno|buonasera)\b[^,.!]{0,30}[,.!]\s*", RegexOptions.IgnoreCase);
+        private static readonly Regex VotoOLivello = new Regex(@"\b\d{1,3}\s*(/|su|out of)\s*10\b|quasi pront|da preparare", RegexOptions.IgnoreCase);
+
+        internal static string SenzaSaluto(string testo)
+        {
+            var t = Saluto.Replace(testo, "").Trim();
+            return t.Length > 0 ? char.ToUpperInvariant(t[0]) + t.Substring(1) : t;
+        }
+        internal static bool CitaVotoOLivello(string testo) => VotoOLivello.IsMatch(testo);
 
         // Preparo per il modello tutto ciò che serve, in forma compatta: profilo, esito e, per ogni turno, punteggi e motivazioni.
         // I testi scritti dallo studente (risposte e campi liberi del profilo) vanno dentro i "recinti" di TestoSicuro.

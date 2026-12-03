@@ -305,11 +305,17 @@
   if ("speechSynthesis" in window) { caricaVoci(); speechSynthesis.addEventListener?.("voiceschanged", caricaVoci); }
   function miglioreVoce(lingua) {
     const candidate = voci.filter(v => v.lang?.toLowerCase().startsWith(lingua));
-    const punti = (v) => (/(natural|neural|online)/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+    // Il recruiter disegnato è un uomo: preferisco una voce maschile, così aspetto e voce coincidono.
+    // I nomi sono quelli delle voci di Windows, macOS e Chrome; se nel sistema non c'è una voce maschile, uso la più naturale.
+    const maschile = /(diego|cosimo|giuseppe|benigno|calimero|gianni|rinaldo|lorenzo|luca|paolo|guy|david|mark|christopher|eric|ryan|daniel|alex|fred|andrew|brian|male)/i;
+    const femminile = /(elsa|isabella|alice|federica|paola|elena|fiamma|imelda|irma|palmira|pierina|google italiano|zira|aria|jenny|samantha|susan|hazel|libby|sonia|female)/i;
+    const punti = (v) => (maschile.test(v.name) ? 8 : 0) - (femminile.test(v.name) ? 4 : 0) + (/(natural|neural|online)/i.test(v.name) ? 4 : 0) + (v.localService ? 0 : 1);
     return candidate.sort((a, b) => punti(b) - punti(a))[0] ?? null;
   }
   let audioCorrente = null;
-  function zitto() { if ("speechSynthesis" in window) speechSynthesis.cancel(); if (audioCorrente) { audioCorrente.pause(); audioCorrente = null; } $("ritratto").classList.remove("parla"); }
+  // Il ritratto "parla" sia nella chat sia nel report.
+  const parla = (si) => document.querySelectorAll(".ritratto").forEach(r => r.classList.toggle("parla", si));
+  function zitto() { if ("speechSynthesis" in window) speechSynthesis.cancel(); if (audioCorrente) { audioCorrente.pause(); audioCorrente = null; } parla(false); }
   async function leggi(testo) {
     zitto();
     if (!$("leggiVoce").checked) return;
@@ -319,8 +325,8 @@
         if (r.status === 200) {
           const url = URL.createObjectURL(await r.blob());
           const a = audioCorrente = new Audio(url);
-          a.onplay = () => $("ritratto").classList.add("parla");
-          a.onended = a.onpause = () => { $("ritratto").classList.remove("parla"); URL.revokeObjectURL(url); };
+          a.onplay = () => parla(true);
+          a.onended = a.onpause = () => { parla(false); URL.revokeObjectURL(url); };
           await a.play(); return;
         }
       } catch { /* passo alla voce del browser */ }
@@ -338,8 +344,8 @@
       const u = new SpeechSynthesisUtterance(t);
       const voce = lingua === "en" && en ? en : it; if (voce) u.voice = voce;
       u.lang = lingua === "en" && en ? en.lang : "it-IT"; u.rate = 1.02;
-      if (i === 0) u.onstart = () => $("ritratto").classList.add("parla");
-      if (i === pezzi.length - 1) u.onend = () => $("ritratto").classList.remove("parla");
+      if (i === 0) u.onstart = () => parla(true);
+      if (i === pezzi.length - 1) u.onend = () => parla(false);
       speechSynthesis.speak(u);
     });
   }
@@ -471,8 +477,10 @@
     const liv = $("livello"); liv.textContent = report.livello ? report.livello[0].toUpperCase() + report.livello.slice(1) : "";
     liv.hidden = !report.livello; liv.className = "livello " + (report.livello ?? "").replace(" ", "-");
     $("fraseVoto").textContent = report.fraseVoto;
-    // La sintesi è la prima cosa da leggere: una o due frasi su com'è andata.
-    $("sintesi").textContent = report.sintesi ?? ""; $("sintesi").hidden = !report.sintesi;
+    // Il commento finale è la prima cosa del report e il recruiter lo legge ad alta voce, con il voto davanti
+    // (il voto lo aggiungo io: nel testo del modello non c'è, così non rischio due numeri diversi).
+    $("sintesi").textContent = report.sintesi ?? ""; $("boxSintesi").hidden = !report.sintesi;
+    stato.parlato = report.sintesi ? (report.voto != null ? `Hai ottenuto ${report.voto} su 10, livello ${report.livello}. ` : "") + report.sintesi : "";
     const avviso = report.parziale ? "Le risposte valutate erano poche: per questo non c'è un voto, solo qualche indicazione."
       : stato.config.modalita !== "gemini" ? "Modalità di prova: domande, punteggi e report sono di esempio. Collega Gemini in alto per un riscontro vero."
       : report.diRiserva ? "Questo riscontro è più breve del solito: l'AI non era disponibile, quindi è stato preparato dai punteggi." : "";
@@ -483,8 +491,16 @@
     valutazioni.forEach(v => v.punteggi.forEach(p => { if (p.punteggio != null) { (somme[p.criterio] ??= []).push(p.punteggio); } }));
     $("criteri").replaceChildren(...stato.config.criteri.filter(c => somme[c.id]).map(c => {
       const media = somme[c.id].reduce((a, b) => a + b, 0) / somme[c.id].length;
-      const li = crea("li"); const barra = crea("span", "barra-c"); const riemp = crea("i"); riemp.style.width = `${(media / 4) * 100}%`; barra.append(riemp);
-      li.append(crea("span", null, c.nome), crea("span", "valore", media.toFixed(1).replace(".", ",") + " su 4"), barra); return li;
+      const li = crea("li");
+      // Trasformo la media (scala 1-4) in stelle da 1 a 5, arrotondate alla mezza stella: si leggono a colpo d'occhio.
+      const stelle = Math.round((1 + (media - 1) * 4 / 3) * 2) / 2;
+      const fila = crea("span", "stelle"); fila.setAttribute("role", "img"); fila.setAttribute("aria-label", `${String(stelle).replace(".", ",")} stelle su 5`);
+      for (let k = 0; k < 5; k++) {
+        const st = crea("span", "stella"); st.style.setProperty("--pieno", `${Math.max(0, Math.min(1, stelle - k)) * 100}%`); st.style.setProperty("--k", k);
+        st.innerHTML = '<svg aria-hidden="true"><use href="#i-stella"/></svg><span class="riempi"><svg aria-hidden="true"><use href="#i-stella"/></svg></span>';
+        fila.append(st);
+      }
+      li.append(crea("span", null, c.nome), crea("span", "valore", String(stelle).replace(".", ",") + " su 5"), fila); return li;
     }));
 
     const riferimento = (id) => { const i = turni.findIndex(t => t.id === id); if (i < 0) return ""; const d = turni[i].domanda; return `Domanda ${i + 1} · ${d.length > 70 ? d.slice(0, 70) + "…" : d}`; };
@@ -499,10 +515,16 @@
     }));
     ["pdf", "docx", "txt"].forEach(f => { $("dl-" + f).href = `/api/colloquio/${stato.id}/riepilogo.${f}`; });
     $("attesa").hidden = true; $("contenutoReport").hidden = false;
+    // Il ritratto del report è una copia di quello della chat: un solo disegno da mantenere.
+    if (!$("ritrattoReport").firstChild) $("ritrattoReport").append($("ritratto").querySelector("svg").cloneNode(true));
+    // Le sezioni entrano una dopo l'altra (solo opacità e spostamento: leggero anche su PC poco potenti).
+    $("contenutoReport").querySelectorAll(":scope > *").forEach((el, i) => { el.style.setProperty("--i", i); el.classList.remove("entra-report"); void el.offsetWidth; el.classList.add("entra-report"); });
+    if (stato.parlato) leggi(stato.parlato);
   }
 
   $("riprovaReport").addEventListener("click", () => concludi());
-  $("nuovo").addEventListener("click", () => { stato.id = null; vaiA("config"); mostraPasso(4); });
+  $("riascolta").addEventListener("click", () => { if (stato.parlato) { if (!$("leggiVoce").checked) $("leggiVoce").checked = true; leggi(stato.parlato); } });
+  $("nuovo").addEventListener("click", () => { zitto(); stato.id = null; vaiA("config"); mostraPasso(4); });
   avvia().catch(() => {
     $("statoAiTesto").textContent = "Simulatore non raggiungibile";
     mostraErrori("Il simulatore non risponde.", ["Controlla che la finestra del programma sia ancora aperta, poi ricarica la pagina."]);

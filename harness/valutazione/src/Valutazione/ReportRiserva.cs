@@ -84,8 +84,8 @@ namespace InterviewSimulator.Valutazione
                 _ => "È un buon punto di partenza per allenarti."
             };
             return medie.Count > 1 && medie[0].Media > medie[^1].Media
-                ? $"{inizio} Il punto più forte è {medie[0].Nome}; quello su cui lavorare è {medie[^1].Nome}."
-                : $"{inizio} Continua ad allenarti con esempi concreti.";
+                ? $"{inizio} Il punto più forte è {medie[0].Nome}; quello su cui lavorare è {medie[^1].Nome}. Nel riepilogo trovi i consigli domanda per domanda."
+                : $"{inizio} Per salire, porta esempi concreti presi dai tuoi progetti e spiega cosa hai fatto tu.";
         }
 
         // Scelgo prima un punto per ciascun criterio non ancora usato; se non bastano, completo con gli altri nell'ordine dato.

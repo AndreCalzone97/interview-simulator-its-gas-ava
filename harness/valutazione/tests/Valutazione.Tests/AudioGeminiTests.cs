@@ -85,7 +85,7 @@ public class AudioGeminiTests
 
         Assert.NotNull(wav);
         Assert.Equal("RIFF", Encoding.ASCII.GetString(wav!, 0, 4));
-        Assert.InRange(wav!.Length, 44 + 2 * 24000 * 300 / 1000, 44 + pcm.Length);
+        Assert.InRange(wav!.Length, 44 + 2 * 24000 * 300 / 1000, 44 + pcm.Length + 2 * 24000 * 12 / 100);
         Assert.Equal(24000, BitConverter.ToInt32(wav, 24));
         var r = g.Viste.Single().R;
         Assert.EndsWith("/tts1:generateContent", r.RequestUri!.ToString());
@@ -117,7 +117,7 @@ public class AudioGeminiTests
     public void Pulisci_RumoreBreveDopoUnaPausa_Tolto()
     {
         var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 1000), (Silenzio, 400), (Rumore, 120), (Silenzio, 300)), F);
-        Assert.InRange(Ms(pulito), 1000, 1200); // la voce più la coda di 150 ms, senza il rumore
+        Assert.InRange(Ms(pulito), 1000, 1320); // la voce più 150 ms di coda e 120 ms di silenzio, senza il rumore
     }
 
     [Fact]
@@ -125,14 +125,31 @@ public class AudioGeminiTests
     {
         // Una pausa normale tra due parole (150 ms) non deve far tagliare l'ultima parola.
         var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 800), (Silenzio, 150), (Tono, 200), (Silenzio, 500)), F);
-        Assert.InRange(Ms(pulito), 1150, 1350);
+        Assert.InRange(Ms(pulito), 1150, 1470);
     }
 
     [Fact]
     public void Pulisci_UltimaFraseLunga_Tenuta()
     {
         var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 800), (Silenzio, 400), (Tono, 700)), F);
-        Assert.InRange(Ms(pulito), 1850, 1900);
+        Assert.InRange(Ms(pulito), 1850, 2020);
+    }
+
+    [Fact]
+    public void Pulisci_FruscioLungoAttaccatoAllaVoce_Tolto()
+    {
+        // Un fruscio debole ma sopra la soglia fissa, lungo quasi un secondo e senza pausa: lo riconosco perché è
+        // molto più debole della voce (sotto il 15% del volume tipico).
+        var pulito = VoceGemini.PulisciPcm(Pcm((Tono, 1000), (700, 900)), F);
+        Assert.InRange(Ms(pulito), 1000, 1320);
+    }
+
+    [Fact]
+    public void Voce_DiBaseMaschile_Charon()
+    {
+        var g = new Gestore((_, _) => Json("{\"candidates\":[]}"));
+        _ = new VoceGemini(new HttpClient(g), "k", new[] { "a" }).LeggiAsync("Ciao?").Result;
+        Assert.Equal("Charon", (string?)JObject.Parse(g.Viste[0].Corpo).SelectToken("generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName"));
     }
 
     [Fact]
@@ -174,6 +191,6 @@ public class AudioGeminiTests
     {
         var c = CaricatoreConfig.Carica(Path.Combine(AppContext.BaseDirectory, "config"));
         Assert.NotEmpty(c.Modello.ModelliVoce);
-        Assert.Equal("Kore", c.Modello.Voce);
+        Assert.Equal("Charon", c.Modello.Voce);
     }
 }

@@ -11,7 +11,7 @@
   --fondo-pagina: #c9b49a; --scena: url("scena-giorno.svg"); --velo: linear-gradient(180deg, rgba(240, 236, 228, .35), rgba(240, 236, 228, .6));
   --testo: #15202d; --testo-2: #45536a; --bordo: rgba(21, 32, 45, .14); --campo: rgba(255, 255, 255, .9); --campo-2: rgba(255, 255, 255, .6);
   --vetro: rgba(252, 251, 248, .78); --vetro-bordo: rgba(255, 255, 255, .75);
-  --traccia-off: #8592a5; --blu: #1f5aa6; --blu-hover: #17457f; --blu-tenue: rgba(31, 90, 166, .11); --su-blu: #ffffff;
+  --traccia-off: #8592a5; --stella-vuota: #b9c1cd; --blu: #1f5aa6; --blu-hover: #17457f; --blu-tenue: rgba(31, 90, 166, .11); --su-blu: #ffffff;
   --ambra: #c27100; --ambra-testo: #7f4700; --ambra-tenue: rgba(242, 169, 59, .2); --ok: #1e7b45; --ok-tenue: rgba(30, 123, 69, .13);
   --errore: #b42318; --errore-tenue: rgba(180, 35, 24, .1);
   --r-fondo: #d9e4ef; --r-fondo2: #cfdbe8; --r-giacca: #2e4c6e; --r-giacca2: #253f5c; --r-giacca3: #3a5d84; --r-revers: #36587f; --r-revers2: #1f3550;
@@ -27,7 +27,7 @@
     --fondo-pagina: #23252d; --scena: url("scena-sera.svg"); --velo: linear-gradient(180deg, rgba(14, 18, 26, .35), rgba(14, 18, 26, .62));
     --testo: #eef2f7; --testo-2: #b6c1d1; --bordo: rgba(238, 242, 247, .16); --campo: rgba(18, 26, 38, .78); --campo-2: rgba(18, 26, 38, .5);
     --vetro: rgba(20, 27, 39, .78); --vetro-bordo: rgba(255, 255, 255, .1);
-    --traccia-off: #5f6c80; --blu: #8db8ff; --blu-hover: #b3d0ff; --blu-tenue: rgba(141, 184, 255, .15); --su-blu: #0c1626;
+    --traccia-off: #5f6c80; --stella-vuota: #3a4558; --blu: #8db8ff; --blu-hover: #b3d0ff; --blu-tenue: rgba(141, 184, 255, .15); --su-blu: #0c1626;
     --ambra: #f5b453; --ambra-testo: #f5b453; --ambra-tenue: rgba(245, 180, 83, .17); --ok: #5fd08f; --ok-tenue: rgba(95, 208, 143, .14);
     --errore: #ff8a80; --errore-tenue: rgba(255, 138, 128, .12);
     --r-fondo: #24344a; --r-fondo2: #2b3d55; --r-giacca: #6f93bd; --r-giacca2: #5b7da6; --r-giacca3: #84a6cc; --r-revers: #7c9fc7; --r-revers2: #4e6f97; --r-camicia: #dfe7f0;
@@ -217,7 +217,14 @@ input:not([type=radio]):not([type=checkbox]):focus, select:focus, textarea:focus
 .composer { border-top: 1px solid var(--bordo); padding: 14px 18px 18px; }
 .fine-colloquio { border-top: 1px solid var(--bordo); padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .fine-colloquio p { margin: 0; max-width: 46ch; color: var(--testo-2); }
-.sintesi { font-size: 1.1rem; line-height: 1.5; font-weight: 600; margin: 12px 0 6px; padding: 12px 16px; background: var(--blu-tenue); border-radius: 12px; max-width: 60ch; text-wrap: pretty; }
+.commento { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 8px; padding: 14px 16px; background: var(--blu-tenue); border-radius: 16px; max-width: 64ch; }
+.ritratto.mini { width: 64px; height: 64px; margin: 0; flex: none; }
+.ritratto.mini.parla { box-shadow: 0 0 0 4px var(--ambra-tenue); }
+.testo-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--blu); font: inherit; font-weight: 650; font-size: 14px; cursor: pointer; }
+.testo-btn:hover { text-decoration: underline; }
+.testo-btn:focus-visible { outline: 3px solid var(--ambra); outline-offset: 2px; border-radius: 6px; }
+.entra-report { animation: msg .5s var(--ease) both; animation-delay: calc(var(--i, 0) * .07s); }
+.sintesi { font-size: 1.08rem; line-height: 1.55; font-weight: 600; margin: 2px 0 0; text-wrap: pretty; }
 .composer textarea { resize: vertical; min-height: 86px; }
 .composer-azioni { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .suggerimento { font-size: 14px; color: var(--testo-2); margin-right: auto; }
@@ -248,8 +255,14 @@ h1[tabindex], h2[tabindex] { outline-offset: 4px; }
 .criteri h2 { font-size: 16px; margin-bottom: 10px; }
 .criteri ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .criteri li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 15px; }
-.criteri .barra-c { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--bordo); overflow: hidden; }
-.criteri .barra-c i { display: block; height: 100%; border-radius: inherit; background: var(--blu); transform-origin: left; animation: cresce .8s var(--ease) both; }
+/* Stelle: una stella grigia sotto e una colorata sopra, tagliata alla percentuale giusta (piena, mezza o vuota).
+   Si riempiono una dopo l'altra quando il report compare. */
+.criteri .stelle { grid-column: 1 / -1; display: flex; gap: 3px; }
+.stella { position: relative; width: 22px; height: 22px; }
+.stella svg { position: absolute; inset: 0; width: 22px; height: 22px; fill: var(--stella-vuota); }
+.stella .riempi { position: absolute; inset: 0; width: var(--pieno); overflow: hidden; animation: stella .5s var(--ease) both; animation-delay: calc(.35s + var(--k) * .09s); }
+.stella .riempi svg { fill: var(--ambra); }
+@keyframes stella { from { width: 0; } }
 .criteri .valore { font-variant-numeric: tabular-nums; font-weight: 700; }
 @keyframes cresce { from { transform: scaleX(0); } }
 .avviso { padding: 10px 14px; border-radius: 10px; background: var(--ambra-tenue); color: var(--testo); font-size: 15px; }

@@ -29,7 +29,7 @@ namespace InterviewSimulator.Valutazione.Modello
         private readonly string _voce;
         private readonly string _base;
 
-        public VoceGemini(HttpClient http, string chiave, IEnumerable<string> modelli, string voce = "Kore", string? indirizzoBase = null)
+        public VoceGemini(HttpClient http, string chiave, IEnumerable<string> modelli, string voce = "Charon", string? indirizzoBase = null)
         {
             _http = http;
             _chiave = chiave.Trim();
@@ -45,7 +45,7 @@ namespace InterviewSimulator.Valutazione.Modello
             if (testo.Length > MaxCaratteri) testo = testo.Substring(0, MaxCaratteri);
 
             // Mando solo il testo della domanda. Prima aggiungevo un'indicazione di stile ("leggi con tono cordiale…"),
-            // ma il modello a volte la leggeva ad alta voce: la lingua la riconosce da solo e la voce "Kore" è già calma.
+            // ma il modello a volte la leggeva ad alta voce: la lingua la riconosce da solo. Uso una voce maschile ("Charon", tono informativo) perché il recruiter disegnato è un uomo.
             var corpo = new JObject
             {
                 ["contents"] = new JArray { new JObject { ["parts"] = new JArray { new JObject { ["text"] = testo.Trim() } } } },
@@ -106,15 +106,20 @@ namespace InterviewSimulator.Valutazione.Modello
             // Misuro il volume a finestre di 10 ms: un singolo campione è troppo "nervoso" per decidere cosa è voce.
             int finestra = Math.Max(1, frequenza / 100);
             int finestre = (n + finestra - 1) / finestra;
-            var forte = new bool[finestre];
+            var volume = new double[finestre];
             for (int f = 0; f < finestre; f++)
             {
                 double somma = 0; int da = f * finestra, a = Math.Min(n, da + finestra);
                 for (int i = da; i < a; i++) somma += (double)c[i] * c[i];
-                forte[f] = Math.Sqrt(somma / (a - da)) > SogliaVoce;
+                volume[f] = Math.Sqrt(somma / (a - da));
             }
+            // La soglia dipende anche dal volume tipico della voce: un fruscio può superare la soglia fissa,
+            // ma resta molto più debole della voce. Uso il 15% del volume mediano delle finestre "sonore".
+            var sonore = volume.Where(v => v > SogliaVoce).OrderBy(v => v).ToList();
+            double soglia = sonore.Count == 0 ? SogliaVoce : Math.Max(SogliaVoce, 0.15 * sonore[sonore.Count / 2]);
+            var forte = volume.Select(v => v > soglia).ToArray();
 
-            // Scorro le finestre dalla fine: tolgo il silenzio finale e, se trovo un pezzo breve (meno di 0,4 s)
+            // Scorro le finestre dalla fine: tolgo il silenzio finale e, se trovo un pezzo breve (meno di 0,6 s)
             // separato dal resto da una pausa di almeno 0,25 s, lo considero rumore e tolgo anche quello.
             int fine = finestre;
             for (int giro = 0; giro < 3; giro++)
@@ -124,7 +129,7 @@ namespace InterviewSimulator.Valutazione.Modello
                 while (inizioPezzo > 0 && forte[inizioPezzo - 1]) inizioPezzo--;
                 int pausa = 0;
                 while (inizioPezzo - pausa > 0 && !forte[inizioPezzo - pausa - 1]) pausa++;
-                bool pezzoBreve = fine - inizioPezzo < 40, pausaLunga = pausa >= 25, restaVoce = inizioPezzo - pausa > 0;
+                bool pezzoBreve = fine - inizioPezzo < 60, pausaLunga = pausa >= 25, restaVoce = inizioPezzo - pausa > 0;
                 if (pezzoBreve && pausaLunga && restaVoce) fine = inizioPezzo; else break;
             }
             if (fine == 0) return Array.Empty<byte>();
@@ -135,8 +140,10 @@ namespace InterviewSimulator.Valutazione.Modello
             for (int i = 0; i < sfumaInizio; i++) c[i] = (short)(c[i] * i / sfumaInizio);
             for (int i = 0; i < sfumaFine; i++) { int k = campioni - 1 - i; c[k] = (short)(c[k] * i / sfumaFine); }
 
-            var esito = new byte[campioni * 2];
-            Buffer.BlockCopy(c, 0, esito, 0, esito.Length);
+            // Aggiungo 120 ms di silenzio vero in coda: alcuni browser fanno un piccolo "clic" se l'audio finisce di colpo.
+            int coda = frequenza * 12 / 100;
+            var esito = new byte[(campioni + coda) * 2];
+            Buffer.BlockCopy(c, 0, esito, 0, campioni * 2);
             return esito;
         }
 
