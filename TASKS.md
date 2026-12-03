@@ -1,7 +1,7 @@
 # Attività — Ruolo C (Andrea)
 
 Valutazione delle risposte, punteggio, profilo iniziale, report e documentazione GenAI.
-Piano completo: `docs/lavoro/piano-ruolo-c.md` · Branch: `feat/ruolo-c-valutazione`
+Design: `docs/lavoro/design-ruolo-c.md` · Branch: `feat/ruolo-c-valutazione`
 Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicembre 2026
 
 ## Ruolo C

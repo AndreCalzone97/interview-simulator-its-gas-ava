@@ -152,7 +152,7 @@ dotnet test harness/valutazione
 dotnet run --project harness/valutazione/demo/Valutazione.Demo
 ```
 
-Simulatore web su Windows, il modo più semplice: doppio clic su `valutazione/demo/Avvia-Simulatore.cmd`. Lo script (`avvia-simulatore.ps1`) controlla Git e .NET 8 (e propone di installarli con winget), aggiorna il branch se non ci sono modifiche locali, chiede se usare Gemini (la chiave si scrive nascosta e vale solo per quella finestra) e avvia il simulatore. Provato su PowerShell 7 in Linux; su Windows va confermato.
+Simulatore web su Windows, il modo più semplice: il pacchetto `InterviewSimulator-Windows` (vedi *Simulatore web*).
 
 A mano (si apre da solo nel browser; altrimenti andare su `http://localhost:5080`):
 
@@ -166,10 +166,9 @@ Senza opzioni la demo da terminale usa un modello finto (nessuna chiave). Con `-
 
 Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto il percorso prima di avere le schermate Unity: preparazione, colloquio con il recruiter, risultato. Si apre nel browser su `http://localhost:5080` (se la porta è occupata usa la successiva, fino a 5090).
 
-**Tre modi di avviarla, dal più semplice:**
-1. **Pacchetto Windows** (nessuna installazione, niente PowerShell): a ogni push GitHub prepara lo zip `InterviewSimulator-Windows` (pagina *Actions* → ultima esecuzione di "Pacchetto Windows simulatore" → *Artifacts*). Si estrae e si avvia `InterviewSimulator.exe`; Windows può mostrare "PC protetto": *Ulteriori informazioni* → *Esegui comunque*. Lo zip resta disponibile 14 giorni. Non l'ho ancora provato su un PC Windows.
-2. **Script** `valutazione/demo/Avvia-Simulatore.cmd` (doppio clic): controlla Git e .NET 8 (e propone di installarli), aggiorna il branch e avvia.
-3. **A mano:** `dotnet run --project harness/valutazione/demo/Valutazione.Web`.
+**Due modi di avviarla:**
+1. **Pacchetto Windows** (nessuna installazione, niente PowerShell): a ogni push GitHub prepara lo zip `InterviewSimulator-Windows` (pagina *Actions* → ultima esecuzione di "Pacchetto Windows simulatore" → *Artifacts*). Si estrae e si avvia `InterviewSimulator.exe`; Windows può mostrare "PC protetto": *Ulteriori informazioni* → *Esegui comunque*. Lo zip resta disponibile 14 giorni. Provato più volte da Andrea su un PC Windows.
+2. **A mano:** `dotnet run --project harness/valutazione/demo/Valutazione.Web`.
 
 **Gemini:** la chiave si incolla nella pagina (pulsante in alto a destra "collega Gemini") e resta solo in memoria finché il programma è aperto; in alternativa si usa la variabile `GEMINI_API_KEY`. Senza chiave parte la modalità di prova, con domande e punteggi di esempio (indicata in alto e nel risultato).
 
@@ -188,7 +187,7 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 - **Sicurezza locale:** il programma risponde solo a `localhost`, accetta la dettatura solo come audio WAV e una risposta alla volta per colloquio (un doppio invio non crea due turni).
 - **Domande del recruiter: versione di partenza** (`Recruiter.cs` e prompt `domande-recruiter.md` 0.3.1: italiano con i termini tecnici in inglese, frasi facili da leggere ad alta voce, nessun saluto; il recruiter riceve tutte le risposte già date, al massimo 6 e accorciate, per non richiedere cose già dette e collegarsi all'ultima risposta. Un "Benvenuto!" scritto dal modello viene tolto: il saluto con il nome lo fa la pagina e lo legge anche la voce). Si possono sostituire con quelle della parte conversazione (ruoli A e B) senza toccare la valutazione. Il nome dello studente compare solo nel saluto sulla pagina e non viene inviato all'AI.
 - **Chiamate a Gemini per colloquio:** circa 9 con 4 domande, 13 con 6, più una per ogni risposta dettata.
-- **Grafica:** pannelli di vetro sopra un ufficio low-poly (giorno o sera secondo il tema del sistema), generato come SVG statico da `strumenti/genera_scena.py` (circa 41 KB: pavimento a listelli, nuvole e finestre accese in città, orologio, oggetti sulla scrivania, ombre morbide): in attesa della scena 3D del team AVA. Recruiter low-poly con viso a facce in tre toni, occhi con iride e riflesso, sopracciglia, orecchie, capelli a facce e giacca con revers; sbatte le palpebre ogni tanto e muove la bocca quando parla (le animazioni si spengono se il sistema chiede meno movimento). Interruttori con traccia ben visibile anche da spenti e segno di spunta da accesi. Font Roboto (licenza OFL, incluso nel programma, circa 70 KB), testi di base a 17 px e note ad almeno 15 px. Controllo con `impeccable detect`: nessun problema segnalato.
+- **Grafica:** pannelli di vetro sopra un ufficio low-poly (giorno o sera secondo il tema del sistema), generato come SVG statico da `strumenti/genera_scena.py` (circa 41 KB: pavimento a listelli, nuvole e finestre accese in città, orologio, oggetti sulla scrivania, ombre morbide): in attesa della scena 3D del team AVA. Recruiter low-poly con viso a facce in tre toni, occhi con iride e riflesso, sopracciglia, orecchie, capelli a facce e giacca con revers; sbatte le palpebre ogni tanto e muove la bocca quando parla (le animazioni si spengono se il sistema chiede meno movimento). Interruttori con traccia ben visibile anche da spenti e segno di spunta da accesi. Font Roboto (licenza OFL, incluso nel programma, circa 70 KB), testi di base a 17 px e note ad almeno 15 px. Controllo con `impeccable detect` (skill esterna di revisione grafica): nessun problema segnalato.
 - **Pannello "Collega Gemini":** più piccolo; si chiude da solo dopo il collegamento, con Esc o con un clic fuori, così non copre il report.
 - **Report:** l'incoraggiamento sta subito sotto il commento finale, in alto.
 - **Profili demo:** scelto il profilo si passa subito alla scheda riepilogo (nome, corso, anno, preparazione, estratto del CV, punti di forza, preoccupazioni, obiettivo) e si parte; i passi da compilare compaiono solo per "CV di test" e "Senza CV". Con un CV di test nome, iniziale e corso arrivano dal CV.
