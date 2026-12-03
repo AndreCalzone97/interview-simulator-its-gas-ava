@@ -1,6 +1,6 @@
 # Interview Simulator — istruzioni per Claude Code
 
-Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA, Unity) conduce il colloquio; il team GenAI costruisce la "harness" che guida il modello AI, valuta le risposte e produce il report. Commessa: Piazza del Lavoro. Fine lavori: martedì 8 dicembre 2026. Demo con il cliente: martedì 15 dicembre 2026.
+Simulatore di colloquio per studenti ITS ICT Piemonte: un recruiter 3D (team AVA, Unreal Engine; il collegamento con la parte GenAI passa da richieste HTTP al simulatore web) conduce il colloquio; il team GenAI costruisce la "harness" che guida il modello AI, valuta le risposte e produce il report. Commessa: Piazza del Lavoro. Fine lavori: martedì 8 dicembre 2026. Demo con il cliente: martedì 15 dicembre 2026.
 
 ## Come comunicare (vale sempre)
 - Italiano, **linguaggio semplice** (skill `plain`) e **breve** (skill `ponytail`): prima cosa è stato fatto e perché, poi i dettagli. Niente gergo non necessario; se serve un termine tecnico, spiegalo in poche parole.

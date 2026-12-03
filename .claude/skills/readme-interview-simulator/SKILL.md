@@ -19,7 +19,7 @@ Docenti e committente (Piazza del Lavoro), compagni GenAI e AVA, chi clona il re
 3. **Avvio rapido** — requisiti (versione Unity, .NET), chiave API come variabile d'ambiente, comandi esatti.
 4. **Struttura del repo** — tabella cartella → contenuto → responsabile.
 5. **Le parti** — harness e guardrail, conversazione, valutazione e report, avatar e ambiente 3D: cosa fa, dove sta, come si testa.
-6. **Formato di scambio harness ↔ Unity** — esempio JSON reale.
+6. **Formato di scambio harness ↔ Unreal** — esempio JSON reale.
 7. **Test e qualità** — come lanciare i test e i casi di valutazione.
 8. **Team e ruoli** — nomi e ruoli come da scheda del gruppo.
 9. **Limiti noti e prossimi passi.**

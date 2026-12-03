@@ -1,7 +1,7 @@
 # Interview Simulator — parte GenAI
 
 *In lavorazione (ITS ICT Piemonte, gruppo 8). Oggi descrive soprattutto la parte di valutazione, profilo iniziale e report; le altre parti GenAI si aggiungono quando sono pronte.*
-*La parte 3D e Unity ha un proprio documento, curato dal team AR/VR e 3D Artist.*
+*La parte 3D e Unreal Engine ha un proprio documento, curato dal team AR/VR e 3D Artist.*
 
 ## Cos'è
 
@@ -60,7 +60,7 @@ Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno p
 | Prova completa da terminale | pronta |
 | Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione; le domande del recruiter sono una versione di partenza, sostituibile con quelle della parte conversazione |
 | Controllo automatico dei test su GitHub | attivo |
-| Schermate Unity (inizio e report) | pronte da inserire nel progetto del team AVA |
+| Collegamento con Unreal Engine (team AVA) | da fare insieme: il programma web offre già gli stessi servizi come richieste HTTP |
 | Conversazione e regole generali dell'AI | parte di Luca e Alessandro (gruppo GenAI); una base è già nel simulatore web |
 | Recruiter 3D, ufficio e animazioni | parte del team AVA |
 
@@ -94,6 +94,6 @@ Andrea Calzone, Team Leader del gruppo GenAI Specialist: valutazione e punteggio
 - Il feedback è un aiuto per esercitarsi, non un giudizio sulla persona né una garanzia sul colloquio vero.
 - L'AI può sbagliare: per questo ogni giudizio è legato alle parole dello studente e controllato dal programma.
 - Con la chiave gratuita di Gemini ci sono limiti di richieste al minuto e Google può usare i testi inviati: per questo nelle prove usiamo solo dati inventati.
-- Le schermate Unity non sono ancora state provate dentro Unity.
+- Il collegamento con Unreal non è ancora stato provato; le schermate Unity non servono più e restano come esempio.
 
 Per i dettagli tecnici: [SCHEDA-TECNICA.md](SCHEDA-TECNICA.md).

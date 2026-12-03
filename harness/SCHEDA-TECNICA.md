@@ -4,7 +4,7 @@
 
 ## In una riga
 
-Una libreria C# che guida il modello AI, valuta le risposte dello studente con criteri espliciti e produce report e registro di controllo. Il progetto Unity del team AVA la usa per mostrare il colloquio.
+Una libreria C# che guida il modello AI, valuta le risposte dello studente con criteri espliciti e produce report e registro di controllo. Il team AVA realizza il recruiter 3D in Unreal Engine (confermato dal team il 3 dicembre 2026) e si collega a questa parte con richieste HTTP al simulatore web.
 
 ## Strumenti
 
@@ -27,7 +27,7 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 | `valutazione/src/` | il codice |
 | `valutazione/tests/` | test e casi di prova |
 | `valutazione/demo/` | un colloquio di prova da terminale (`Valutazione.Demo`), il simulatore web da provare sul PC (`Valutazione.Web`) e lo script di avvio per Windows |
-| `valutazione/unity/` | schermate Unity (inizio e report), pronte da inserire nel progetto del team AVA |
+| `valutazione/unity/` | schermate Unity (inizio e report): non servono con Unreal, restano come esempio di cosa mostrare |
 | `valutazione/fonts/` | font Carlito per il PDF, con licenza |
 
 ## Componenti principali
@@ -97,7 +97,7 @@ Per provare il simulatore usiamo CV e risposte **inventati**, mai dati di person
 
 La parte GenAI fornisce al programma del team AVA il report (voto, livello, punti di forza, cose da migliorare) e il testo del riepilogo. Il formato esatto dei messaggi durante il colloquio va deciso con i ruoli A e B e con il team AVA.
 
-**Unity o Unreal.** La libreria è in C# compatibile con Unity e si inserisce così com'è. Su Jira le attività del team AVA parlano di Unreal: in quel caso il collegamento passa dal simulatore web, che offre già le stesse funzioni come indirizzi locali (`/api/colloquio`, `/api/colloquio/{id}/risposta`, `/api/colloquio/{id}/concludi`, `/api/colloquio/{id}/riepilogo.pdf`), chiamabili da Unreal con richieste HTTP. La scelta va confermata con il team AVA.
+**Il motore è Unreal Engine** (confermato dal team AVA il 3 dicembre 2026). Unreal non usa il C# direttamente, quindi il collegamento passa dal simulatore web, che offre già le stesse funzioni come indirizzi locali (`/api/colloquio`, `/api/colloquio/{id}/risposta`, `/api/colloquio/{id}/concludi`, `/api/colloquio/{id}/riepilogo.pdf`), chiamabili da Unreal con richieste HTTP. Da concordare con AVA: il formato dei messaggi durante il colloquio (testo, emozione, gesto, fase) e come si avvia il programma sul PC della demo. La libreria resta in C# compatibile con Unity, per chi volesse usarla in quel modo.
 
 Nota per chi integra in Unity: le chiamate al modello sono asincrone. Se il codice Unity le attende con `await` (senza `ConfigureAwait(false)`), Unity lo riporta da solo sul thread principale e si può aggiornare la grafica subito dopo. Serve attenzione solo se si usano thread propri o `Task.Run`.
 
@@ -204,8 +204,8 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 
 ## Decisioni ancora aperte
 
-- Motore del team AVA: Unity (nelle nostre istruzioni) o Unreal (nelle attività Jira di AVA), e come verrà avviata la demo. Cambia il modo di collegarsi, non la valutazione.
+- Collegamento con Unreal: formato dei messaggi durante il colloquio e come avviare il simulatore web sul PC della demo, con il team AVA.
 - Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B). Oggi `Turno` ha id, fase, tipo di domanda, domanda e risposta.
 - Le risposte arrivano solo a voce (trascritte) o anche da tastiera? Cambia quanto servono alcune protezioni.
 - Demo del 15 dicembre con o senza chiave Gemini (qualità della voce contro stabilità), vedi *Limite della voce di Gemini*.
-- Versione di Unity e selettore di file per il CV, con il team AVA.
+- Selettore di file per il CV nel programma di AVA (oggi il CV si carica dalla pagina web), con il team AVA.

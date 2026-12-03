@@ -20,7 +20,7 @@ Utenti: studenti dell'ITS Academy ICT Piemonte che si preparano al primo colloqu
 
 **Non-obiettivi (per ora)**
 - Storico dei tentativi (deciso: dopo il minimo).
-- UI in Unity: la fa il team AVA; il Ruolo C fornisce dati e testi.
+- UI e recruiter 3D in Unreal Engine: li fa il team AVA; il Ruolo C fornisce dati e testi.
 - Conduzione del colloquio (Ruolo B) e guardrail del recruiter (Ruolo A).
 
 **Anti-obiettivi (sarebbe un fallimento anche se "funziona")**
@@ -36,7 +36,7 @@ Utenti: studenti dell'ITS Academy ICT Piemonte che si preparano al primo colloqu
 - **Configurazione e prompt:** file versionati nel repo (JSON e Markdown), non scritti nel codice.
 - **Posizioni:** solo i corsi ITS ICT Piemonte (decisione del Ruolo C). ⚠️ Cambia la Storia 2 del backlog (4 ruoli generici): va concordato con il Product Owner.
 - **Voto:** 1-10 visibile + livello (rispetta la Storia 10). I punteggi per criterio restano interni, nel registro di audit.
-- **Motore:** la commessa dice Unity, la scheda del gruppo dice Unreal. Il Ruolo C usa C#, che funziona direttamente in Unity. ⚠️ Da confermare a livello di team.
+- **Motore:** Unreal Engine, confermato dal team AVA il 3 dicembre 2026 (la commessa diceva Unity). Il Ruolo C usa C# e non gira dentro Unreal: il collegamento passa dal simulatore web, con richieste HTTP.
 
 ## 4. Strade considerate
 
@@ -177,11 +177,11 @@ harness/valutazione/
 
 - **Ruolo A:** da A arriva la trascrizione dei turni (id, fase, tipo di domanda, domanda, risposta). Finché il formato non è deciso, un piccolo adattatore traduce il formato di A in quello del Ruolo C. Logging e audit vanno allineati.
 - **Ruolo B:** da C vanno i campi del profilo per le domande adattive. B deve marcare ogni domanda con un tipo (motivazionale, su di sé, tecnica) perché C sappia quali criteri applicare.
-- **AVA:** lo schema del report e il testo del riepilogo servono per la schermata finale in Unity.
+- **AVA:** lo schema del report e il testo del riepilogo servono per la schermata finale di AVA, che li legge dal simulatore web.
 
 ## 7. Aperto (non decidibile dal Ruolo C da solo)
 
-1. Conferma del motore (Unity secondo la commessa) e versione di Unity.
+1. ~~Conferma del motore~~ — risolto: Unreal Engine. Resta il formato dei messaggi con AVA.
 2. Accordo del Product Owner sul cambio della Storia 2 (corsi ITS al posto dei 4 ruoli generici).
 3. ~~Chi fornisce la chiave API Anthropic~~ — risolto: si usa la chiave Gemini del gruppo.
 4. Conferma dell'elenco dei corsi e delle famiglie.

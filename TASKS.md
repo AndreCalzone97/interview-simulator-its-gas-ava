@@ -17,7 +17,7 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 9. Collegamento a Gemini (con modelli di riserva)
 - [x] 10. Prova completa da terminale
 - [x] 11. Controllo automatico su GitHub
-- [x] 12. Schermate Unity: inizio e report
+- [x] 12. Schermate Unity: inizio e report (non servono con Unreal, restano come esempio)
 - [x] 13. README e scheda tecnica aggiornati, richiesta di revisione (PR aperta verso `main`)
 
 - [x] Simulatore web da provare sul PC: preparazione, colloquio scritto o a voce, risultato
@@ -28,4 +28,4 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 ## Cosa mi serve dagli altri
 - Ruolo A (harness): formato dei turni del colloquio (id, fase, domanda, risposta).
 - Ruolo B (conversazione): il tipo di ogni domanda (motivazionale, su di sé, tecnica).
-- Team AVA: conferma del motore (Unity o Unreal) e di come si avvia la demo; recruiter, ufficio e animazioni base (parla, ascolta, pensa).
+- Team AVA: motore confermato, Unreal Engine (3 dicembre). Serve il formato dei messaggi col simulatore web e come si avvia la demo; recruiter, ufficio e animazioni base (parla, ascolta, pensa).
