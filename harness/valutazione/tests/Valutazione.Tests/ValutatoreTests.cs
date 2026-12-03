@@ -124,7 +124,7 @@ public class ValutatoreTests
         var m = finto.Ricevute.Single().Messaggio;
         Assert.Contains("ragionamento_tecnico", m);
         Assert.DoesNotContain("motivazione_interesse", m);
-        Assert.Contains("Spiega i passi: dati di partenza", m);
+        Assert.Contains("Spiega i passi principali: dati di partenza", m);
         Assert.Equal(Prompt, finto.Ricevute.Single().Sistema);
     }
 

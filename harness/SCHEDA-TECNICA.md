@@ -51,7 +51,15 @@ Una libreria C# che guida il modello AI, valuta le risposte dello studente con c
 - Voto = 1 + (media − 1) × 3, arrotondato, da 1 a 10. Livello: 8-10 *pronto*, 6-7 *quasi pronto*, 1-5 *da preparare*.
 - Con meno di 3 risposte valutate non c'è voto, solo un report parziale.
 
-Pesi uguali per tutti i criteri e soglie come sopra: deciso dal team il 2 dicembre. Il report ha un tono incoraggiante e onesto: prima i punti di forza, poi cosa migliorare con consigli pratici.
+Pesi uguali per tutti i criteri e soglie come sopra: deciso dal team il 2 dicembre.
+
+**Taratura del 3 dicembre (griglia 0.2.0, valutatore 0.3.0).** Nelle prove con Gemini il voto restava spesso tra 4 e 6 anche con risposte discrete. La formula del voto non è cambiata; è cambiato il metro con cui l'AI dà i punteggi da 1 a 4:
+- il livello 3 basta che la risposta risponda alla domanda con almeno un elemento concreto (un fatto, un progetto, uno strumento usato); il 4 non chiede perfezione; l'1 si usa solo quando il criterio manca davvero;
+- consapevolezza di sé: per il 3 basta un punto forte *o* un limite collegato a un fatto (prima servivano entrambi);
+- se l'AI è indecisa tra due livelli e c'è una frase che giustifica quello più alto, sceglie il più alto (la prova resta obbligatoria);
+- la risposta può essere parlata e trascritta: pause, intercalari, ripetizioni, pronuncia ed errori di trascrizione non pesano.
+
+Prova con Gemini vero, stesso profilo demo: risposte buone **7/10** (prima tra 4 e 6), risposte deboli e vaghe **2/10**. La scala quindi sale per chi risponde bene e continua a distinguere chi è poco preparato. Sono due prove sole: da ricontrollare con più profili prima della demo. Il report ha un tono incoraggiante e onesto: prima i punti di forza, poi cosa migliorare con consigli pratici.
 
 ## Istruzioni per l'AI (prompt)
 
@@ -59,7 +67,7 @@ Le istruzioni che diamo a Gemini stanno in file separati, perché il programma l
 
 | File | Versione | Cosa chiede all'AI |
 |---|---|---|
-| `valutazione/prompts/valutatore.md` | 0.2.0 | valutare una risposta con i criteri indicati, citando una frase vera come prova, senza dare un voto complessivo |
+| `valutazione/prompts/valutatore.md` | 0.3.0 | valutare una risposta con i criteri indicati, citando una frase vera come prova, senza dare un voto complessivo; metro da junior e forma parlata che non pesa (vedi *Taratura*) |
 | `valutazione/prompts/report.md` | 0.7.0 | scrivere il report come il recruiter, in prima persona, con il genere grammaticale del candidato, usando solo i dati forniti; i passi per migliorare non sono complimenti; in più una `sintesi` di due o tre frasi da leggere ad alta voce (massimo 480 caratteri, controllata come gli altri testi). Il programma toglie un eventuale saluto iniziale; se la sintesi manca o ripete voto o livello (li dice già la pagina subito prima), usa quella calcolata dai punteggi. Dalla 0.7.0 c'è anche un `incoraggiamento` finale di una frase (massimo 240 caratteri): sincero e costruttivo, nella forma grammaticale del profilo, con le stesse regole; quello di riserva cambia per fascia di voto e per forma ("Bravo", "Brava", "Ben fatto") |
 | `valutazione/prompts/estrazione-cv.md` | 0.1.1 | leggere il testo del CV e riportare solo competenze, esperienze, progetti e formazione, senza dati personali |
 
@@ -169,6 +177,8 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
   - **senza Gemini** usa la dettatura del browser dove c'è (Chrome, Edge); altrimenti la pagina suggerisce Win+H (dettatura di Windows).
 
   Le domande si possono far leggere ad alta voce: con Gemini uso la sua voce (`VoceGemini`, modelli in `modello.json` → `modelli_voce`); se non è disponibile, la voce del browser più naturale, con i termini inglesi letti da una voce inglese. **Una sola voce, maschile, e nessuna opzione per cambiarla.** Nelle prove capitava che la voce cambiasse tra una domanda e l'altra (maschile con Gemini, femminile quando il browser prendeva il suo posto) e che il tono non fosse coerente con il recruiter disegnato: per evitarlo si è scelto di lasciare solo la voce maschile. Con Gemini la voce è `Charon`; se Gemini rifiuta per troppe richieste, il programma aspetta qualche secondo e riprova una volta. Nel browser uso solo voci maschili italiane (per esempio Diego o Cosimo su Windows, Luca su Mac); se non ce ne sono, la domanda resta solo scritta invece di passare a una voce diversa. Un audio arrivato in ritardo non parte più sopra la domanda successiva. Alla voce di Gemini mando **solo il testo della domanda**: prima aggiungevo un'indicazione di stile e a volte veniva letta ad alta voce. Prima di inviare l'audio alla pagina lo pulisco (`VoceGemini.PulisciPcm`): tolgo il silenzio finale, un fruscio debole in coda (sotto il 15% del volume tipico della voce), una scarica in coda (riconosciuta perché l'onda cambia segno molto più spesso della voce) e un breve rumore isolato dopo una pausa (sotto 0,6 s, dopo almeno 0,25 s di silenzio); poi sfumo inizio e fine e aggiungo 120 ms di silenzio vero, per evitare il clic. **La voce di Gemini non l'ho potuta ascoltare da qui** (l'ambiente cloud non raggiunge quell'indirizzo): la pulizia è provata con audio sintetico nei test; va riascoltata sul PC. Se non funziona, la pagina passa da sola alla voce del browser.
+
+**Limite della voce di Gemini.** Nelle prove sul PC la voce di Gemini a volte fa pause innaturali e pronuncia male i termini inglesi (per esempio "embedding", "prompt"). Per quanto abbiamo visto dipende dal modello di sintesi vocale e dalla quota gratuita (con molte richieste risponde un modello di riserva, di qualità più bassa), non dal nostro codice: da qui non si corregge del tutto. La valutazione non ne risente: il valutatore legge il testo trascritto, non l'audio. Per la demo del 15 dicembre ci sono due strade da decidere col team: *con chiave Gemini* (voce più naturale, ma con il rischio di pause e quota) oppure *senza chiave* (voce del browser, più stabile ma più meccanica, e valutazione di prova senza AI).
 - **Fine del colloquio:** dopo l'ultima risposta la chat mostra la risposta inviata e un messaggio di chiusura; il riquadro di scrittura lascia il posto al pulsante **Termina il colloquio**. Il report parte solo con quel clic. In cima al report c'è il commento finale con il ritratto del recruiter: viene letto ad alta voce ("Hai ottenuto N su 10, livello …" più la sintesi) e si può riascoltare; il resto del report si legge. Le sezioni entrano una dopo l'altra con un'animazione leggera.
 - **Stelle per criterio:** la griglia interna resta da 1 a 4 (regole della valutazione), ma la pagina mostra la media come stelle da 1 a 5 con le mezze stelle: stelle = 1 + (media − 1) × 4/3, arrotondato a 0,5. Così 4 su 4 = 5 stelle, 1 su 4 = 1 stella. Il voto finale resta da 1 a 10.
 - **Risultato:** voto, livello, media per criterio (su 4), cosa funziona e cosa migliorare (ognuno legato alla sua domanda), il prossimo passo, domande e risposte, riepilogo da scaricare in PDF, Word o testo. Se il report non riesce compare "Riprova", senza perdere il colloquio.
@@ -196,4 +206,5 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 - Conferma di Unity e di come la demo verrà avviata (eseguibile o altro), con il team AVA.
 - Formato dei turni del colloquio (ruolo A) e tipo di ogni domanda (ruolo B). Oggi `Turno` ha id, fase, tipo di domanda, domanda e risposta.
 - Le risposte arrivano solo a voce (trascritte) o anche da tastiera? Cambia quanto servono alcune protezioni.
+- Demo del 15 dicembre con o senza chiave Gemini (qualità della voce contro stabilità), vedi *Limite della voce di Gemini*.
 - Versione di Unity e selettore di file per il CV, con il team AVA.

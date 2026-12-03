@@ -28,10 +28,24 @@ public class CaricatoreConfigTests
     {
         var rubrica = CaricatoreConfig.Carica(CartellaConfig).Rubrica;
 
-        Assert.Equal("0.1.1", rubrica.Versione);
+        Assert.Equal("0.2.0", rubrica.Versione);
         Assert.Equal(5, rubrica.Criteri.Count);
         Assert.All(rubrica.Criteri, c => Assert.Equal(1.0, c.Peso));
         Assert.All(rubrica.Criteri, c => Assert.Equal(new[] { 1, 2, 3, 4 }, c.Descrittori.Keys.OrderBy(k => k).ToArray()));
+    }
+
+    // Caso aggiunto il 3 dicembre 2026: i voti reali restavano spesso sotto il 6 e la voce trascritta
+    // rischiava di pesare. Controllo che griglia e prompt dicano entrambi che la forma parlata non conta.
+    [Fact]
+    public void Taratura_MetroEPromptNonPenalizzanoLaRispostaParlata()
+    {
+        var metro = CaricatoreConfig.Carica(CartellaConfig).Rubrica.Metro;
+        var prompt = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prompts", "valutatore.md"));
+
+        Assert.Contains("pronuncia", metro);
+        Assert.Contains("almeno un elemento concreto", metro);
+        Assert.Contains("trascritta", prompt);
+        Assert.Contains("scegli quello più alto", prompt);
     }
 
     [Fact]

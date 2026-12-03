@@ -556,7 +556,7 @@
       const li = crea("li");
       // Trasformo la media (scala 1-4) in stelle da 1 a 5, arrotondate alla mezza stella: si leggono a colpo d'occhio.
       const stelle = Math.round((1 + (media - 1) * 4 / 3) * 2) / 2;
-      const fila = crea("span", "stelle"); fila.setAttribute("role", "img"); fila.setAttribute("aria-label", `${String(stelle).replace(".", ",")} stelle su 5`);
+      const fila = crea("span", "stelle"); fila.setAttribute("role", "img"); fila.setAttribute("aria-label", `${String(stelle).replace(".", ",")} ${stelle === 1 ? "stella" : "stelle"} su 5`);
       for (let k = 0; k < 5; k++) {
         const st = crea("span", "stella"); st.style.setProperty("--pieno", `${Math.max(0, Math.min(1, stelle - k)) * 100}%`); st.style.setProperty("--k", k);
         st.innerHTML = '<svg aria-hidden="true"><use href="#i-stella"/></svg><span class="riempi"><svg aria-hidden="true"><use href="#i-stella"/></svg></span>';
