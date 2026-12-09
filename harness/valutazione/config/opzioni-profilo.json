@@ -1,0 +1,35 @@
+{
+  "versione": "0.1.0",
+  "nota": "Opzioni della configurazione iniziale. I punti di forza dipendono dalla famiglia del corso; massimo 3 scelte.",
+  "max_punti_forza": 3,
+  "punti_forza_comuni": [
+    { "id": "lavoro_squadra", "etichetta": "Lavoro bene in squadra" },
+    { "id": "imparo_veloce", "etichetta": "Imparo in fretta cose nuove" },
+    { "id": "precisione", "etichetta": "Sono preciso/a e ordinato/a" },
+    { "id": "problem_solving", "etichetta": "Mi piace risolvere problemi" },
+    { "id": "comunicazione", "etichetta": "Spiego bene le cose agli altri" },
+    { "id": "costanza", "etichetta": "Sono costante, porto a termine" }
+  ],
+  "punti_forza_per_famiglia": {
+    "sviluppo": [
+      { "id": "codice_pulito", "etichetta": "Scrivo codice ordinato e leggibile" },
+      { "id": "debug", "etichetta": "Trovo e correggo i bug" },
+      { "id": "progetti_personali", "etichetta": "Ho progetti miei su GitHub" }
+    ],
+    "cloud_cyber": [
+      { "id": "sistemi_reti", "etichetta": "Conosco bene sistemi e reti" },
+      { "id": "attenzione_sicurezza", "etichetta": "Faccio attenzione alla sicurezza" },
+      { "id": "automazione", "etichetta": "Automatizzo i compiti ripetitivi" }
+    ],
+    "dati_ai": [
+      { "id": "analisi_dati", "etichetta": "So leggere e analizzare i dati" },
+      { "id": "curiosita_ai", "etichetta": "Seguo le novità dell'AI" },
+      { "id": "spiegare_risultati", "etichetta": "So spiegare i risultati con grafici" }
+    ],
+    "digitale_3d": [
+      { "id": "creativita", "etichetta": "Sono creativo/a" },
+      { "id": "occhio_dettaglio", "etichetta": "Ho occhio per i dettagli visivi" },
+      { "id": "strumenti_3d", "etichetta": "Uso bene gli strumenti 3D" }
+    ]
+  }
+}

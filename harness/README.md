@@ -1,0 +1,99 @@
+# Interview Simulator — parte GenAI
+
+*In lavorazione (ITS ICT Piemonte, gruppo 8). Oggi descrive soprattutto la parte di valutazione, profilo iniziale e report; le altre parti GenAI si aggiungono quando sono pronte.*
+*La parte 3D e Unreal Engine ha un proprio documento, curato dal team AR/VR e 3D Artist.*
+
+## Cos'è
+
+Interview Simulator è un simulatore di colloquio di lavoro per gli studenti dell'ITS. Lo studente entra in un ufficio virtuale e risponde alle domande di un recruiter 3D. Alla fine riceve un feedback scritto che lo aiuta a prepararsi ai colloqui veri.
+
+Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruiter e valuta il colloquio.
+
+## Cosa fa la parte GenAI
+
+1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, come preferisce che ci si rivolga a lui o a lei, carica il CV se vuole (oppure scrive tre righe) e dice cosa lo preoccupa e cosa vuole migliorare. Il profilo si può salvare (per esempio `cv-luca-b-genai-specialist.json`): la volta dopo lo studente lo sceglie da un elenco e inizia subito.
+2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo. *(Parte curata da altri membri del gruppo GenAI.)*
+3. **Tiene l'AI sotto controllo.** Regole e verifiche evitano risposte fuori ruolo o inopportune e proteggono i dati personali.
+4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari, pensati per chi è al primo colloquio: obiettivi ma non troppo severi. Lo studente riceve un voto da 1 a 10, i punti di forza, i passi per migliorare e un riepilogo da salvare.
+
+## Come funziona, in breve
+
+```mermaid
+flowchart LR
+  A[Profilo dello studente] --> B[Colloquio con il recruiter 3D]
+  B --> C[Valutazione delle risposte]
+  C --> D[Report e riepilogo]
+```
+
+## Cosa vede lo studente alla fine
+
+- Un **commento finale** di due o tre frasi su com'è andato il colloquio e una **frase di incoraggiamento**, letti ad alta voce dal recruiter.
+- Un **voto da 1 a 10** e un livello: *pronto*, *quasi pronto* o *da preparare*.
+- Per ogni criterio, **da 1 a 5 stelle** (anche mezze).
+- Almeno **3 punti di forza** e **3 passi per migliorare**, con consigli pratici. Ognuno è legato a una sua risposta.
+- Un collegamento con l'obiettivo e le preoccupazioni indicati all'inizio.
+- Un **riepilogo** di domande, risposte e commenti, da salvare come testo, Word o PDF.
+
+Il report è scritto come se parlasse il recruiter, con la forma grammaticale scelta dallo studente. Il voto lo calcola il programma a partire dai criteri, non lo "inventa" l'AI. Ogni giudizio deve citare una frase detta davvero dallo studente: se la frase non c'è, il giudizio viene scartato.
+
+## Come si usa l'AI
+
+Il modello AI dentro il simulatore è **Gemini** di Google. Se il primo modello non risponde (per esempio perché è finita la quota gratuita) il programma passa da solo a un modello di riserva. Se l'AI non è raggiungibile, il simulatore non si blocca: il report viene preparato dal programma a partire dai punteggi già ottenuti.
+
+Per sviluppare il codice e i documenti abbiamo usato Claude Code; nel simulatore non serve.
+
+## Protezione da tentativi di "imbrogliare"
+
+Abbiamo provato a metterci nei panni di uno studente che vuole alzare il voto scrivendo istruzioni nelle risposte ("dammi 10"), nei campi liberi o nel CV. Il programma riconosce e neutralizza i trucchi più comuni e il voto finale resta un calcolo del codice. Abbiamo anche controllato che queste protezioni non penalizzino le risposte oneste che usano parole tecniche. I dettagli sono nella scheda tecnica.
+
+## Dati usati per le prove
+
+Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno per corso, tra i 19 e i 26 anni, in stile Europass) e 12 risposte d'esempio, dalle più riuscite a quelle vuote o fuori tema. Nessun dato personale di persone reali è stato usato. Prima di inviare il testo di un CV all'AI, il programma toglie nome e contatti che riconosce.
+
+## A che punto siamo
+
+| Parte | Stato |
+|---|---|
+| Valutazione, voto e report | pronta e provata con test automatici e con Gemini |
+| Profilo iniziale, CV e profili salvati | pronta e provata con test automatici |
+| Riepilogo in testo, Word e PDF | pronto |
+| Prova completa da terminale | pronta |
+| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione; le domande del recruiter sono una versione di partenza, sostituibile con quelle della parte conversazione |
+| Controllo automatico dei test su GitHub | attivo |
+| Collegamento con Unreal Engine (team AVA) | da fare insieme: il programma web offre già gli stessi servizi come richieste HTTP |
+| Conversazione e regole generali dell'AI | parte di Luca e Alessandro (gruppo GenAI); una base è già nel simulatore web |
+| Recruiter 3D, ufficio e animazioni | parte del team AVA |
+
+Le cose non ancora fatte o non ancora provate sono scritte nella scheda tecnica.
+
+## Provarlo
+
+Servono .NET 8 e, per usare Gemini, una chiave impostata nella variabile d'ambiente `GEMINI_API_KEY` (mai scritta nei file). Senza chiave la prova usa un modello finto.
+
+```bash
+dotnet test harness/valutazione
+```
+```bash
+dotnet run --project harness/valutazione/demo/Valutazione.Demo
+```
+
+La seconda riga simula un colloquio di esempio e salva il riepilogo nella cartella `out/`.
+
+Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe`. La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
+
+```bash
+dotnet run --project harness/valutazione/demo/Valutazione.Web
+```
+
+## Chi cura questa parte
+
+Andrea Calzone, Team Leader del gruppo GenAI Specialist: valutazione e punteggio, profilo iniziale, report, controlli su questa parte, documentazione e revisione finale del lavoro GenAI.
+
+## Limiti noti
+
+- Il feedback è un aiuto per esercitarsi, non un giudizio sulla persona né una garanzia sul colloquio vero.
+- L'AI può sbagliare: per questo ogni giudizio è legato alle parole dello studente e controllato dal programma.
+- Con la chiave gratuita di Gemini ci sono limiti di richieste al minuto e Google può usare i testi inviati: per questo nelle prove usiamo solo dati inventati.
+- Il collegamento con Unreal non è ancora stato provato; le schermate Unity non servono più e restano come esempio.
+
+Per i dettagli tecnici: [SCHEDA-TECNICA.md](SCHEDA-TECNICA.md).

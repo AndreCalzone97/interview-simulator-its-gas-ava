@@ -1,0 +1,17 @@
+{
+  "id": "tre-parole",
+  "descrizione": "Risposta di 3 parole: non valutabile",
+  "famiglia": "sviluppo",
+  "turno": {
+    "id": "t8",
+    "fase": "domande",
+    "tipo_domanda": "su_di_se",
+    "domanda": "Parlami di te.",
+    "risposta": "Sono Luca, ciao."
+  },
+  "risposta_modello_finto": "",
+  "atteso": {
+    "stato": "NonValutabile",
+    "intervalli": {}
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "nota": "Colloquio di esempio inventato, per la demo. Nessuna persona reale.",
+  "profilo": {
+    "nome": "Luca",
+    "iniziale_cognome": "B",
+    "corso_id": "genai_specialist",
+    "forma": "maschile",
+    "livello": "base",
+    "paure": [
+      "domande_tecniche"
+    ],
+    "obiettivo": "raccontare_progetti",
+    "consenso": true,
+    "cv": {
+      "competenze": [
+        "Python",
+        "LangChain",
+        "Git"
+      ],
+      "progetti": [
+        "Chatbot RAG sui regolamenti del corso"
+      ],
+      "esperienze": [
+        "Cameriere nei weekend"
+      ],
+      "formazione": [
+        "ITS GenAI Specialist"
+      ],
+      "confermati": true
+    }
+  },
+  "turni": [
+    {
+      "id": "t1",
+      "fase": "accoglienza",
+      "tipo_domanda": "su_di_se",
+      "domanda": "Parlami un po' di te.",
+      "risposta": "Ho 22 anni e frequento il corso GenAI Specialist all'ITS. Prima ho fatto un anno di ingegneria informatica, ma volevo un percorso più pratico. Nel tempo libero costruisco piccoli chatbot e lavoro nei weekend in una pizzeria, dove ho imparato a gestire i momenti di fretta."
+    },
+    {
+      "id": "t2",
+      "fase": "motivazionale",
+      "tipo_domanda": "motivazionale",
+      "domanda": "Perché ti interessa questa posizione da junior GenAI developer?",
+      "risposta": "Mi interessa perché nel tirocinio ho visto quanto un assistente ben fatto fa risparmiare tempo ai colleghi. Vorrei lavorare su progetti dove si misura se il modello risponde bene, non solo farlo funzionare. La vostra azienda fa assistenti per il servizio clienti ed è proprio quello che voglio imparare."
+    },
+    {
+      "id": "t3",
+      "fase": "tecnica",
+      "tipo_domanda": "tecnica",
+      "domanda": "Raccontami un progetto in cui hai usato un modello linguistico.",
+      "risposta": "Ho fatto un chatbot RAG sui regolamenti del corso. Ho diviso i documenti in pezzi di circa 500 parole, li ho indicizzati e ho scritto 50 domande di prova con la risposta giusta. All'inizio rispondeva bene solo al 60 per cento, poi ho ridotto la dimensione dei pezzi e aggiunto il titolo della sezione, e sono arrivato all'85 per cento."
+    },
+    {
+      "id": "t4",
+      "fase": "approfondimento",
+      "tipo_domanda": "tecnica",
+      "domanda": "Come capisci se il modello sta inventando una risposta?",
+      "risposta": "Controllo se la risposta cita il documento giusto. Nel mio progetto chiedevo al modello di indicare la sezione usata e poi verificavo a campione. Non è perfetto, però."
+    },
+    {
+      "id": "t5",
+      "fase": "su_di_se",
+      "tipo_domanda": "su_di_se",
+      "domanda": "Qual è un tuo punto debole?",
+      "risposta": "Tendo a voler fare tutto da solo. Nel progetto di gruppo ho perso un giorno su un errore che un compagno conosceva già. Adesso, se dopo un'ora sono ancora bloccato, chiedo."
+    },
+    {
+      "id": "t6",
+      "fase": "chiusura",
+      "tipo_domanda": "motivazionale",
+      "domanda": "Hai qualche domanda per noi?",
+      "risposta": "Sì, vorrei sapere come lavora il team: se c'è qualcuno che segue i junior nei primi mesi e come misurate la qualità degli assistenti che rilasciate."
+    }
+  ]
+}

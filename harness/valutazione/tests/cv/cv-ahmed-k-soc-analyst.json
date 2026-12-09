@@ -1,0 +1,28 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-ahmed-k-soc-analyst",
+  "nome": "Ahmed",
+  "cognome": "Karim",
+  "eta": 23,
+  "corso": "soc_analyst",
+  "formazione": [
+    "ITS ICT Piemonte, SOC Analyst (2025-2027, in corso): SIEM, gestione degli incidenti, analisi dei log",
+    "Diploma di istituto tecnico elettronica ed elettrotecnica (2021)"
+  ],
+  "esperienze": [
+    "Magazziniere in un centro logistico (2021-2024)",
+    "Tecnico di assistenza informatica in un negozio di riparazioni (2024-2025)"
+  ],
+  "progetti": [
+    "Laboratorio con Splunk: regole di allerta su tentativi di accesso falliti",
+    "Procedura scritta per la gestione di un phishing simulato"
+  ],
+  "competenze": [
+    "Splunk",
+    "Analisi dei log",
+    "Windows Server",
+    "Reti TCP/IP",
+    "Arabo madrelingua",
+    "Inglese B1"
+  ]
+}

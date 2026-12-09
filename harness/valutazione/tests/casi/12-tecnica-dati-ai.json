@@ -1,0 +1,30 @@
+{
+  "id": "tecnica-dati-ai",
+  "descrizione": "Domanda tecnica, famiglia dati_ai, ragionamento solido",
+  "famiglia": "dati_ai",
+  "turno": {
+    "id": "t12",
+    "fase": "domande",
+    "tipo_domanda": "tecnica",
+    "domanda": "Come hai scelto il modello nel tuo progetto?",
+    "risposta": "Per prevedere l'affluenza in biblioteca ho diviso i dati in addestramento e test, ho provato una regressione lineare e una random forest e ho scelto la seconda perché l'errore medio era più basso sul test. Ho controllato anche che non ci fossero giorni festivi trattati male."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 3, \"evidenza\": \"ho diviso i dati in addestramento e test\", \"motivazione\": \"Passaggi in ordine.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 4, \"evidenza\": \"ho scelto la seconda perché\", \"motivazione\": \"Risponde al come ha scelto.\"}, {\"criterio\": \"ragionamento_tecnico\", \"punteggio\": 4, \"evidenza\": \"l'errore medio era più basso sul test\", \"motivazione\": \"Confronto su dati di test e controllo dei casi particolari.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        3,
+        4
+      ],
+      "pertinenza": [
+        3,
+        4
+      ],
+      "ragionamento_tecnico": [
+        3,
+        4
+      ]
+    }
+  }
+}

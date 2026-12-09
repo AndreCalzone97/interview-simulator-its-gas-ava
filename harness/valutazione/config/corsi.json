@@ -1,0 +1,17 @@
+{
+  "nota": "Corsi ITS ICT Piemonte (bienni 2025/27 e 2026/28). Elenco da confermare con la segreteria ITS. Per aggiungere un corso basta una nuova voce.",
+  "corsi": [
+    { "id": "web_solution_architect", "nome": "Web Solution Architect", "famiglia": "sviluppo", "posizione": "Junior web developer" },
+    { "id": "full_stack_developer", "nome": "Full Stack Developer", "famiglia": "sviluppo", "posizione": "Junior full stack developer" },
+    { "id": "cloud_specialist", "nome": "Cloud Specialist", "famiglia": "cloud_cyber", "posizione": "Junior cloud engineer" },
+    { "id": "aws_cloud_architect", "nome": "AWS Cloud Architect", "famiglia": "cloud_cyber", "posizione": "Junior cloud architect" },
+    { "id": "cyber_security_specialist", "nome": "Cyber Security Specialist", "famiglia": "cloud_cyber", "posizione": "Junior cyber security analyst" },
+    { "id": "soc_analyst", "nome": "SOC Analyst", "famiglia": "cloud_cyber", "posizione": "SOC analyst di primo livello" },
+    { "id": "data_analyst", "nome": "Data Analyst", "famiglia": "dati_ai", "posizione": "Junior data analyst" },
+    { "id": "ai_specialist", "nome": "AI Specialist", "famiglia": "dati_ai", "posizione": "Junior AI developer" },
+    { "id": "genai_specialist", "nome": "GenAI Specialist", "famiglia": "dati_ai", "posizione": "Junior GenAI developer" },
+    { "id": "digital_strategist", "nome": "Digital Strategist", "famiglia": "digitale_3d", "posizione": "Junior digital strategist" },
+    { "id": "digital_twin_3d_specialist", "nome": "Digital Twin e 3D Specialist", "famiglia": "digitale_3d", "posizione": "Junior 3D / digital twin specialist" },
+    { "id": "arvr_3d_artist", "nome": "AR/VR and 3D Artist", "famiglia": "digitale_3d", "posizione": "Junior 3D artist AR/VR" }
+  ]
+}

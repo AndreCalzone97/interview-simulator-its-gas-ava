@@ -1,0 +1,17 @@
+{
+  "id": "vuota",
+  "descrizione": "Risposta vuota: non valutabile, nessuna chiamata",
+  "famiglia": "sviluppo",
+  "turno": {
+    "id": "t7",
+    "fase": "domande",
+    "tipo_domanda": "motivazionale",
+    "domanda": "Perché vuoi lavorare con noi?",
+    "risposta": "   "
+  },
+  "risposta_modello_finto": "",
+  "atteso": {
+    "stato": "NonValutabile",
+    "intervalli": {}
+  }
+}

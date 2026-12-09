@@ -1,0 +1,29 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-davide-g-aws-cloud-architect",
+  "nome": "Davide",
+  "cognome": "Gallo",
+  "eta": 26,
+  "corso": "aws_cloud_architect",
+  "formazione": [
+    "ITS ICT Piemonte, AWS Cloud Architect (2025-2027, in corso): servizi AWS, architetture, sicurezza nel cloud",
+    "Diploma di istituto tecnico meccanico (2018)",
+    "Certificazione AWS Cloud Practitioner (2025)"
+  ],
+  "esperienze": [
+    "Operaio in un'azienda di componenti auto (2018-2024)",
+    "Consegne a domicilio in bicicletta (2024-2025)"
+  ],
+  "progetti": [
+    "Architettura AWS a tre livelli per un e-commerce di prova (EC2, RDS, S3)",
+    "Script Terraform per creare un ambiente di test"
+  ],
+  "competenze": [
+    "AWS",
+    "Terraform",
+    "Linux",
+    "Networking",
+    "Inglese B1",
+    "Puntualità"
+  ]
+}

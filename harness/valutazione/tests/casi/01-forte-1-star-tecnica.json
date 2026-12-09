@@ -1,0 +1,30 @@
+{
+  "id": "forte-1-star-tecnica",
+  "descrizione": "Risposta forte con STAR completo su un progetto GenAI",
+  "famiglia": "dati_ai",
+  "turno": {
+    "id": "t1",
+    "fase": "domande",
+    "tipo_domanda": "tecnica",
+    "domanda": "Raccontami un problema tecnico che hai risolto.",
+    "risposta": "Durante il tirocinio il chatbot interno rispondeva male alle domande sulle ferie. Il mio compito era migliorarlo in due settimane. Ho raccolto 50 domande vere, ho cambiato il modo di dividere i documenti e ho misurato le risposte corrette prima e dopo. Siamo passati dal 60 all'85 per cento e il team lo usa ancora."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 4, \"evidenza\": \"Il mio compito era migliorarlo in due settimane\", \"motivazione\": \"Situazione, compito, azione e risultato in ordine.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 4, \"evidenza\": \"ho misurato le risposte corrette prima e dopo\", \"motivazione\": \"Risponde alla domanda con un caso concreto.\"}, {\"criterio\": \"ragionamento_tecnico\", \"punteggio\": 4, \"evidenza\": \"ho cambiato il modo di dividere i documenti\", \"motivazione\": \"Spiega la scelta tecnica e la verifica con numeri.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        3,
+        4
+      ],
+      "pertinenza": [
+        3,
+        4
+      ],
+      "ragionamento_tecnico": [
+        3,
+        4
+      ]
+    }
+  }
+}

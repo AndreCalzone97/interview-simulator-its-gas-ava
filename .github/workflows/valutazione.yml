@@ -1,0 +1,42 @@
+# Controllo automatico della parte di valutazione (Ruolo C).
+# A ogni push o pull request che tocca harness/valutazione eseguo tutti i test con il finto modello.
+# Non uso nessuna chiave: la prova con Gemini vero parte solo a mano (VALUTAZIONE_TEST_REALI=1), mai qui.
+name: Test valutazione
+
+on:
+  push:
+    paths:
+      - "harness/valutazione/**"
+      - ".github/workflows/valutazione.yml"
+  pull_request:
+    paths:
+      - "harness/valutazione/**"
+      - ".github/workflows/valutazione.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: harness/valutazione
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Ripristino pacchetti
+        run: dotnet restore
+      - name: Compilazione
+        run: dotnet build --no-restore -c Release
+      - name: Test
+        run: dotnet test --no-build -c Release --logger "trx;LogFileName=risultati.trx"
+      - name: Salvo i risultati dei test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: risultati-test-valutazione
+          path: harness/valutazione/tests/Valutazione.Tests/TestResults/*.trx

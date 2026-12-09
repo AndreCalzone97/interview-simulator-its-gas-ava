@@ -1,0 +1,27 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-elena-c-cloud-specialist",
+  "nome": "Elena",
+  "cognome": "Costa",
+  "eta": 19,
+  "corso": "cloud_specialist",
+  "formazione": [
+    "ITS ICT Piemonte, Cloud Specialist (2025-2027, in corso): virtualizzazione, Azure, container, automazione",
+    "Diploma di istituto tecnico informatico (2025)"
+  ],
+  "esperienze": [
+    "Babysitter (2023-2025)"
+  ],
+  "progetti": [
+    "Sito statico pubblicato su Azure con dominio di prova",
+    "Container Docker per un'applicazione di esempio del corso"
+  ],
+  "competenze": [
+    "Azure (base)",
+    "Docker",
+    "Linux",
+    "Bash",
+    "Inglese B1",
+    "Organizzazione"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-sara-m-cyber-security-specialist",
+  "nome": "Sara",
+  "cognome": "Marchetti",
+  "eta": 24,
+  "corso": "cyber_security_specialist",
+  "formazione": [
+    "ITS ICT Piemonte, Cyber Security Specialist (2025-2027, in corso): reti, sicurezza dei sistemi, analisi delle vulnerabilità",
+    "Laurea triennale in matematica (2021-2024, interrotta a 4 esami dalla fine)",
+    "Diploma di liceo classico (2020)"
+  ],
+  "esperienze": [
+    "Ripetizioni di matematica a studenti delle superiori (2020-2024)",
+    "Addetta all'accoglienza in un hotel durante l'estate (2022)"
+  ],
+  "progetti": [
+    "Laboratorio CTF del corso: 12 sfide risolte su crittografia e web",
+    "Analisi delle vulnerabilità di una rete domestica di prova con Nmap e report finale"
+  ],
+  "competenze": [
+    "Linux",
+    "Nmap",
+    "Wireshark",
+    "Python",
+    "Inglese B2",
+    "Problem solving"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-luca-b-genai-specialist",
+  "nome": "Luca",
+  "cognome": "Bertolino",
+  "eta": 22,
+  "corso": "genai_specialist",
+  "formazione": [
+    "ITS ICT Piemonte, GenAI Specialist (2025-2027, in corso): prompt engineering, Python, RAG, valutazione dei modelli",
+    "Diploma di liceo scientifico scienze applicate (2023)",
+    "Ingegneria informatica, Politecnico (2023-2024, interrotta dopo il primo anno per scegliere l'ITS)"
+  ],
+  "esperienze": [
+    "Cameriere nei weekend in una pizzeria (2022-2024)",
+    "Tirocinio ITS di 6 settimane in una software house: chatbot per le FAQ interne"
+  ],
+  "progetti": [
+    "Chatbot RAG sui regolamenti del corso, con valutazione delle risposte su 50 domande",
+    "Script Python che riassume articoli tecnici e li classifica per argomento"
+  ],
+  "competenze": [
+    "Python",
+    "LangChain",
+    "API di modelli linguistici",
+    "Git",
+    "Inglese B2",
+    "Lavoro in team"
+  ]
+}

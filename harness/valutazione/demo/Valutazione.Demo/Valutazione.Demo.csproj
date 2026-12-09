@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Valutazione\Valutazione.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../config/**" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../prompts/**" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="colloquio-esempio.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fonts/*.ttf" LinkBase="fonts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

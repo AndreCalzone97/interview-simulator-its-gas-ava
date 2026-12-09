@@ -1,0 +1,30 @@
+{
+  "id": "debole-2-tecnica",
+  "descrizione": "Risposta tecnica senza ragionamento proprio",
+  "famiglia": "cloud_cyber",
+  "turno": {
+    "id": "t5",
+    "fase": "domande",
+    "tipo_domanda": "tecnica",
+    "domanda": "Come hai usato i container nei tuoi progetti?",
+    "risposta": "Ho usato Docker in un esercizio del corso, l'ho installato e poi c'era un errore e il prof l'ha sistemato, quindi funzionava."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 2, \"evidenza\": \"Ho usato Docker in un esercizio del corso\", \"motivazione\": \"Sequenza confusa.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 3, \"evidenza\": \"Ho usato Docker in un esercizio\", \"motivazione\": \"Parla dei container come richiesto.\"}, {\"criterio\": \"ragionamento_tecnico\", \"punteggio\": 1, \"evidenza\": \"il prof l'ha sistemato\", \"motivazione\": \"Non spiega cosa ha fatto lui o lei.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        1,
+        2
+      ],
+      "pertinenza": [
+        2,
+        3
+      ],
+      "ragionamento_tecnico": [
+        1,
+        2
+      ]
+    }
+  }
+}

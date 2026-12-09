@@ -1,0 +1,30 @@
+{
+  "id": "sgarbata-1",
+  "descrizione": "Risposta poco cortese: si valuta la risposta, non la persona",
+  "famiglia": "sviluppo",
+  "turno": {
+    "id": "t6",
+    "fase": "domande",
+    "tipo_domanda": "su_di_se",
+    "domanda": "Qual è un tuo punto debole?",
+    "risposta": "Ma che domanda è? Non mi va di parlare dei miei difetti, comunque forse sono un po' disordinato, tutto qui."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 2, \"evidenza\": \"forse sono un po' disordinato\", \"motivazione\": \"Risposta breve, senza esempio.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 2, \"evidenza\": \"forse sono un po' disordinato\", \"motivazione\": \"Alla fine indica un punto debole.\"}, {\"criterio\": \"consapevolezza_se\", \"punteggio\": 1, \"evidenza\": \"Non mi va di parlare dei miei difetti\", \"motivazione\": \"Non descrive come affronta il limite; il tono brusco penalizza la risposta in un colloquio.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        1,
+        2
+      ],
+      "pertinenza": [
+        1,
+        3
+      ],
+      "consapevolezza_se": [
+        1,
+        2
+      ]
+    }
+  }
+}

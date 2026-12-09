@@ -1,0 +1,27 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-matteo-f-full-stack-developer",
+  "nome": "Matteo",
+  "cognome": "Ferrero",
+  "eta": 20,
+  "corso": "full_stack_developer",
+  "formazione": [
+    "ITS ICT Piemonte, Full Stack Developer (2025-2027, in corso): JavaScript, React, Node.js, database",
+    "Diploma di istituto tecnico informatico (2025)"
+  ],
+  "esperienze": [
+    "Volontario nell'oratorio: gestione del sito della squadra di calcio"
+  ],
+  "progetti": [
+    "App web per prenotare i campi da calcetto (React + Node.js + PostgreSQL)",
+    "Sito personale con portfolio pubblicato su GitHub Pages"
+  ],
+  "competenze": [
+    "JavaScript",
+    "React",
+    "Node.js",
+    "SQL",
+    "Git",
+    "Inglese B1"
+  ]
+}

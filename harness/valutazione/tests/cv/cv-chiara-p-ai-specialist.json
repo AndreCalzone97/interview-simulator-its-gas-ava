@@ -1,0 +1,28 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-chiara-p-ai-specialist",
+  "nome": "Chiara",
+  "cognome": "Pautasso",
+  "eta": 22,
+  "corso": "ai_specialist",
+  "formazione": [
+    "ITS ICT Piemonte, AI Specialist (2025-2027, in corso): machine learning, Python, visione artificiale",
+    "Diploma di liceo scientifico (2022)",
+    "Corso online di introduzione al machine learning (2023)"
+  ],
+  "esperienze": [
+    "Barista part-time (2022-2025)"
+  ],
+  "progetti": [
+    "Classificatore di immagini di foglie malate con una rete convoluzionale, accuratezza 89%",
+    "Modello che prevede l'affluenza in biblioteca dai dati storici"
+  ],
+  "competenze": [
+    "Python",
+    "scikit-learn",
+    "PyTorch",
+    "Jupyter",
+    "Inglese B2",
+    "Curiosità"
+  ]
+}

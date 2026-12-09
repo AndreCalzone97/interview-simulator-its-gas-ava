@@ -1,0 +1,28 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-nicolo-v-web-solution-architect",
+  "nome": "Nicolò",
+  "cognome": "Vercellone",
+  "eta": 21,
+  "corso": "web_solution_architect",
+  "formazione": [
+    "ITS ICT Piemonte, Web Solution Architect (2025-2027, in corso): progettazione web, API, CMS, accessibilità",
+    "Diploma di istituto tecnico grafica e comunicazione (2023)",
+    "Corso di laurea in informatica (2023-2024, interrotto per scegliere un percorso più pratico)"
+  ],
+  "esperienze": [
+    "Aiuto nell'officina di famiglia (estati 2019-2023)"
+  ],
+  "progetti": [
+    "Sito WordPress per una bocciofila con modulo di iscrizione",
+    "API REST di prova per un catalogo di libri, documentata con OpenAPI"
+  ],
+  "competenze": [
+    "HTML e CSS",
+    "JavaScript",
+    "WordPress",
+    "PHP (base)",
+    "Inglese B1",
+    "Creatività"
+  ]
+}

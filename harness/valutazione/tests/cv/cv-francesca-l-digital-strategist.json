@@ -1,0 +1,28 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-francesca-l-digital-strategist",
+  "nome": "Francesca",
+  "cognome": "Lombardi",
+  "eta": 25,
+  "corso": "digital_strategist",
+  "formazione": [
+    "ITS ICT Piemonte, Digital Strategist (2025-2027, in corso): marketing digitale, analisi dei dati web, contenuti",
+    "Laurea triennale in scienze della comunicazione (2023)"
+  ],
+  "esperienze": [
+    "Gestione dei social di una palestra come collaboratrice (2023-2025)",
+    "Hostess per fiere ed eventi (2021-2023)"
+  ],
+  "progetti": [
+    "Piano editoriale di tre mesi per un'associazione culturale",
+    "Analisi con Google Analytics del sito di un negozio fittizio e 5 proposte di miglioramento"
+  ],
+  "competenze": [
+    "Google Analytics",
+    "Meta Business Suite",
+    "Canva",
+    "SEO di base",
+    "Inglese B2",
+    "Francese B1"
+  ]
+}

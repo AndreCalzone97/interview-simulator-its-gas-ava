@@ -1,0 +1,90 @@
+.intestazione {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.voto {
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: var(--colore-primario);
+    margin-right: 16px;
+}
+
+.livello {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: var(--colore-primario);
+    border-radius: 12px;
+    padding: 4px 12px;
+}
+
+.livello--pronto {
+    background-color: var(--colore-successo);
+}
+
+.livello--quasi-pronto {
+    background-color: var(--colore-primario);
+}
+
+.livello--da-preparare {
+    background-color: var(--colore-attenzione);
+}
+
+.colonne {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.colonna {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 320px;
+    margin-right: 12px;
+}
+
+.colonna--ultima {
+    margin-right: 0;
+}
+
+.punto {
+    margin-bottom: 8px;
+}
+
+.punto-domanda {
+    font-size: 14px;
+    color: var(--colore-testo-secondario);
+}
+
+.punto-testo {
+    font-size: 17px;
+    color: var(--colore-testo);
+    white-space: normal;
+}
+
+.punto-consiglio {
+    font-size: 16px;
+    color: var(--colore-testo-secondario);
+    -unity-font-style: italic;
+    white-space: normal;
+}
+
+.domanda {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: var(--colore-testo);
+    white-space: normal;
+    margin-top: 8px;
+}
+
+.avviso {
+    color: var(--colore-attenzione);
+}
+
+.piede {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+}

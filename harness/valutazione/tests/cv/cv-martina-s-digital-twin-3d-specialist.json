@@ -1,0 +1,27 @@
+{
+  "nota": "Dati inventati per le prove di Interview Simulator: nessuna persona reale.",
+  "file": "cv-martina-s-digital-twin-3d-specialist",
+  "nome": "Martina",
+  "cognome": "Sacco",
+  "eta": 20,
+  "corso": "digital_twin_3d_specialist",
+  "formazione": [
+    "ITS ICT Piemonte, Digital Twin e 3D Specialist (2025-2027, in corso): modellazione 3D, Unity, sensori, simulazione",
+    "Diploma di liceo artistico, indirizzo design (2024)"
+  ],
+  "esperienze": [
+    "Commessa in una cartoleria (estate 2024)"
+  ],
+  "progetti": [
+    "Gemello digitale di un'aula con sensori di temperatura simulati in Unity",
+    "Modello 3D di una sedia di design, dal disegno al render in Blender"
+  ],
+  "competenze": [
+    "Blender",
+    "Unity",
+    "C# (base)",
+    "Disegno tecnico",
+    "Inglese B1",
+    "Precisione"
+  ]
+}

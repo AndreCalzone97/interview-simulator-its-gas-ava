@@ -1,0 +1,30 @@
+{
+  "id": "debole-1-motivazione",
+  "descrizione": "Motivazione vaga, senza esempi",
+  "famiglia": "sviluppo",
+  "turno": {
+    "id": "t4",
+    "fase": "domande",
+    "tipo_domanda": "motivazionale",
+    "domanda": "Perché hai scelto questo percorso?",
+    "risposta": "Mah, ho scelto questo corso perché me l'ha detto un amico e poi boh, l'informatica va bene, si trova lavoro."
+  },
+  "risposta_modello_finto": "{\"criteri\": [{\"criterio\": \"chiarezza_struttura\", \"punteggio\": 2, \"evidenza\": \"me l'ha detto un amico\", \"motivazione\": \"Risposta breve e poco ordinata.\"}, {\"criterio\": \"pertinenza\", \"punteggio\": 2, \"evidenza\": \"ho scelto questo corso perché\", \"motivazione\": \"Risponde ma in modo generico.\"}, {\"criterio\": \"motivazione_interesse\", \"punteggio\": 1, \"evidenza\": \"si trova lavoro\", \"motivazione\": \"Nessun interesse specifico per il ruolo.\"}]}",
+  "atteso": {
+    "stato": "Valutato",
+    "intervalli": {
+      "chiarezza_struttura": [
+        1,
+        2
+      ],
+      "pertinenza": [
+        1,
+        2
+      ],
+      "motivazione_interesse": [
+        1,
+        2
+      ]
+    }
+  }
+}

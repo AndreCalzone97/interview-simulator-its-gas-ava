@@ -1,0 +1,19 @@
+.elenco-cv-voce {
+    font-size: 16px;
+    color: var(--colore-testo);
+    white-space: normal;
+    margin-left: 8px;
+}
+
+.cv-dati {
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    background-color: var(--colore-sfondo);
+}
+
+.piede {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 8px;
+}

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interview Simulator — prova del colloquio</title>
+<link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Sfondo: ufficio low-poly (giorno o sera), segnaposto della futura scena Unity. -->
+<div class="scena" aria-hidden="true"></div>
+
+<svg width="0" height="0" class="icone" aria-hidden="true">
+  <symbol id="i-voce" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-stella" viewBox="0 0 24 24"><path d="M12 2.6l2.85 6.05 6.65.82-4.9 4.58 1.28 6.6L12 17.4l-5.88 3.25 1.28-6.6-4.9-4.58 6.65-.82z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+  <symbol id="i-invia" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+  <symbol id="i-scarica" viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-voce" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-ricomincia" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></symbol>
+  <symbol id="i-chiave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-matita" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></symbol>
+  <symbol id="i-freccia" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</svg>
+
+<header class="barra">
+  <div class="marchio"><strong>Interview Simulator</strong><span class="etichetta">demo</span></div>
+  <ol class="tappe" aria-label="Avanzamento">
+    <li data-tappa="config" aria-current="step">Preparazione</li>
+    <li data-tappa="colloquio">Colloquio</li>
+    <li data-tappa="report">Risultato</li>
+  </ol>
+  <button class="stato-ai" id="statoAi" type="button" aria-expanded="false" aria-controls="pannelloAi"><span class="punto"></span><span id="statoAiTesto">…</span></button>
+</header>
+
+<!-- Collegamento a Gemini: la chiave resta solo in memoria nel programma sul PC. -->
+<section class="pannello-ai vetro" id="pannelloAi" hidden aria-labelledby="t-ai">
+  <h2 id="t-ai">Collega Gemini</h2>
+  <p class="nota">Con la chiave, domande, valutazioni, dettatura e voce le prepara Gemini. La chiave resta solo in memoria su questo PC finché il programma è aperto. Una chiave gratuita si crea su <strong>aistudio.google.com/apikey</strong>.</p>
+  <form id="formChiave" class="riga-chiave">
+    <label class="sr" for="chiave">Chiave Gemini</label>
+    <input id="chiave" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla qui la chiave">
+    <button class="primario" type="submit">Collega</button>
+    <button class="secondario" type="button" id="scollega" hidden>Scollega</button>
+  </form>
+  <p class="esito" id="esitoChiave" role="status"></p>
+</section>
+
+<main>
+  <!-- 1. Preparazione, in quattro passi -->
+  <section class="stage" id="config" aria-labelledby="t-config">
+    <div class="vetro config">
+      <h1 id="t-config">Prepara il tuo colloquio</h1>
+      <p class="lead" id="lead">Quattro passi brevi. Servono al recruiter per fare domande adatte a te e al report per darti consigli utili.</p>
+      <ol class="passi" id="passi">
+        <li><button type="button" data-vai="1">Partenza</button></li>
+        <li><button type="button" data-vai="2">Chi sei</button></li>
+        <li><button type="button" data-vai="3">Cosa porti</button></li>
+        <li><button type="button" data-vai="4" id="nomePasso4">Obiettivo</button></li>
+      </ol>
+
+      <div class="passo" data-passo="1">
+        <h2 tabindex="-1">Da dove parti?</h2>
+        <div class="scelte-grandi" role="radiogroup" aria-label="Da dove parti">
+          <label class="scelta"><input type="radio" name="partenza" value="demo" checked><span><svg class="ico grande"><use href="#i-persona"/></svg><strong>Profilo demo</strong><em>Tutto già compilato: si parte subito.</em></span></label>
+          <label class="scelta"><input type="radio" name="partenza" value="cv"><span><svg class="ico grande"><use href="#i-documento"/></svg><strong>CV di test</strong><em>Scegli un CV inventato e leggilo.</em></span></label>
+          <label class="scelta"><input type="radio" name="partenza" value="nessuno"><span><svg class="ico grande"><use href="#i-matita"/></svg><strong>Senza CV</strong><em>Bastano le tue scelte, più tre righe.</em></span></label>
+        </div>
+        <div class="sotto" id="p-demo"><div class="profili-demo" id="profiliDemo"></div></div>
+        <div class="sotto" id="p-cv" hidden><label class="campo"><span>CV di test (dati inventati)</span><select id="cvTest"></select></label></div>
+        <div class="sotto" id="p-nessuno" hidden>
+          <div class="griglia3">
+            <label class="campo"><span>Competenze (facoltativo)</span><input id="competenze" maxlength="200" placeholder="es. Python, SQL, Excel"></label>
+            <label class="campo"><span>Un progetto (facoltativo)</span><input id="progetto" maxlength="200" placeholder="es. dashboard delle vendite"></label>
+            <label class="campo"><span>Un'esperienza (facoltativo)</span><input id="esperienza" maxlength="200" placeholder="es. tirocinio, lavoro estivo"></label>
+          </div>
+        </div>
+        <article class="anteprima-cv" id="anteprimaCv" hidden aria-live="polite"></article>
+      </div>
+
+      <div class="passo" data-passo="2" hidden>
+        <h2 tabindex="-1">Chi sei</h2>
+        <div class="griglia2">
+          <label class="campo"><span>Nome</span><input id="nome" maxlength="40" autocomplete="given-name"></label>
+          <label class="campo"><span>Iniziale del cognome</span><input id="iniziale" maxlength="1"></label>
+        </div>
+        <label class="campo"><span>Corso ITS</span><select id="corso"></select></label>
+        <div class="griglia2">
+          <div class="campo"><span id="l-anno">Anno di corso</span>
+            <div class="segmenti" role="radiogroup" aria-labelledby="l-anno">
+              <label><input type="radio" name="anno" value="1"><span>Primo</span></label>
+              <label><input type="radio" name="anno" value="2"><span>Secondo</span></label>
+            </div></div>
+          <div class="campo"><span id="l-livello">La tua preparazione</span>
+            <div class="segmenti" role="radiogroup" aria-labelledby="l-livello">
+              <label><input type="radio" name="livello" value="base"><span>Base</span></label>
+              <label><input type="radio" name="livello" value="intermedio"><span>Intermedia</span></label>
+              <label><input type="radio" name="livello" value="avanzato"><span>Avanzata</span></label>
+            </div></div>
+        </div>
+        <div class="campo"><span id="l-forma">Come vuoi che mi rivolga a te?</span>
+          <div class="segmenti" role="radiogroup" aria-labelledby="l-forma">
+            <label><input type="radio" name="forma" value="maschile"><span>Al maschile</span></label>
+            <label><input type="radio" name="forma" value="femminile"><span>Al femminile</span></label>
+            <label><input type="radio" name="forma" value="neutra"><span>Forma neutra</span></label>
+          </div></div>
+        <p class="nota">Nome e iniziale servono solo a salutarti: non vengono inviati all'AI.</p>
+      </div>
+
+      <div class="passo" data-passo="3" hidden>
+        <h2 tabindex="-1">Cosa porti al colloquio</h2>
+        <div class="campo"><span>I tuoi punti di forza <em class="conta" id="contaForza"></em></span>
+          <div class="chips" id="puntiForza"></div></div>
+        <div class="campo"><span>Cosa ti preoccupa di più?</span><div class="chips" id="paure"></div></div>
+        <label class="campo"><span>Altro che ti preoccupa (facoltativo)</span><input id="pauraLibera" maxlength="300"></label>
+      </div>
+
+      <div class="passo" data-passo="4" hidden>
+        <h2 tabindex="-1" id="titoloPasso4">Il tuo obiettivo</h2>
+        <!-- Con un profilo demo questi campi sono già decisi: li nascondo e resta solo la scheda del profilo. -->
+        <div class="solo-manuale"><div class="segmenti obiettivi" role="radiogroup" aria-label="Obiettivo" id="obiettivi"></div></div>
+        <section class="scheda-profilo" id="riepilogo" aria-label="Riepilogo del profilo"></section>
+        <div class="griglia2">
+          <label class="campo solo-manuale"><span>In parole tue (facoltativo)</span><input id="obiettivoLibero" maxlength="300"></label>
+          <div class="campo"><span id="l-durata">Quante domande?</span>
+            <div class="segmenti" role="radiogroup" aria-labelledby="l-durata">
+              <label><input type="radio" name="durata" value="4" checked><span>4 · breve</span></label>
+              <label><input type="radio" name="durata" value="5"><span>5</span></label>
+              <label><input type="radio" name="durata" value="6"><span>6 · completo</span></label>
+            </div></div>
+        </div>
+        <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento: le mie risposte vengono usate (e, con Gemini collegato, inviate a Google) solo per preparare il mio riscontro.</span></label>
+      </div>
+
+      <div class="errori" id="erroriConfig" role="alert" hidden></div>
+      <div class="navigazione">
+        <button class="secondario" id="indietro" type="button" hidden><svg class="ico"><use href="#i-indietro"/></svg>Indietro</button>
+        <span class="spazio"></span>
+        <button class="primario" id="avanti" type="button">Avanti<svg class="ico"><use href="#i-freccia"/></svg></button>
+        <button class="primario" id="inizia" type="button" hidden>Inizia il colloquio<svg class="ico"><use href="#i-freccia"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Colloquio -->
+  <section class="stage" id="colloquio" aria-labelledby="t-colloquio" hidden>
+    <div class="colloquio-griglia">
+      <aside class="vetro recruiter-card">
+        <div class="ritratto" id="ritratto">
+          <!-- Recruiter low-poly: viso, capelli e giacca fatti di facce piane con tre toni di luce (luce da sinistra, come nella scena).
+               Occhi con iride, pupilla e riflesso; sbattono le palpebre ogni tanto e la bocca si muove quando parla. -->
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><clipPath id="tondo"><circle cx="80" cy="80" r="78"/></clipPath></defs>
+            <g clip-path="url(#tondo)">
+              <circle cx="80" cy="80" r="78" class="r-fondo"/>
+              <polygon class="r-fondo2" points="0,0 96,0 30,70 0,96"/><polygon class="r-fondo2" points="160,40 160,120 118,96"/>
+              <!-- Giacca, camicia e revers -->
+              <polygon class="r-giacca" points="10,160 22,126 46,113 68,109 80,160"/><polygon class="r-giacca2" points="150,160 138,126 114,113 92,109 80,160"/>
+              <polygon class="r-giacca3" points="22,126 46,113 54,124 34,136"/>
+              <polygon class="r-camicia" points="67,108 80,148 93,108"/>
+              <polygon class="r-revers" points="67,108 59,119 70,127 80,150"/><polygon class="r-revers2" points="93,108 101,119 90,127 80,150"/>
+              <polygon class="r-colletto" points="67,107 73,121 80,111"/><polygon class="r-colletto2" points="93,107 87,121 80,111"/>
+              <!-- Collo e ombra sotto il mento -->
+              <polygon class="r-pelle2" points="70,94 90,94 92,111 80,114 68,111"/>
+              <polygon class="r-ombra" points="69,97 80,105 91,97 91,104 80,110 69,104"/>
+              <!-- Orecchie -->
+              <polygon class="r-pelle2" points="55,67 49,68 48,76 51,83 56,84"/><polygon class="r-ombra" points="51,71 53,72 53,80 51,79"/>
+              <polygon class="r-ombra" points="105,67 111,68 112,76 109,83 104,84"/>
+              <!-- Viso: fronte, zigomi, naso e mascella in facce separate -->
+              <polygon class="r-pelle" points="58,50 80,43 80,62 54,67"/><polygon class="r-pelle2" points="80,43 102,50 106,67 80,62"/>
+              <polygon class="r-pelle" points="54,67 80,62 74,84 57,86"/><polygon class="r-pelle3" points="80,62 86,84 80,88 74,84"/>
+              <polygon class="r-pelle2" points="80,62 106,67 103,86 86,84"/>
+              <polygon class="r-pelle" points="57,86 74,84 80,88 80,105 66,98"/><polygon class="r-ombra" points="86,84 103,86 94,98 80,105 80,88"/>
+              <!-- Capelli corti con riga di lato -->
+              <polygon class="r-capelli2" points="52,68 53,51 63,37 62,51 56,59"/><polygon class="r-capelli" points="63,37 80,30 72,49 62,51"/>
+              <polygon class="r-capelli3" points="80,30 97,33 85,45 72,49"/><polygon class="r-capelli" points="97,33 107,44 97,48 85,45"/>
+              <polygon class="r-capelli2" points="107,44 108,68 104,56 97,48"/>
+              <!-- Sopracciglia -->
+              <polygon class="r-capelli" points="61,64 67,61.5 75,62.6 75,64.4 67,63.6 61,65.8"/><polygon class="r-capelli" points="99,64 93,61.5 85,62.6 85,64.4 93,63.6 99,65.8"/>
+              <!-- Occhi -->
+              <g class="occhio"><polygon class="r-bianco" points="62,71.5 66,68.6 72,68.6 76,71.5 72,74 66,74"/><circle cx="69" cy="71.4" r="2.7" class="r-iride"/><circle cx="69" cy="71.4" r="1.3" class="r-pupilla"/><circle cx="70" cy="70.5" r=".7" class="r-luce"/><polyline class="r-palpebra" points="61.5,71.6 66,68.3 72,68.3 76.5,71.6"/></g>
+              <g class="occhio"><polygon class="r-bianco" points="84,71.5 88,68.6 94,68.6 98,71.5 94,74 88,74"/><circle cx="91" cy="71.4" r="2.7" class="r-iride"/><circle cx="91" cy="71.4" r="1.3" class="r-pupilla"/><circle cx="92" cy="70.5" r=".7" class="r-luce"/><polyline class="r-palpebra" points="83.5,71.6 88,68.3 94,68.3 98.5,71.6"/></g>
+              <!-- Naso: ombra sul lato destro e base -->
+              <polygon class="r-pelle2" points="80,66 84,82 80,84"/><polygon class="r-ombra" points="76,83.5 80,85.5 84,83.5 80,87"/>
+              <!-- Bocca: labbro superiore e inferiore -->
+              <g id="bocca"><polygon class="r-labbro" points="72.5,91.2 77,90.4 80,91.2 83,90.4 87.5,91.2 80,92.8"/><polygon class="r-labbro2" points="72.5,91.2 80,92.8 87.5,91.2 83,95.2 77,95.2"/></g>
+            </g>
+          </svg>
+        </div>
+        <h2 id="t-colloquio" tabindex="-1">Recruiter</h2>
+        <p class="ruolo" id="ruoloRecruiter">Colloquio per una posizione junior</p>
+        <div class="avanzamento" aria-live="polite"><span id="contatore">Domanda 1 di 4</span><div class="pallini" id="pallini"></div></div>
+        <label class="interruttore"><input type="checkbox" id="leggiVoce" checked><span class="traccia"><span class="pomello"></span></span><span>Leggi le domande ad alta voce</span></label>
+        <p class="nota" id="infoVoce"></p>
+      </aside>
+      <div class="vetro chat">
+        <ol class="messaggi" id="messaggi" aria-live="polite"></ol>
+        <form class="composer" id="composer">
+          <label class="sr" for="risposta">La tua risposta</label>
+          <textarea id="risposta" rows="3" placeholder="Scrivi la tua risposta, oppure premi il microfono e parla…" maxlength="3000"></textarea>
+          <div class="composer-azioni">
+            <button type="button" class="mic" id="microfono" aria-pressed="false"><svg class="ico"><use href="#i-mic"/></svg><span id="micTesto">Detta</span></button>
+            <canvas id="livelloMic" width="120" height="28" aria-hidden="true" hidden></canvas>
+            <span class="tempo" id="tempo" aria-hidden="true" hidden></span>
+            <span class="suggerimento" id="suggerimento" aria-live="polite">Invio per inviare · Maiusc+Invio per andare a capo</span>
+            <button type="submit" class="primario" id="invia"><svg class="ico"><use href="#i-invia"/></svg>Invia</button>
+          </div>
+        </form>
+        <!-- Dopo l'ultima risposta il riquadro di scrittura lascia il posto a questo: il report parte solo quando lo decide lo studente. -->
+        <div class="fine-colloquio" id="fineColloquio" hidden>
+          <p>Hai risposto a tutte le domande. Quando vuoi, chiudi il colloquio e ricevi il tuo riscontro.</p>
+          <button class="primario" id="termina" type="button">Termina il colloquio<svg class="ico"><use href="#i-freccia"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Risultato -->
+  <section class="stage" id="report" aria-labelledby="t-report" hidden>
+    <div class="vetro report">
+      <p class="attesa" id="attesa" role="status"><span class="spinner"></span><span id="attesaTesto">Sto valutando le tue risposte e preparando il riscontro…</span></p>
+      <button class="primario" id="riprovaReport" type="button" hidden>Riprova</button>
+      <div id="contenutoReport" hidden>
+        <div class="testa-report">
+          <div>
+            <h1 id="t-report" tabindex="-1"><span id="voto">–</span> <span class="livello" id="livello"></span></h1>
+            <!-- Il commento finale: il recruiter lo legge ad alta voce, con il suo ritratto accanto. -->
+            <div class="commento" id="boxSintesi" hidden>
+              <div class="ritratto mini" id="ritrattoReport" aria-hidden="true"></div>
+              <div><p class="sintesi" id="sintesi"></p>
+                <button class="testo-btn" id="riascolta" type="button"><svg class="ico"><use href="#i-voce"/></svg>Riascolta il commento</button></div>
+            </div>
+            <!-- L'incoraggiamento sta subito sotto il commento: è la frase da portarsi via, non deve stare in fondo. -->
+            <p class="incoraggiamento" id="incoraggiamento" hidden></p>
+            <p class="frase" id="fraseVoto"></p>
+          </div>
+          <section class="criteri" aria-labelledby="t-criteri"><h2 id="t-criteri">Per criterio</h2><ul id="criteri"></ul><p class="nota">Da 1 a 5 stelle, calcolate dalla media dei punteggi delle tue risposte.</p></section>
+        </div>
+        <p class="avviso" id="avviso" hidden></p>
+        <div class="colonne">
+          <section><h2>Cosa funziona già</h2><ul class="punti" id="forze"></ul></section>
+          <section><h2>Cosa migliorare</h2><ul class="punti" id="migliora"></ul></section>
+        </div>
+        <section class="obiettivo" id="boxObiettivo"><h2>Il tuo obiettivo</h2><p id="collegamento"></p></section>
+        <section class="obiettivo" id="boxPassi"><h2>Il prossimo passo</h2><ul id="prossimiPassi"></ul></section>
+        <details class="domande"><summary>Rileggi domande e risposte</summary><ol id="elencoDomande"></ol></details>
+        <div class="azioni">
+          <a class="secondario" id="dl-pdf" download><svg class="ico"><use href="#i-scarica"/></svg>Scarica il riepilogo (PDF)</a>
+          <a class="secondario" id="dl-docx" download><svg class="ico"><use href="#i-scarica"/></svg>Word</a>
+          <a class="secondario" id="dl-txt" download><svg class="ico"><use href="#i-scarica"/></svg>Testo</a>
+          <span class="spazio"></span>
+          <button class="primario" id="nuovo" type="button"><svg class="ico"><use href="#i-ricomincia"/></svg>Nuovo colloquio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
