@@ -267,10 +267,12 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 2. Controllare i test: `dotnet test harness/valutazione` (serve .NET 8). Devono passare tutti.
 3. Avviare il simulatore: su Windows il pacchetto `InterviewSimulator-Windows` da GitHub Actions (non serve .NET), altrimenti `dotnet run --project harness/valutazione/demo/Valutazione.Web`. Si apre `http://localhost:5080`.
 4. Prova **senza chiave**: un colloquio con il profilo demo "Luca" fino al report e al PDF.
-5. Prova **con la chiave della demo**: una chiave nuova creata in Google AI Studio solo per la demo, impostata con `GEMINI_API_KEY` oppure incollata nella pagina. Due o tre colloqui brevi (4 domande), non di più, per non consumare la quota. Ascoltare la voce.
+5. Prova **con le chiavi**, sempre impostate con la variabile d'ambiente `GEMINI_API_KEY` (mai scritte in un file del repo):
+   - prima la chiave *"chiave progetto testing"*: due o tre colloqui brevi (4 domande), non di più, per non consumare la quota. Ascoltare la voce;
+   - poi la chiave *"chiave progetto finale"*: **un solo** colloquio breve, solo per vedere che funziona. Poi si tiene per la demo.
 6. Aprire le slide e provarle sul proiettore o sullo schermo della demo.
 7. Se c'è Unreal sulla VM: avviare prima il simulatore, poi la scena di AVA, e fare un giro completo (vedi *Collegamento con Unreal*).
-8. Dopo la demo: cancellare la chiave in Google AI Studio.
+8. Dopo la demo: cancellare tutte e due le chiavi in Google AI Studio e togliere la variabile `GEMINI_API_KEY` dalla VM.
 
 ## Istruzioni per chi lavora con Claude Code
 
