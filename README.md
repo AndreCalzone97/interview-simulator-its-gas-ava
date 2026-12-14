@@ -11,6 +11,7 @@ Un simulatore di colloquio per gli studenti ITS ICT Piemonte: un recruiter 3D (t
 | `docs/lavoro/` | design della valutazione e piano dei ruoli GenAI |
 | `ava/unreal/ufficio/` | progetto Unreal Engine 5.8 del team AVA (versione del 10 dicembre): si apre con `ufficio.uproject`; la stanza è in `Content/Stanza/Ufficio.umap` |
 | `ava/blender/` | modelli Blender del team AVA: ufficio del colloquio (anche in FBX), primo blockout, posa seduta e camminata |
+| `ava/screenshot/` | immagini della scena 3D preparate dal team AVA per le slide |
 | `presentazione/` | slide della demo (PowerPoint) |
 | `TASKS.md` | attività del gruppo GenAI e cosa serve dagli altri |
 
