@@ -261,6 +261,17 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 - **Peso del pacchetto:** lo zip resta circa 43 MB (contiene .NET, così non serve installarlo), ma l'eseguibile è compresso e su disco passa da circa 98 a circa 47 MB. Ho provato anche a togliere le parti di .NET non usate ("trimming"): lo zip scendeva a 17 MB ma il programma non partiva più, quindi non l'ho adottato.
 - **Provato:** percorso completo nel browser (Chromium, computer e telefono, tema chiaro e scuro) in modalità di prova; colloquio vero con Gemini con la chiave inserita dalla pagina e una risposta dettata (da un file audio sintetico). Il 3 dicembre 2026: colloquio completo con Gemini fino al pulsante Termina e al report con sintesi. **Non provato:** Firefox e Brave reali, l'ascolto della voce di Gemini dopo la correzione (sul PC di Andrea il pacchetto `.exe` funziona).
 
+## Prova finale sulla macchina virtuale (prima della demo)
+
+1. Scaricare il codice: `git clone https://github.com/AndreCalzone97/interview-simulator-its-gas-ava.git`, oppure `git pull` se c'è già.
+2. Controllare i test: `dotnet test harness/valutazione` (serve .NET 8). Devono passare tutti.
+3. Avviare il simulatore: su Windows il pacchetto `InterviewSimulator-Windows` da GitHub Actions (non serve .NET), altrimenti `dotnet run --project harness/valutazione/demo/Valutazione.Web`. Si apre `http://localhost:5080`.
+4. Prova **senza chiave**: un colloquio con il profilo demo "Luca" fino al report e al PDF.
+5. Prova **con la chiave della demo**: una chiave nuova creata in Google AI Studio solo per la demo, impostata con `GEMINI_API_KEY` oppure incollata nella pagina. Due o tre colloqui brevi (4 domande), non di più, per non consumare la quota. Ascoltare la voce.
+6. Aprire le slide e provarle sul proiettore o sullo schermo della demo.
+7. Se c'è Unreal sulla VM: avviare prima il simulatore, poi la scena di AVA, e fare un giro completo (vedi *Collegamento con Unreal*).
+8. Dopo la demo: cancellare la chiave in Google AI Studio.
+
 ## Istruzioni per chi lavora con Claude Code
 
 - Le istruzioni generali sono in `CLAUDE.md`, nella cartella principale. Le regole della valutazione sono nella skill `valutazione-colloquio`.

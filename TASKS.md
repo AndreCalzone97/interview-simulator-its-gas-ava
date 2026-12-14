@@ -32,10 +32,10 @@ Branch di chiusura: `chore/chiusura-progetto-gas` (il Ruolo C è già su `main` 
 
 ## Chiusura del progetto
 - [x] Guida per collegare Unreal (nella scheda tecnica)
-- [ ] Slide della presentazione (.pptx)
-- [ ] Pacchetto Windows ricostruito dall'ultima versione
+- [x] Slide della presentazione (.pptx, 13 slide, consegnate ad Andrea)
+- [x] Pacchetto Windows ricostruito dall'ultima versione (GitHub Actions, 14 dicembre)
 - [ ] PR `chore/chiusura-progetto-gas` → `main`, approvata dal team
-- [ ] Prova finale sulla macchina virtuale: clone, avvio, chiave della demo, presentazione
+- [ ] Prova finale sulla macchina virtuale (lista nella scheda tecnica)
 
 ## Come Team Leader GAS
 - [x] Revisione finale del lavoro GenAI (i ruoli A e B sono stati completati in questo branch)
