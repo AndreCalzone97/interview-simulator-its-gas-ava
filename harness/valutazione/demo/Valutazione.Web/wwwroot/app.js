@@ -272,6 +272,8 @@
       $("messaggi").replaceChildren();
       $("composer").hidden = false; $("fineColloquio").hidden = true;
       vaiA("colloquio");
+      // Il recruiter entra dalla porta, si siede e saluta (con movimento ridotto è già seduto).
+      avatar(s => movimentoRidotto ? s.seduto() : s.entra());
       messaggio("da-recruiter", r.saluto);
       // Il saluto con il nome lo legge anche la voce, insieme alla prima domanda.
       nuovaDomanda(r.domanda, r.indice, r.totale, r.saluto);
@@ -281,6 +283,10 @@
   }
 
   // --- Colloquio ---
+  // Recruiter 3D (scena3d.js, caricata a parte): se non c'è, queste chiamate non fanno nulla e resta il ritratto.
+  // Gli passo lo stesso segnale_avatar del turno che riceverebbe Unreal, così i due recruiter si comportano allo stesso modo.
+  const avatar = (azione) => { const s = window.avatar3d; if (s?.pronta) try { azione(s); } catch (e) { console.warn(e); } };
+
   function messaggio(chi, testo) {
     const li = crea("li", "msg " + chi);
     li.append(crea("span", "chi", chi.startsWith("da-recruiter") ? "Recruiter" : "Tu"), document.createTextNode(testo));
@@ -318,7 +324,7 @@
       if (r.fine) fineDomande();
       // Il recruiter dice anche la frase di passaggio tra le fasi ("Bene, passiamo a una parte più tecnica."):
       // la mostro e la leggo insieme alla domanda, come farà il recruiter 3D in Unreal.
-      else nuovaDomanda(r.turno?.testo_da_pronunciare || r.domanda, r.indice, r.totale);
+      else { nuovaDomanda(r.turno?.testo_da_pronunciare || r.domanda, r.indice, r.totale); avatar(s => s.segnale(r.turno?.segnale_avatar)); }
     } catch {
       attesa.remove();
       messaggio("da-recruiter errore", "Non riesco a contattare il simulatore. La tua risposta è di nuovo nel riquadro: riprova tra un momento.");
@@ -335,6 +341,7 @@
     $("contatore").textContent = "Domande completate";
     $("composer").hidden = true; $("fineColloquio").hidden = false;
     leggi(chiusura);
+    avatar(s => s.congeda());
     $("termina").focus();
   }
   $("termina").addEventListener("click", () => { $("termina").disabled = true; concludi().finally(() => { $("termina").disabled = false; }); });
@@ -368,7 +375,7 @@
   }
   let audioCorrente = null;
   // Il ritratto "parla" sia nella chat sia nel report.
-  const parla = (si) => document.querySelectorAll(".ritratto").forEach(r => r.classList.toggle("parla", si));
+  const parla = (si) => { document.querySelectorAll(".ritratto").forEach(r => r.classList.toggle("parla", si)); avatar(s => s.parla(si)); };
   // Ogni lettura ha un numero: se nel frattempo ne è partita un'altra (o lo studente ha inviato la risposta),
   // l'audio arrivato in ritardo non parte. Prima poteva sovrapporsi alla domanda successiva, con due voci insieme.
   let turnoVoce = 0;

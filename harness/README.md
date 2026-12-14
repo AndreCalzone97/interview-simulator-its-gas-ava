@@ -64,7 +64,7 @@ Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno p
 | Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione |
 | Controllo automatico dei test su GitHub | attivo |
 | Collegamento con Unreal Engine (team AVA) | dalla nostra parte è pronto (formato dei messaggi e guida nella scheda tecnica); manca la parte in Unreal e una prova insieme |
-| Recruiter 3D, ufficio e animazioni | parte del team AVA: l'ufficio è in Unreal, il personaggio definitivo è in preparazione |
+| Recruiter 3D, ufficio e animazioni | asset del team AVA (Blender): l'ufficio e il recruiter, con le animazioni di camminata e di seduta, sono già nel simulatore web; il recruiter entra, si siede, fa i gesti decisi dal colloquio e saluta alla fine. In Unreal l'ufficio c'è; il collegamento va provato insieme |
 
 Le cose non ancora fatte o non ancora provate sono scritte nella scheda tecnica.
 

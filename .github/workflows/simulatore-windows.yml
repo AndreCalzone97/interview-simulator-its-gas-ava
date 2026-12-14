@@ -1,7 +1,7 @@
 # Pacchetto Windows del simulatore web.
 # A ogni push che tocca harness/valutazione preparo uno zip con InterviewSimulator.exe: si scarica dalla pagina
 # "Actions" di GitHub, si estrae e si avvia con un doppio clic, senza PowerShell.
-# Scelgo la versione leggera (circa 3 MB invece di 43): .NET non è dentro lo zip, quindi sul PC serve
+# Scelgo la versione leggera (circa 7 MB con la scena 3D, invece di 47): .NET non è dentro lo zip, quindi sul PC serve
 # il runtime ASP.NET Core 8 installato una volta sola (link nel LEGGIMI).
 # Nessuna chiave qui: la chiave Gemini si incolla nella pagina del simulatore e resta solo in memoria sul PC.
 name: Pacchetto Windows simulatore

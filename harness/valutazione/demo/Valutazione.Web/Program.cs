@@ -35,7 +35,10 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// Aggiungo il tipo dei modelli 3D (.glb, ufficio e recruiter del gruppo AVA): senza questa riga il server non li servirebbe.
+var tipiFile = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+tipiFile.Mappings[".glb"] = "model/gltf-binary";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = tipiFile });
 
 // --- Configurazione caricata una volta all'avvio ---
 var config = CaricatoreConfig.Carica(Path.Combine(baseDir, "config"));

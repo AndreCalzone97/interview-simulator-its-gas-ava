@@ -199,6 +199,11 @@
             </g>
           </svg>
         </div>
+        <!-- Scena 3D: l'ufficio e il recruiter del gruppo AVA (Blender), con le loro animazioni. Se il browser non ha WebGL
+             o i modelli non si caricano, la scena resta nascosta e rimane il ritratto disegnato qui sotto. -->
+        <figure class="scena-3d" id="scena" hidden>
+          <canvas id="scena3d" aria-label="Il recruiter nel suo ufficio"></canvas>
+        </figure>
         <h2 id="t-colloquio" tabindex="-1">Recruiter</h2>
         <p class="ruolo" id="ruoloRecruiter">Colloquio per una posizione junior</p>
         <div class="avanzamento" aria-live="polite"><span id="contatore">Domanda 1 di 4</span><div class="pallini" id="pallini"></div></div>
@@ -268,5 +273,22 @@
   </section>
 </main>
 <script src="app.js"></script>
+<!-- three.js è incluso nel progetto (cartella vendor), così la scena funziona anche senza internet. -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script type="module">
+  // Carico la scena 3D appena apro la pagina: mentre lo studente compila il profilo i modelli sono già pronti.
+  // app.js la usa tramite window.avatar3d; se qualcosa va storto la lascio nascosta e resta il ritratto.
+  import { Scena3D } from "./scena3d.js";
+  const scena = new Scena3D(document.getElementById("scena3d"));
+  try {
+    document.getElementById("scena").hidden = false;
+    await scena.avvia();
+    window.avatar3d = scena;
+    document.getElementById("colloquio").classList.add("con-3d");
+  } catch (e) {
+    console.warn("Scena 3D non disponibile, uso il ritratto:", e);
+    document.getElementById("scena").hidden = true;
+  }
+</script>
 </body>
 </html>
