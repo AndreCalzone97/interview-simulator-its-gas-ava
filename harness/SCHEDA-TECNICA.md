@@ -258,19 +258,19 @@ Una piccola app locale (`valutazione/demo/Valutazione.Web/`) per provare tutto i
 - **Pannello "Collega Gemini":** più piccolo; si chiude da solo dopo il collegamento, con Esc o con un clic fuori, così non copre il report.
 - **Report:** l'incoraggiamento sta subito sotto il commento finale, in alto.
 - **Profili demo:** scelto il profilo si passa subito alla scheda riepilogo (nome, corso, anno, preparazione, estratto del CV, punti di forza, preoccupazioni, obiettivo) e si parte; i passi da compilare compaiono solo per "CV di test" e "Senza CV". Con un CV di test nome, iniziale e corso arrivano dal CV.
-- **Peso del pacchetto:** lo zip resta circa 43 MB (contiene .NET, così non serve installarlo), ma l'eseguibile è compresso e su disco passa da circa 98 a circa 47 MB. Ho provato anche a togliere le parti di .NET non usate ("trimming"): lo zip scendeva a 17 MB ma il programma non partiva più, quindi non l'ho adottato.
+- **Peso del pacchetto:** uso la versione leggera: lo zip pesa circa 3 MB perché .NET non è incluso; sul PC serve una volta sola il runtime ASP.NET Core 8 (Windows x64). Prima lo zip conteneva .NET e pesava circa 43 MB. Ho provato anche il "trimming" (togliere le parti di .NET non usate), ma il programma non partiva più, quindi non l'ho adottato.
 - **Provato:** percorso completo nel browser (Chromium, computer e telefono, tema chiaro e scuro) in modalità di prova; colloquio vero con Gemini con la chiave inserita dalla pagina e una risposta dettata (da un file audio sintetico). Il 3 dicembre 2026: colloquio completo con Gemini fino al pulsante Termina e al report con sintesi. **Non provato:** Firefox e Brave reali, l'ascolto della voce di Gemini dopo la correzione (sul PC di Andrea il pacchetto `.exe` funziona).
 
 ## Prova finale sulla macchina virtuale (prima della demo)
 
 1. Scaricare il codice: `git clone https://github.com/AndreCalzone97/interview-simulator-its-gas-ava.git`, oppure `git pull` se c'è già.
 2. Controllare i test: `dotnet test harness/valutazione` (serve .NET 8). Devono passare tutti.
-3. Avviare il simulatore: su Windows il pacchetto `InterviewSimulator-Windows` da GitHub Actions (non serve .NET), altrimenti `dotnet run --project harness/valutazione/demo/Valutazione.Web`. Si apre `http://localhost:5080`.
+3. Avviare il simulatore: su Windows il pacchetto `InterviewSimulator-Windows` da GitHub Actions (serve il runtime ASP.NET Core 8, vedi il LEGGIMI nello zip), altrimenti `dotnet run --project harness/valutazione/demo/Valutazione.Web`. Si apre `http://localhost:5080`.
 4. Prova **senza chiave**: un colloquio con il profilo demo "Luca" fino al report e al PDF.
 5. Prova **con le chiavi**, sempre impostate con la variabile d'ambiente `GEMINI_API_KEY` (mai scritte in un file del repo):
    - prima la chiave *"chiave progetto testing"*: due o tre colloqui brevi (4 domande), non di più, per non consumare la quota. Ascoltare la voce;
    - poi la chiave *"chiave progetto finale"*: **un solo** colloquio breve, solo per vedere che funziona. Poi si tiene per la demo.
-6. Aprire le slide e provarle sul proiettore o sullo schermo della demo.
+6. Aprire le slide (`presentazione/Interview-Simulator-presentazione.pptx`) e provarle sul proiettore o sullo schermo della demo.
 7. Se c'è Unreal sulla VM: avviare prima il simulatore, poi la scena di AVA, e fare un giro completo (vedi *Collegamento con Unreal*).
 8. Dopo la demo: cancellare tutte e due le chiavi in Google AI Studio e togliere la variabile `GEMINI_API_KEY` dalla VM.
 

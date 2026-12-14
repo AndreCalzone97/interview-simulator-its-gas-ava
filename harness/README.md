@@ -81,7 +81,7 @@ dotnet run --project harness/valutazione/demo/Valutazione.Demo
 
 La seconda riga simula un colloquio di esempio e salva il riepilogo nella cartella `out/`.
 
-Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe`. La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
+Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe` (circa 3 MB; serve una volta il runtime ASP.NET Core 8, come spiega il file LEGGIMI nello zip). La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
 
 ```bash
 dotnet run --project harness/valutazione/demo/Valutazione.Web
