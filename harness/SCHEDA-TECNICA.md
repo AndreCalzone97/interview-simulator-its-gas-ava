@@ -164,6 +164,16 @@ Il recruiter dice `testo_da_pronunciare`, mostra `domanda` scritta e usa `segnal
 
 **Se l'integrazione non è pronta per la demo** si usa il simulatore web da solo: fa tutto il percorso, con lo stesso recruiter e lo stesso report. La scena Unreal di AVA si mostra a parte.
 
+### Aggiornare gli asset 3D del simulatore web (team AVA)
+
+La scena del colloquio nel browser legge due file: `demo/Valutazione.Web/wwwroot/3d/ufficio.glb` e `recruiter.glb`. Per mettere i modelli nuovi basta sostituirli; il codice non cambia.
+
+- **Ufficio:** deve avere una camera con `Colloquio` nel nome (la vista dal posto del candidato). Le luci non servono: le rimette il programma.
+- **Recruiter:** scheletro Mixamo (ossa `mixamorig:…`) e due animazioni chiamate esattamente `camminata` e `alzarsi`; `alzarsi` parte da seduto e finisce in piedi (seduto = la stessa animazione al contrario).
+- **Esportare:** da Blender, *File → Esporta → glTF 2.0*, formato *glb*; per l'ufficio spuntare *Camere*, per il recruiter *Animazioni*. In alternativa lo script `demo/strumenti/esporta-gltf-ava.py` (serve `pip install bpy==5.1.2`) esporta da `ava/blender/ufficio_colloquio2.blend` e `Sit.blend`; se i file cambiano nome, si cambia il nome nello script.
+- **Se spostate la sedia del recruiter o la porta:** aggiornate le tre posizioni in cima a `wwwroot/scena3d.js` (`POSTO_RECRUITER`, `PORTA`, `GIRO`), scritte in coordinate Blender (x, y come nel pannello N).
+- **Provare:** dalla cartella `harness/valutazione`, `dotnet run --project demo/Valutazione.Web`, aprire la pagina, profilo demo, *Colloquio*: il recruiter entra, si siede, fa i gesti e alla fine saluta. Se il 3D non si carica, resta il ritratto disegnato: si guarda la console del browser (F12).
+
 ### Se si usa Unity (esempio, non serve con Unreal)
 
 Nota per chi integra in Unity: le chiamate al modello sono asincrone. Se il codice Unity le attende con `await` (senza `ConfigureAwait(false)`), Unity lo riporta da solo sul thread principale e si può aggiornare la grafica subito dopo. Serve attenzione solo se si usano thread propri o `Task.Run`.

@@ -97,6 +97,7 @@ Gruppo GenAI Specialist. Andrea Calzone (Team Leader): valutazione e punteggio, 
 - L'AI può sbagliare: per questo ogni giudizio è legato alle parole dello studente e controllato dal programma.
 - Con la chiave gratuita di Gemini ci sono limiti di richieste al minuto e Google può usare i testi inviati: per questo nelle prove usiamo solo dati inventati.
 - Il collegamento con Unreal non è ancora stato provato insieme al team AVA; se non è pronto per la demo, il colloquio si mostra con il simulatore web. Le schermate Unity non servono più e restano come esempio.
+- Ufficio e recruiter 3D si possono sostituire con versioni nuove del team AVA senza cambiare il codice: i passi sono nella scheda tecnica (*Aggiornare gli asset 3D*).
 - I controlli sulle domande dell'AI usano elenchi di parole: una domanda inopportuna scritta con parole diverse potrebbe passare. Per questo le stesse regole sono anche nelle istruzioni date all'AI.
 
 Per i dettagli tecnici: [SCHEDA-TECNICA.md](SCHEDA-TECNICA.md).
