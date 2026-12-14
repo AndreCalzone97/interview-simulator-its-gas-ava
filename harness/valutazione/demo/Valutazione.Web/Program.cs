@@ -2,8 +2,8 @@
 // In questo file c'è il simulatore web da provare sul PC: una piccola app locale che serve la pagina (wwwroot/) e
 // risponde alle sue richieste usando la libreria di valutazione. Flusso: configurazione → domande del recruiter →
 // valutazione, report e riepilogo da salvare. Con GEMINI_API_KEY usa Gemini; senza chiave usa domande e valutazioni
-// di prova, così la demo funziona anche offline. Le domande sono una versione di partenza: si possono sostituire con quelle
-// della parte conversazione (ruoli A e B) senza toccare la valutazione.
+// di prova, così la demo funziona anche offline. Le domande le prepara il ConduttoreColloquio della libreria (fasi, stile,
+// difficoltà, controlli); ogni risposta contiene anche "turno", il messaggio JSON concordato per il recruiter 3D in Unreal.
 //
 // Avvio:  dotnet run --project harness/valutazione/demo/Valutazione.Web    (oppure il pacchetto Windows: InterviewSimulator.exe)
 // La chiave Gemini si può dare con la variabile GEMINI_API_KEY oppure incollarla nella pagina: resta solo in memoria.
@@ -16,6 +16,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using InterviewSimulator.Valutazione;
+using InterviewSimulator.Valutazione.Conversazione;
 using InterviewSimulator.Valutazione.Modelli;
 using InterviewSimulator.Valutazione.Modello;
 using Valutazione.Demo;
@@ -34,7 +35,10 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// Aggiungo il tipo dei modelli 3D (.glb, ufficio e recruiter del gruppo AVA): senza questa riga il server non li servirebbe.
+var tipiFile = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+tipiFile.Mappings[".glb"] = "model/gltf-binary";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = tipiFile });
 
 // --- Configurazione caricata una volta all'avvio ---
 var config = CaricatoreConfig.Carica(Path.Combine(baseDir, "config"));
@@ -45,14 +49,15 @@ var font = FontPdf.DaCartella(Path.Combine(baseDir, "fonts"));
 
 // Lo stato dell'AI si può cambiare mentre il programma è aperto (chiave incollata nella pagina):
 // lo tengo in un unico oggetto che sostituisco tutto insieme, così nessuna richiesta vede metà vecchio e metà nuovo.
-var promptDomande = Leggi("domande-recruiter.md");
+var promptDomande = Leggi("prompts", "recruiter.md");
+var conv = ConfigConversazione.Carica(Path.Combine(baseDir, "config"));
 var http = new HttpClient();
 StatoAi CreaStato(string? chiave)
 {
     if (string.IsNullOrWhiteSpace(chiave) || Environment.GetEnvironmentVariable("VALUTAZIONE_SENZA_AI") == "1")
-        return new StatoAi(false, new ModelloDemo(), new Recruiter(null, promptDomande), null, null);
+        return new StatoAi(false, new ModelloDemo(), new ConduttoreColloquio(null, promptDomande, conv), null, null);
     var client = FabbricaClient.DaConfig(config.Modello, _ => chiave, http);
-    return new StatoAi(true, client, new Recruiter(client, promptDomande),
+    return new StatoAi(true, client, new ConduttoreColloquio(client, promptDomande, conv),
         new TrascrittoreGemini(http, chiave!, config.Modello.Modelli),
         config.Modello.ModelliVoce.Count > 0 ? new VoceGemini(http, chiave!, config.Modello.ModelliVoce, config.Modello.Voce) : null);
 }
@@ -72,6 +77,30 @@ var colloqui = new ConcurrentDictionary<string, Colloquio>();
 // del progetto: Documenti e OneDrive possono essere protetti da Windows e bloccare la scrittura.
 var cartellaOut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InterviewSimulator");
 var bloccoAudit = new object();
+// Scrivo nel registro di controllo senza mai bloccare il colloquio: se Windows impedisce di scrivere, lo segnalo e vado avanti.
+void ScriviAudit(string righe)
+{
+    try
+    {
+        Directory.CreateDirectory(cartellaOut);
+        lock (bloccoAudit) File.AppendAllText(Path.Combine(cartellaOut, "audit.jsonl"), righe, Encoding.UTF8);
+    }
+    catch (Exception e) { Console.WriteLine("Registro di controllo non salvato: " + e.GetType().Name); }
+}
+void RegistraTurno(Colloquio c, EsitoTurno e)
+{
+    var sw = new StringWriter();
+    new RegistroAudit(sw).Scrivi(ai.Recruiter.PerAudit(c.Id, e));
+    ScriviAudit(sw.ToString());
+}
+// Il turno per Unreal lo mando con i nomi dei campi in snake_case, come nel contratto (config/turno-recruiter.schema.json).
+// Uso un dizionario perché il resto della risposta resta con i nomi che la pagina già usa.
+static Dictionary<string, object> Contratto(TurnoRecruiter t) => new()
+{
+    ["versione_schema"] = t.VersioneSchema, ["indice"] = t.Indice, ["totale"] = t.Totale, ["fase"] = t.Fase, ["tipo_domanda"] = t.TipoDomanda,
+    ["testo_da_pronunciare"] = t.TestoDaPronunciare, ["domanda"] = t.Domanda, ["segnale_avatar"] = t.SegnaleAvatar,
+    ["fine_colloquio"] = t.FineColloquio, ["fonte"] = t.Fonte, ["stile"] = t.Stile, ["difficolta"] = t.Difficolta
+};
 
 app.MapGet("/api/config", () => Results.Ok(new
 {
@@ -91,7 +120,10 @@ app.MapGet("/api/config", () => Results.Ok(new
         corso = kv.Value.GetProperty("corso").GetString(),
         eta = kv.Value.GetProperty("eta").GetInt32()
     }),
-    profiliDemo
+    profiliDemo,
+    stili = conv.Stili.Select(s => new { s.Id, s.Nome, s.Tono }),
+    difficolta = conv.Difficolta.Select(d => new { d.Id, d.Nome }),
+    versioneConversazione = conv.Versione
 }));
 
 // La chiave incollata nella pagina: la tengo solo in memoria finché il programma è aperto, non la scrivo da nessuna parte.
@@ -120,7 +152,7 @@ app.MapPost("/api/trascrivi", async (HttpRequest req, string? colloquio, Cancell
     if (colloquio != null && colloqui.TryGetValue(colloquio, out var cc))
     {
         termini.AddRange(new[] { cc.Corso.Nome, cc.Corso.Posizione });
-        if (Recruiter.Glossario.TryGetValue(cc.Corso.Famiglia, out var glossario)) termini.AddRange(glossario);
+        if (conv.Glossario.TryGetValue(cc.Corso.Famiglia, out var glossario)) termini.AddRange(glossario);
         if (cc.Profilo.Cv != null) termini.AddRange(cc.Profilo.Cv.Competenze);
     }
     var testo = await stato.Trascrittore.TrascriviAsync(ms.ToArray(), termini, ct);
@@ -147,6 +179,9 @@ app.MapGet("/api/cv-test/{file}", (string file) => cvTest.TryGetValue(file, out 
 
 app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =>
 {
+    // Unreal (o un'altra app) può partire da un profilo demo già pronto indicando solo il suo id, per esempio "luca".
+    if (input.ProfiloDemo != null && !input.DaProfiloDemo(profiliDemo))
+        return Results.BadRequest(new { errori = new[] { $"Il profilo demo '{input.ProfiloDemo}' non esiste." } });
     if (input.CvTest != null && !cvTest.ContainsKey(input.CvTest))
         return Results.BadRequest(new { errori = new[] { "Il CV di test scelto non esiste più: scegline un altro." } });
     var profilo = input.ComeProfilo(cvTest);
@@ -154,12 +189,17 @@ app.MapPost("/api/colloquio", async (ProfiloInput input, CancellationToken ct) =
     if (errori.Count > 0) return Results.BadRequest(new { errori });
 
     var corso = config.Corsi.First(c => c.Id == profilo.CorsoId);
-    var c = new Colloquio(profilo, corso, Recruiter.Piano(Math.Clamp(input.Domande, 4, 6)),
-        config.Opzioni.PuntiForzaPer(corso.Famiglia).Where(o => profilo.PuntiForza.Contains(o.Id)).Select(o => o.Etichetta).ToList());
+    var c = new Colloquio(profilo, corso, conv.Piano(input.Domande),
+        config.Opzioni.PuntiForzaPer(corso.Famiglia).Where(o => profilo.PuntiForza.Contains(o.Id)).Select(o => o.Etichetta).ToList(),
+        new ImpostazioniColloquio { Stile = input.Stile, Difficolta = input.Difficolta });
     colloqui[c.Id] = c;
-    var domanda = await ai.Recruiter.ProssimaAsync(profilo, corso, c.PuntiForza, c.Turni, c.Piano[0], ct);
-    c.DomandaCorrente = domanda;
-    return Results.Ok(new { id = c.Id, saluto = $"Ciao {profilo.Nome}, piacere di conoscerti. Iniziamo con calma.", domanda, indice = 1, totale = c.Piano.Count, fase = c.Piano[0].Nome });
+    var e = await ai.Recruiter.ProssimoTurnoAsync(profilo, corso, c.PuntiForza, c.Turni, c.Piano, c.Impostazioni, ct);
+    RegistraTurno(c, e);
+    // Il saluto con il nome lo aggiungo qui, fuori dal modello: il nome non arriva mai all'AI.
+    var saluto = $"Ciao {profilo.Nome}, piacere di conoscerti. Iniziamo con calma.";
+    e.Turno.TestoDaPronunciare = $"{saluto} {e.Turno.TestoDaPronunciare}";
+    c.TurnoCorrente = e.Turno;
+    return Results.Ok(new { id = c.Id, saluto, domanda = e.Turno.Domanda, indice = 1, totale = c.Piano.Count, fase = e.Turno.Fase, turno = Contratto(e.Turno) });
 });
 
 app.MapPost("/api/colloquio/{id}/risposta", async (string id, RispostaInput input, CancellationToken ct) =>
@@ -174,15 +214,18 @@ app.MapPost("/api/colloquio/{id}/risposta", async (string id, RispostaInput inpu
         // errore di rete) non la registro di nuovo e restituisco lo stato attuale, così il colloquio resta allineato.
         if (input.Indice.HasValue && input.Indice.Value <= indice)
             return indice >= c.Piano.Count
-                ? Results.Ok(new { fine = true })
-                : Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = indice + 1, totale = c.Piano.Count, fase = c.Piano[indice].Nome });
+                ? Results.Ok(new { fine = true, turno = Contratto(c.TurnoCorrente) })
+                : Results.Ok(new { fine = false, domanda = c.TurnoCorrente.Domanda, indice = indice + 1, totale = c.Piano.Count, fase = c.Piano[indice].Nome, turno = Contratto(c.TurnoCorrente) });
         if (indice >= c.Piano.Count) return Results.BadRequest(new { errori = new[] { "Il colloquio è già finito." } });
-        c.Turni.Add(new Turno { Id = $"t{indice + 1}", Fase = c.Piano[indice].Nome, TipoDomanda = c.Piano[indice].Tipo, Domanda = c.DomandaCorrente, Risposta = (input.Testo ?? "").Trim() });
-        if (c.Turni.Count == c.Piano.Count) return Results.Ok(new { fine = true });
-
-        var fase = c.Piano[c.Turni.Count];
-        c.DomandaCorrente = await ai.Recruiter.ProssimaAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, fase, ct);
-        return Results.Ok(new { fine = false, domanda = c.DomandaCorrente, indice = c.Turni.Count + 1, totale = c.Piano.Count, fase = fase.Nome });
+        c.Turni.Add(new Turno { Id = $"t{indice + 1}", Fase = c.Piano[indice].Nome, TipoDomanda = c.Piano[indice].Tipo, Domanda = c.TurnoCorrente.Domanda, Risposta = (input.Testo ?? "").Trim() });
+        // Dopo l'ultima risposta il recruiter si congeda: il turno ha fine_colloquio = true e segnale "congeda".
+        var e = c.Turni.Count == c.Piano.Count
+            ? ai.Recruiter.Congedo(c.Turni, c.Piano.Count, c.Impostazioni, c.Profilo.Livello)
+            : await ai.Recruiter.ProssimoTurnoAsync(c.Profilo, c.Corso, c.PuntiForza, c.Turni, c.Piano, c.Impostazioni, ct);
+        RegistraTurno(c, e);
+        c.TurnoCorrente = e.Turno;
+        if (e.Turno.FineColloquio) return Results.Ok(new { fine = true, turno = Contratto(e.Turno) });
+        return Results.Ok(new { fine = false, domanda = e.Turno.Domanda, indice = e.Turno.Indice, totale = c.Piano.Count, fase = e.Turno.Fase, turno = Contratto(e.Turno) });
     }
     finally { c.Blocco.Release(); }
 });
@@ -200,13 +243,7 @@ app.MapPost("/api/colloquio/{id}/concludi", async (string id, CancellationToken 
             var sw = new StringWriter();
             var sessione = new SessioneValutazione(ai.Client, config, promptValutatore, promptReport, new RegistroAudit(sw));
             c.Risultato = await sessione.ConcludiAsync(c.Profilo, c.Turni, ct);
-            // Il registro non deve mai bloccare il report: se Windows impedisce di scrivere, lo segnalo e vado avanti.
-            try
-            {
-                Directory.CreateDirectory(cartellaOut);
-                lock (bloccoAudit) File.AppendAllText(Path.Combine(cartellaOut, "audit.jsonl"), sw.ToString(), Encoding.UTF8);
-            }
-            catch (Exception e) { Console.WriteLine("Registro di controllo non salvato: " + e.GetType().Name); }
+            ScriviAudit(sw.ToString());
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -225,6 +262,10 @@ app.MapPost("/api/colloquio/{id}/concludi", async (string id, CancellationToken 
     }
     finally { c.Blocco.Release(); }
 });
+
+// L'ultimo turno del recruiter: serve a Unreal per riprendere dopo un errore di rete senza rifare la domanda.
+app.MapGet("/api/colloquio/{id}/turno", (string id) =>
+    colloqui.TryGetValue(id, out var c) ? Results.Ok(Contratto(c.TurnoCorrente)) : Results.NotFound());
 
 app.MapGet("/api/colloquio/{id}/riepilogo.{formato}", (string id, string formato) =>
 {
@@ -266,17 +307,18 @@ namespace Valutazione.Web
         public string Id { get; } = Guid.NewGuid().ToString("N")[..12];
         public Profilo Profilo { get; }
         public Corso Corso { get; }
-        public IReadOnlyList<Fase> Piano { get; }
+        public IReadOnlyList<FaseColloquio> Piano { get; }
+        public ImpostazioniColloquio Impostazioni { get; }
         public List<string> PuntiForza { get; }
         public List<Turno> Turni { get; } = new();
-        public string DomandaCorrente { get; set; } = "";
+        public TurnoRecruiter TurnoCorrente { get; set; } = new();
         public RisultatoSessione? Risultato { get; set; }
         // Un'operazione alla volta su questo colloquio (risposte e conclusione).
         public SemaphoreSlim Blocco { get; } = new(1, 1);
 
-        public Colloquio(Profilo profilo, Corso corso, IReadOnlyList<Fase> piano, List<string> puntiForza)
+        public Colloquio(Profilo profilo, Corso corso, IReadOnlyList<FaseColloquio> piano, List<string> puntiForza, ImpostazioniColloquio impostazioni)
         {
-            Profilo = profilo; Corso = corso; Piano = piano; PuntiForza = puntiForza;
+            Profilo = profilo; Corso = corso; Piano = piano; PuntiForza = puntiForza; Impostazioni = impostazioni;
         }
     }
 
@@ -289,10 +331,10 @@ namespace Valutazione.Web
     {
         public bool ConAi { get; }
         public IModelClient Client { get; }
-        public Recruiter Recruiter { get; }
+        public ConduttoreColloquio Recruiter { get; }
         public TrascrittoreGemini? Trascrittore { get; }
         public VoceGemini? Voce { get; }
-        public StatoAi(bool conAi, IModelClient client, Recruiter recruiter, TrascrittoreGemini? trascrittore, VoceGemini? voce)
+        public StatoAi(bool conAi, IModelClient client, ConduttoreColloquio recruiter, TrascrittoreGemini? trascrittore, VoceGemini? voce)
         {
             ConAi = conAi; Client = client; Recruiter = recruiter; Trascrittore = trascrittore; Voce = voce;
         }
@@ -318,6 +360,28 @@ namespace Valutazione.Web
         public string? Esperienza { get; set; }
         public bool Consenso { get; set; }
         public int Domande { get; set; } = 6;
+        public string? Stile { get; set; }
+        public string? Difficolta { get; set; }
+        public string? ProfiloDemo { get; set; }
+
+        /// <summary>Riempie i campi dal profilo demo con questo id (profili-demo.json). Restituisce false se non esiste.</summary>
+        public bool DaProfiloDemo(JsonElement profili)
+        {
+            foreach (var p in profili.EnumerateArray())
+            {
+                if (p.GetProperty("id").GetString() != ProfiloDemo) continue;
+                List<string> L(string nome) => p.GetProperty(nome).EnumerateArray().Select(x => x.GetString() ?? "").ToList();
+                Nome = p.GetProperty("nome").GetString() ?? ""; Iniziale = p.GetProperty("iniziale").GetString() ?? "";
+                CorsoId = p.GetProperty("corso_id").GetString() ?? ""; Anno = p.GetProperty("anno").GetInt32();
+                Forma = p.GetProperty("forma").GetString() ?? ""; Livello = p.GetProperty("livello").GetString() ?? "";
+                PuntiForza = L("punti_forza"); Paure = L("paure"); Obiettivo = p.GetProperty("obiettivo").GetString();
+                CvTest = p.GetProperty("cv").GetString();
+                // Il profilo demo è inventato e già pronto: chi lo avvia da Unreal non può spuntare la casella, quindi il consenso è implicito.
+                Consenso = true;
+                return true;
+            }
+            return false;
+        }
 
         public Profilo ComeProfilo(IReadOnlyDictionary<string, JsonElement> cvTest)
         {

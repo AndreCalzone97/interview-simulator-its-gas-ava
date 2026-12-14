@@ -18,3 +18,10 @@ harness/valutazione/out/
 .vscode/
 *.user
 node_modules/
+
+# Unreal Engine: cartelle generate dall'editor, non vanno nel repository
+ava/unreal/**/Saved/
+ava/unreal/**/Intermediate/
+ava/unreal/**/Binaries/
+ava/unreal/**/DerivedDataCache/
+ava/unreal/**/.vs/

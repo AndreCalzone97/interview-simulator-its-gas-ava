@@ -1,6 +1,8 @@
 # Pacchetto Windows del simulatore web.
 # A ogni push che tocca harness/valutazione preparo uno zip con InterviewSimulator.exe: si scarica dalla pagina
-# "Actions" di GitHub, si estrae e si avvia con un doppio clic, senza installare .NET e senza PowerShell.
+# "Actions" di GitHub, si estrae e si avvia con un doppio clic, senza PowerShell.
+# Scelgo la versione leggera (circa 7 MB con la scena 3D, invece di 47): .NET non è dentro lo zip, quindi sul PC serve
+# il runtime ASP.NET Core 8 installato una volta sola (link nel LEGGIMI).
 # Nessuna chiave qui: la chiave Gemini si incolla nella pagina del simulatore e resta solo in memoria sul PC.
 name: Pacchetto Windows simulatore
 
@@ -25,15 +27,17 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Test
         run: dotnet test harness/valutazione
-      - name: Pubblicazione per Windows (un solo eseguibile, .NET incluso)
+      - name: Pubblicazione per Windows (un solo eseguibile leggero, .NET da installare a parte)
         run: >
-          dotnet publish harness/valutazione/demo/Valutazione.Web -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o pacchetto/InterviewSimulator
+          dotnet publish harness/valutazione/demo/Valutazione.Web -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:DebugType=none -o pacchetto/InterviewSimulator
       - name: Istruzioni nello zip
         run: |
           cat > pacchetto/InterviewSimulator/LEGGIMI.txt <<'TXT'
           Interview Simulator - simulatore di colloquio (dati di prova inventati)
 
+          0. Serve una volta sola il "ASP.NET Core Runtime 8" per Windows x64:
+             https://dotnet.microsoft.com/download/dotnet/8.0 (se manca, Windows lo chiede all'avvio).
           1. Estrai tutta la cartella (non avviare il programma dall'interno dello zip).
           2. Doppio clic su InterviewSimulator.exe. Se Windows mostra "PC protetto da Windows":
              "Ulteriori informazioni" -> "Esegui comunque".

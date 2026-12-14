@@ -1,8 +1,8 @@
-# Attività — Ruolo C (Andrea)
+# Attività — gruppo GenAI (Andrea)
 
 Valutazione delle risposte, punteggio, profilo iniziale, report e documentazione GenAI.
-Design: `docs/lavoro/design-ruolo-c.md` · Branch: `feat/ruolo-c-valutazione`
-Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicembre 2026
+Design: `docs/lavoro/design-ruolo-c.md` · Piano dei ruoli: `docs/lavoro/prompt-ruoli-genai.md`
+Branch di chiusura: `chore/chiusura-progetto-gas` (il Ruolo C è già su `main` dal 9 dicembre)
 
 ## Ruolo C
 - [x] 0. Cartella base del codice (`harness/valutazione/`) e questa lista
@@ -18,14 +18,27 @@ Fine lavori: martedì 8 dicembre 2026 · Demo con il cliente: martedì 15 dicemb
 - [x] 10. Prova completa da terminale
 - [x] 11. Controllo automatico su GitHub
 - [x] 12. Schermate Unity: inizio e report (non servono con Unreal, restano come esempio)
-- [x] 13. README e scheda tecnica aggiornati, richiesta di revisione (PR aperta verso `main`)
+- [x] 13. README e scheda tecnica aggiornati, PR unita a `main` (9 dicembre)
 
 - [x] Simulatore web da provare sul PC: preparazione, colloquio scritto o a voce, risultato
 
-## Come Team Leader GAS
-- [ ] Revisione finale (audit) del lavoro GenAI di tutto il gruppo, quando arrivano le parti di Luca e Alessandro
+## Ruoli A e B (completati da Andrea il 14 dicembre)
+- [x] Fasi del colloquio, 3 stili di recruiter, 3 livelli di difficoltà (`config/conversazione.json`)
+- [x] Istruzioni per l'AI del recruiter, versione 1.0.0 (`prompts/recruiter.md`)
+- [x] Formato del turno per Unreal, v1.0 (`config/turno-recruiter.schema.json`)
+- [x] Controlli sulle domande dell'AI e sulle risposte; nuovo tentativo, poi domanda di riserva
+- [x] Segnali per l'avatar e registro di controllo per ogni turno
+- [x] 40 prove e 5 candidati simulati; prova vera con Gemini
 
-## Cosa mi serve dagli altri
-- Ruolo A (harness): formato dei turni del colloquio (id, fase, domanda, risposta).
-- Ruolo B (conversazione): il tipo di ogni domanda (motivazionale, su di sé, tecnica).
-- Team AVA: motore confermato, Unreal Engine (3 dicembre). Serve il formato dei messaggi col simulatore web e come si avvia la demo; recruiter, ufficio e animazioni base (parla, ascolta, pensa).
+## Chiusura del progetto
+- [x] Guida per collegare Unreal (nella scheda tecnica)
+- [x] Slide della presentazione (.pptx, 13 slide, consegnate ad Andrea)
+- [x] Pacchetto Windows ricostruito dall'ultima versione (GitHub Actions, 14 dicembre)
+- [ ] PR `chore/chiusura-progetto-gas` → `main`, approvata dal team
+- [ ] Prova finale sulla macchina virtuale (lista nella scheda tecnica)
+
+## Come Team Leader GAS
+- [x] Revisione finale del lavoro GenAI (i ruoli A e B sono stati completati in questo branch)
+
+## Cosa serve dagli altri
+- Team AVA: personaggio del recruiter in Unreal, chiamate HTTP al simulatore (guida nella scheda tecnica), animazioni per i segnali. Al 10 dicembre c'è l'ufficio in Unreal Engine 5.8.

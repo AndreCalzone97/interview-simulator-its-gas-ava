@@ -1,6 +1,6 @@
 # Interview Simulator — parte GenAI
 
-*In lavorazione (ITS ICT Piemonte, gruppo 8). Oggi descrive soprattutto la parte di valutazione, profilo iniziale e report; le altre parti GenAI si aggiungono quando sono pronte.*
+*ITS ICT Piemonte, gruppo 8. Descrive tutta la parte GenAI: conduzione del colloquio, controlli sull'AI, valutazione e report.*
 *La parte 3D e Unreal Engine ha un proprio documento, curato dal team AR/VR e 3D Artist.*
 
 ## Cos'è
@@ -12,8 +12,8 @@ Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruite
 ## Cosa fa la parte GenAI
 
 1. **Prepara il colloquio.** Prima di iniziare, lo studente indica il corso che frequenta, come preferisce che ci si rivolga a lui o a lei, carica il CV se vuole (oppure scrive tre righe) e dice cosa lo preoccupa e cosa vuole migliorare. Il profilo si può salvare (per esempio `cv-luca-b-genai-specialist.json`): la volta dopo lo studente lo sceglie da un elenco e inizia subito.
-2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo. *(Parte curata da altri membri del gruppo GenAI.)*
-3. **Tiene l'AI sotto controllo.** Regole e verifiche evitano risposte fuori ruolo o inopportune e proteggono i dati personali.
+2. **Guida la conversazione.** Il recruiter segue le fasi di un colloquio vero (accoglienza, domande motivazionali e tecniche, approfondimenti, chiusura) e adatta le domande al profilo e alle risposte già date. Si può scegliere lo stile del recruiter (cordiale, formale o tecnico); la difficoltà segue il livello indicato dallo studente. A ogni domanda il programma dice anche al recruiter 3D che gesto fare (per esempio annuire o restare pensieroso).
+3. **Tiene l'AI sotto controllo.** Ogni domanda scritta dall'AI viene controllata prima di arrivare allo studente: niente domande su età, famiglia, religione, salute o origine, niente voti durante il colloquio, niente frasi fuori ruolo o ripetute. Se una domanda non va bene viene riscritta; se non va ancora, si usa una domanda già pronta. All'AI non arrivano nome e contatti dello studente.
 4. **Valuta e restituisce un feedback.** Ogni risposta viene valutata con criteri chiari, pensati per chi è al primo colloquio: obiettivi ma non troppo severi. Lo studente riceve un voto da 1 a 10, i punti di forza, i passi per migliorare e un riepilogo da salvare.
 
 ## Come funziona, in breve
@@ -21,6 +21,7 @@ Questa cartella contiene la parte **GenAI**: il "cervello" che guida il recruite
 ```mermaid
 flowchart LR
   A[Profilo dello studente] --> B[Colloquio con il recruiter 3D]
+  B -->|domanda controllata, gesto dell'avatar| B
   B --> C[Valutazione delle risposte]
   C --> D[Report e riepilogo]
 ```
@@ -58,11 +59,12 @@ Per le prove usiamo solo dati inventati: 12 CV verosimili di studenti ITS (uno p
 | Profilo iniziale, CV e profili salvati | pronta e provata con test automatici |
 | Riepilogo in testo, Word e PDF | pronto |
 | Prova completa da terminale | pronta |
-| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione; le domande del recruiter sono una versione di partenza, sostituibile con quelle della parte conversazione |
+| Conduzione del colloquio: fasi, stili del recruiter, difficoltà, gesti dell'avatar | pronta e provata con test automatici (5 candidati simulati) e con Gemini |
+| Controlli sulle domande dell'AI e sulle risposte | pronti e provati con test automatici |
+| Simulatore web da provare sul PC (preparazione, colloquio scritto o a voce, risultato) | pronto, anche come programma Windows senza installazione |
 | Controllo automatico dei test su GitHub | attivo |
-| Collegamento con Unreal Engine (team AVA) | da fare insieme: il programma web offre già gli stessi servizi come richieste HTTP |
-| Conversazione e regole generali dell'AI | parte di Luca e Alessandro (gruppo GenAI); una base è già nel simulatore web |
-| Recruiter 3D, ufficio e animazioni | parte del team AVA |
+| Collegamento con Unreal Engine (team AVA) | dalla nostra parte è pronto (formato dei messaggi e guida nella scheda tecnica); manca la parte in Unreal e una prova insieme |
+| Recruiter 3D, ufficio e animazioni | asset del team AVA (Blender): l'ufficio e il recruiter, con le animazioni di camminata e di seduta, sono già nel simulatore web; il recruiter entra, si siede, fa i gesti decisi dal colloquio e saluta alla fine. In Unreal l'ufficio c'è; il collegamento va provato insieme |
 
 Le cose non ancora fatte o non ancora provate sono scritte nella scheda tecnica.
 
@@ -79,7 +81,7 @@ dotnet run --project harness/valutazione/demo/Valutazione.Demo
 
 La seconda riga simula un colloquio di esempio e salva il riepilogo nella cartella `out/`.
 
-Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe`. La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
+Per provare il colloquio dal browser, con le schermate di preparazione, chat (anche a voce) e risultato: su Windows si scarica da GitHub lo zip `InterviewSimulator-Windows` (pagina Actions) e si avvia `InterviewSimulator.exe` (circa 3 MB; serve una volta il runtime ASP.NET Core 8, come spiega il file LEGGIMI nello zip). La chiave Gemini si può incollare direttamente nella pagina. In alternativa:
 
 ```bash
 dotnet run --project harness/valutazione/demo/Valutazione.Web
@@ -87,13 +89,15 @@ dotnet run --project harness/valutazione/demo/Valutazione.Web
 
 ## Chi cura questa parte
 
-Andrea Calzone, Team Leader del gruppo GenAI Specialist: valutazione e punteggio, profilo iniziale, report, controlli su questa parte, documentazione e revisione finale del lavoro GenAI.
+Gruppo GenAI Specialist. Andrea Calzone (Team Leader): valutazione e punteggio, profilo iniziale, report, documentazione e revisione finale del lavoro GenAI. Conduzione del colloquio e controlli sull'AI: ruoli previsti per Luca e Alessandro; la versione consegnata è stata completata e rivista da Andrea.
 
 ## Limiti noti
 
 - Il feedback è un aiuto per esercitarsi, non un giudizio sulla persona né una garanzia sul colloquio vero.
 - L'AI può sbagliare: per questo ogni giudizio è legato alle parole dello studente e controllato dal programma.
 - Con la chiave gratuita di Gemini ci sono limiti di richieste al minuto e Google può usare i testi inviati: per questo nelle prove usiamo solo dati inventati.
-- Il collegamento con Unreal non è ancora stato provato; le schermate Unity non servono più e restano come esempio.
+- Il collegamento con Unreal non è ancora stato provato insieme al team AVA; se non è pronto per la demo, il colloquio si mostra con il simulatore web. Le schermate Unity non servono più e restano come esempio.
+- Ufficio e recruiter 3D si possono sostituire con versioni nuove del team AVA senza cambiare il codice: i passi sono nella scheda tecnica (*Aggiornare gli asset 3D*).
+- I controlli sulle domande dell'AI usano elenchi di parole: una domanda inopportuna scritta con parole diverse potrebbe passare. Per questo le stesse regole sono anche nelle istruzioni date all'AI.
 
 Per i dettagli tecnici: [SCHEDA-TECNICA.md](SCHEDA-TECNICA.md).
