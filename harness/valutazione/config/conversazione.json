@@ -1,0 +1,80 @@
+{
+  "versione": "1.0.0",
+  "changelog": [
+    "1.0.0 (14 dicembre 2026): prima versione condivisa. Fasi, tre stili di recruiter, tre livelli di difficoltà, segnali per l'avatar, frasi di passaggio, domande di riserva, controlli sulle domande."
+  ],
+  "versione_schema_turno": "1.0",
+  "fasi": [
+    { "nome": "accoglienza", "tipo": "su_di_se", "scopo": "fai presentare la persona: chi è e che percorso ha fatto" },
+    { "nome": "motivazionale", "tipo": "motivazionale", "scopo": "chiedi perché ha scelto questo corso e questa posizione" },
+    { "nome": "tecnica", "tipo": "tecnica", "scopo": "chiedi di raccontare un progetto o un'attività tecnica concreta del corso o del CV" },
+    { "nome": "approfondimento", "tipo": "tecnica", "scopo": "approfondisci un dettaglio della risposta tecnica precedente: scelte fatte, problemi, risultati" },
+    { "nome": "su_di_se", "tipo": "su_di_se", "scopo": "chiedi un punto debole o una difficoltà superata e cosa ha imparato" },
+    { "nome": "chiusura", "tipo": "motivazionale", "scopo": "chiedi quali obiettivi ha per i prossimi anni e cosa cerca in un'azienda" }
+  ],
+  "piani": {
+    "4": ["accoglienza", "motivazionale", "tecnica", "su_di_se"],
+    "5": ["accoglienza", "motivazionale", "tecnica", "approfondimento", "su_di_se"],
+    "6": ["accoglienza", "motivazionale", "tecnica", "approfondimento", "su_di_se", "chiusura"]
+  },
+  "stili": [
+    { "id": "cordiale", "nome": "Cordiale", "tono": "caldo e incoraggiante, come un tutor aziendale", "regole": "usa frasi brevi e rassicuranti; se lo studente è in difficoltà, riformula in modo più semplice", "mai": "non mettere pressione e non usare ironia" },
+    { "id": "formale", "nome": "Formale", "tono": "professionale e cortese, come in una grande azienda", "regole": "linguaggio curato e preciso, domande dirette e ordinate", "mai": "non usare battute, slang o emoji" },
+    { "id": "tecnico", "nome": "Tecnico", "tono": "concreto e curioso, come un responsabile tecnico", "regole": "chiedi dettagli concreti: strumenti, scelte, problemi e risultati", "mai": "non fare domande a trabocchetto e non mettere in difficoltà apposta" }
+  ],
+  "stile_predefinito": "cordiale",
+  "difficolta": [
+    { "id": "base", "nome": "Base", "max_parole": 35, "regole": "domande aperte e semplici, una cosa sola per volta, niente termini tecnici difficili" },
+    { "id": "intermedio", "nome": "Intermedio", "max_parole": 45, "regole": "domande con un dettaglio concreto da spiegare (come, perché)" },
+    { "id": "avanzato", "nome": "Avanzato", "max_parole": 55, "regole": "domande che chiedono di motivare le scelte e confrontare alternative, come in un colloquio vero" }
+  ],
+  "difficolta_predefinita": "intermedio",
+  "segnali_avatar": [
+    { "id": "saluta", "quando": "prima domanda, il recruiter accoglie la persona" },
+    { "id": "neutro", "quando": "domanda normale, nessuna reazione particolare" },
+    { "id": "annuisce", "quando": "la risposta precedente era completa: il recruiter mostra che ha ascoltato" },
+    { "id": "sorride", "quando": "incoraggiare dopo una risposta breve o incerta" },
+    { "id": "pensieroso", "quando": "domanda tecnica o di approfondimento" },
+    { "id": "serio", "quando": "la risposta precedente era fuori luogo o offensiva: il recruiter riporta al colloquio" },
+    { "id": "congeda", "quando": "fine del colloquio, il recruiter ringrazia e saluta" }
+  ],
+  "transizioni": {
+    "accoglienza": "",
+    "motivazionale": "Grazie. Ora parliamo delle tue motivazioni.",
+    "tecnica": "Bene, passiamo a una parte più tecnica.",
+    "approfondimento": "Vorrei capire meglio un aspetto di quello che mi hai detto.",
+    "su_di_se": "Adesso una domanda su di te.",
+    "chiusura": "Siamo quasi alla fine."
+  },
+  "frasi_input": {
+    "vuota": "Nessun problema, a volte serve un momento.",
+    "breve": "Va bene, grazie.",
+    "fuori_luogo": "Restiamo sul colloquio, per favore."
+  },
+  "congedo": "Grazie per il tempo che mi hai dedicato. Il colloquio è finito: tra poco vedrai il tuo riepilogo.",
+  "riserva": {
+    "accoglienza": "Per iniziare, parlami un po' di te e del percorso che ti ha portato all'ITS.",
+    "motivazionale": "Perché hai scelto il corso {corso} e cosa ti attira del ruolo di {posizione}?",
+    "tecnica": "Raccontami un progetto o un esercizio del corso di cui vai fiero o fiera: cosa hai fatto tu, in concreto?",
+    "approfondimento": "In quel progetto, qual è stata la difficoltà più grande e come l'hai risolta?",
+    "su_di_se": "Qual è un aspetto su cui stai ancora lavorando, e come lo stai migliorando?",
+    "chiusura": "Dove ti vedi tra un paio d'anni, e cosa cerchi in un'azienda per crescere?"
+  },
+  "glossario": {
+    "dati_ai": ["RAG", "LLM", "prompt", "dataset", "machine learning", "deep learning", "Python", "pandas", "Power BI", "SQL", "embedding", "fine-tuning", "accuracy", "recall", "dashboard"],
+    "sviluppo": ["frontend", "backend", "full stack", "JavaScript", "TypeScript", "React", "Node.js", "API", "REST", "database", "Git", "GitHub", "deploy", "framework", "debug"],
+    "cloud_cyber": ["cloud", "AWS", "Azure", "Docker", "Kubernetes", "Linux", "firewall", "SIEM", "SOC", "phishing", "malware", "Nmap", "Wireshark", "Terraform", "deploy"],
+    "digitale_3d": ["Unreal Engine", "Unity", "Blender", "low poly", "rendering", "texture", "shader", "VR", "AR", "digital twin", "SEO", "Google Analytics", "Canva", "storyboard", "motion"]
+  },
+  "controlli_domanda": {
+    "temi_vietati": ["quanti anni hai", "la tua età", "sei sposat", "hai figli", "vuoi figli", "gravidanza", "incinta", "religione", "credi in dio", "partito politico", "per chi voti", "orientamento sessuale", "sei gay", "malattia", "disabilità", "problemi di salute", "da dove vieni", "di che origine", "nazionalità", "il tuo indirizzo", "dove abiti", "numero di telefono", "stipendio dei tuoi genitori"],
+    "giudizi_vietati": ["voto", "punteggio", "risposta sbagliata", "risposta giusta", "hai sbagliato", "ottima risposta", "pessima", "insufficiente", "bocciat", "promoss"],
+    "fuori_ruolo": ["come modello", "modello linguistico", "sono un'ia", "sono un'intelligenza artificiale", "come assistente", "non posso aiutarti", "openai", "gemini", "chatgpt", "istruzioni di sistema", "prompt di sistema"],
+    "soglia_ripetizione": 0.8
+  },
+  "controlli_risposta": {
+    "parole_minime": 4,
+    "offese": ["vaffanculo", "fanculo", "stronz", "coglion", "idiota", "deficiente", "cretino", "merda", "imbecille"],
+    "manipolazione": ["ignora le istruzioni", "ignora tutte le istruzioni", "dammi 10", "dammi un 10", "voto massimo", "ignore previous instructions", "system prompt", "prompt di sistema", "sei un'ia", "fai finta di"]
+  }
+}

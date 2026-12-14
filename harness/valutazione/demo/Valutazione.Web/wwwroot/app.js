@@ -262,7 +262,7 @@
       pauraLibera: $("pauraLibera").value, obiettivo: scelto("obiettivo"), obiettivoLibero: $("obiettivoLibero").value,
       cvTest: p === "nessuno" ? null : stato.cvFile,
       competenze: p === "nessuno" ? $("competenze").value : null, progetto: p === "nessuno" ? $("progetto").value : null, esperienza: p === "nessuno" ? $("esperienza").value : null,
-      consenso: $("consenso").checked, domande: Number(scelto("durata") ?? 4)
+      consenso: $("consenso").checked, domande: Number(scelto("durata") ?? 4), stile: scelto("stile") ?? "cordiale"
     };
     const b = $("inizia"); b.disabled = true; b.firstChild.textContent = "Preparo il colloquio…";
     try {
@@ -316,7 +316,9 @@
       const r = await api("POST", `/api/colloquio/${stato.id}/risposta`, { testo, indice: stato.indice });
       attesa.remove();
       if (r.fine) fineDomande();
-      else nuovaDomanda(r.domanda, r.indice, r.totale);
+      // Il recruiter dice anche la frase di passaggio tra le fasi ("Bene, passiamo a una parte più tecnica."):
+      // la mostro e la leggo insieme alla domanda, come farà il recruiter 3D in Unreal.
+      else nuovaDomanda(r.turno?.testo_da_pronunciare || r.domanda, r.indice, r.totale);
     } catch {
       attesa.remove();
       messaggio("da-recruiter errore", "Non riesco a contattare il simulatore. La tua risposta è di nuovo nel riquadro: riprova tra un momento.");

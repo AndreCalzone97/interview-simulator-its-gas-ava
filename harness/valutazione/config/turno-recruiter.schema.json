@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "interview-simulator/turno-recruiter/1.0",
+  "title": "Turno del recruiter (contratto con Unreal) v1.0",
+  "description": "Il messaggio che il simulatore manda alla pagina web e al recruiter 3D dopo ogni risposta. Si trova nel campo 'turno' delle risposte di POST /api/colloquio e POST /api/colloquio/{id}/risposta, e in GET /api/colloquio/{id}/turno.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versione_schema", "indice", "totale", "fase", "tipo_domanda", "testo_da_pronunciare", "domanda", "segnale_avatar", "fine_colloquio", "fonte", "stile", "difficolta"],
+  "properties": {
+    "versione_schema": { "const": "1.0" },
+    "indice": { "type": "integer", "minimum": 1, "description": "Numero della domanda; nel congedo vale totale + 1." },
+    "totale": { "type": "integer", "minimum": 4, "maximum": 6 },
+    "fase": { "enum": ["accoglienza", "motivazionale", "tecnica", "approfondimento", "su_di_se", "chiusura", "congedo"] },
+    "tipo_domanda": { "enum": ["su_di_se", "motivazionale", "tecnica", ""] },
+    "testo_da_pronunciare": { "type": "string", "minLength": 1, "description": "Quello che l'avatar dice ad alta voce (passaggio + domanda, oppure il congedo)." },
+    "domanda": { "type": "string", "description": "Solo la domanda, da mostrare scritta. Vuota nel congedo." },
+    "segnale_avatar": { "enum": ["saluta", "neutro", "annuisce", "sorride", "pensieroso", "serio", "congeda"] },
+    "fine_colloquio": { "type": "boolean" },
+    "fonte": { "enum": ["ai", "riserva"] },
+    "stile": { "enum": ["cordiale", "formale", "tecnico"] },
+    "difficolta": { "enum": ["base", "intermedio", "avanzato"] }
+  }
+}
